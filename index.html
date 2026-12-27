@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>@doelPro Studio v4.2 — TNI Edition</title>
+  <title>@doelPro Studio v4.1 — TNI Edition</title>
   <meta name="theme-color" content="#1f2a1a">
   <link rel="icon" type="image/png" href="icon.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -122,7 +122,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">@doelPro Studio</h1>
-            <span class="px-1.5 py-0.5 rounded bg-[#d4af37] text-[#161f12] text-[10px] font-black tracking-wide shrink-0">v4.2</span>
+            <span class="px-1.5 py-0.5 rounded bg-[#d4af37] text-[#161f12] text-[10px] font-black tracking-wide shrink-0">v4.0</span>
           </div>
           <p class="hidden md:block text-[10px] text-[#e5e8d8] leading-none mt-0.5">TNI Edition · AI Live · SLI-2023 Badan Bahasa · Hukum &amp; Proposal RAB</p>
         </div>
@@ -431,11 +431,11 @@
       <div class="flex items-center gap-2">
         <img src="icon.png" alt="@doelPro" class="w-7 h-7 rounded-lg object-cover border border-[#d4af37]/70">
         <div>
-          <p class="font-extrabold text-white">@doelPro Studio <span class="text-[#f6e27a]">v4.2 — TNI Edition</span></p>
+          <p class="font-extrabold text-white">@doelPro Studio <span class="text-[#f6e27a]">v4.1 — TNI Edition</span></p>
           <p class="text-[10px] text-[#dce2ce]">Live Auto-Update · Pedoman SLI-2023 · KBBI VI</p>
         </div>
       </div>
-      <p class="text-[11px] text-[#dce2ce]">© 2026 @doelPro Studio v4.2 — Siap Ekspor Word, PDF &amp; PPT</p>
+      <p class="text-[11px] text-[#dce2ce]">© 2026 @doelPro Studio v4.1 — Siap Ekspor Word, PDF &amp; PPT</p>
     </div>
   </footer>
 
@@ -697,7 +697,7 @@ ATURAN WAJIB:
 - Gabungkan kalimat terpotong menjadi paragraf utuh rata kanan-kiri, kelompokkan daftar jadi <ul>/<ol>, dan jadwal (H-14/tanggal) jadi <table>.
 
 Teks dokumen:
-${raw.slice(0, 14000)}`;
+${raw.slice(0, 28000)}`;
 
         // Auto-discover available Gemini models straight from Google API (never 404!)
         let models = [];
@@ -711,11 +711,10 @@ ${raw.slice(0, 14000)}`;
               .filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /gemini/i.test(m.name || ''))
               .map(m => m.name.replace(/^models\//, ''))
               .filter(n => !/embedding|tts|imagen|veo|audio/i.test(n));
-            // Prefer fast stable flash models (skip slow preview/thinking/exp first!)
-            const stableFlash = avail.filter(n => /flash/i.test(n) && !/preview|exp|thinking|lite-preview/i.test(n)).reverse();
-            const anyFlash = avail.filter(n => /flash/i.test(n) && /preview|exp|thinking/i.test(n)).reverse();
-            const others = avail.filter(n => !/flash/i.test(n) && !/preview|exp|thinking/i.test(n)).reverse();
-            models = [...new Set([...stableFlash, ...anyFlash, ...others])].slice(0, 4);
+            // Prefer latest flash models first
+            const flash = avail.filter(n => /flash/i.test(n)).reverse();
+            const others = avail.filter(n => !/flash/i.test(n)).reverse();
+            models = [...new Set([...flash, ...others])].slice(0, 6);
           } else {
             const eb = await lmRes.json().catch(() => ({}));
             aiErrorMsg = `ListModels HTTP ${lmRes.status}: ${eb?.error?.message || lmRes.statusText}`;
@@ -727,29 +726,16 @@ ${raw.slice(0, 14000)}`;
           models = ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.5-flash-lite', 'gemini-2.5-pro'];
         }
         for (const model of models) {
-          let elapsed = 0;
-          const tick = setInterval(() => {
-            elapsed++;
-            note.textContent = `Memproses dengan AI (${model})... ${elapsed} dtk`;
-          }, 1000);
-          const ctrl = new AbortController();
-          const timeoutId = setTimeout(() => ctrl.abort(), 50000);
           try {
-            note.textContent = `Memproses dengan AI (${model})... 0 dtk`;
+            note.textContent = `Memproses dengan AI (${model})...`;
             const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
               method: 'POST',
-              signal: ctrl.signal,
               headers: {
                 'Content-Type': 'application/json',
                 'x-goog-api-key': apiKey
               },
-              body: JSON.stringify({
-                contents: [{ parts: [{ text: prompt }] }],
-                generationConfig: { temperature: 0.3, maxOutputTokens: 8192 }
-              })
+              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
             });
-            clearInterval(tick);
-            clearTimeout(timeoutId);
             if (!res.ok) {
               const errBody = await res.json().catch(() => ({}));
               aiErrorMsg = `HTTP ${res.status} (${model}): ${errBody?.error?.message || res.statusText}`;
@@ -769,11 +755,7 @@ ${raw.slice(0, 14000)}`;
               return;
             }
           } catch (err) {
-            clearInterval(tick);
-            clearTimeout(timeoutId);
-            aiErrorMsg = err.name === 'AbortError'
-              ? `Waktu habis >50 dtk (${model})`
-              : `Koneksi gagal (${model}): ${err.message || err}`;
+            aiErrorMsg = `Koneksi gagal (${model}): ${err.message || err}`;
           }
         }
         note.textContent = `⚠ AI Gemini gagal dipanggil — ${aiErrorMsg || 'Periksa kembali API Key Anda.'}`;
@@ -932,7 +914,7 @@ ${raw.slice(0, 14000)}`;
         const h1 = document.getElementById('printArea').querySelector('h1')?.innerText || 'Ringkasan Dokumen';
         const hs = [...document.getElementById('printArea').querySelectorAll('h2')].map(x=>x.innerText).slice(0,5);
         pptSlides = [
-          { d:true, k:'RINGKASAN PPT', t:h1, sub:'@doelPro Studio v4.2 — TNI Edition' },
+          { d:true, k:'RINGKASAN PPT', t:h1, sub:'@doelPro Studio v4.1 — TNI Edition' },
           { d:false, k:'STRUKTUR', t:'Pokok Bahasan', b:hs.length?hs:['Pendahuluan','Isi Utama','Penutup'] },
           { d:true, k:'SELESAI', t:'Siap Didistribusikan', sub:'Ekspor Word, PDF & Presentasi' }
         ];
