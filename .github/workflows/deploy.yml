@@ -47,7 +47,7 @@ jobs:
             "webDir": "www",
             "bundledWebRuntime": false,
             "server": {
-              "url": "https://rayanputraalmaher-sudo.github.io/app-Doel-Pro-Ai/",
+              "url": "https://adulcraft.github.io/app-Doel-Pro-Ai/",
               "androidScheme": "https",
               "cleartext": false
             }
