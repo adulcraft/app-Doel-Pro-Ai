@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>@doelPro Studio v4.0 — TNI Edition</title>
+  <title>@doelPro Studio v4.1 — TNI Edition</title>
   <meta name="theme-color" content="#1f2a1a">
   <link rel="icon" type="image/png" href="icon.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -431,11 +431,11 @@
       <div class="flex items-center gap-2">
         <img src="icon.png" alt="@doelPro" class="w-7 h-7 rounded-lg object-cover border border-[#d4af37]/70">
         <div>
-          <p class="font-extrabold text-white">@doelPro Studio <span class="text-[#f6e27a]">v4.0 — TNI Edition</span></p>
+          <p class="font-extrabold text-white">@doelPro Studio <span class="text-[#f6e27a]">v4.1 — TNI Edition</span></p>
           <p class="text-[10px] text-[#dce2ce]">Live Auto-Update · Pedoman SLI-2023 · KBBI VI</p>
         </div>
       </div>
-      <p class="text-[11px] text-[#dce2ce]">© 2026 @doelPro Studio v4.0 — Siap Ekspor Word, PDF &amp; PPT</p>
+      <p class="text-[11px] text-[#dce2ce]">© 2026 @doelPro Studio v4.1 — Siap Ekspor Word, PDF &amp; PPT</p>
     </div>
   </footer>
 
@@ -699,7 +699,32 @@ ATURAN WAJIB:
 Teks dokumen:
 ${raw.slice(0, 28000)}`;
 
-        const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
+        // Auto-discover available Gemini models straight from Google API (never 404!)
+        let models = [];
+        try {
+          const lmRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`, {
+            headers: { 'x-goog-api-key': apiKey }
+          });
+          if (lmRes.ok) {
+            const lmData = await lmRes.json();
+            const avail = (lmData.models || [])
+              .filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /gemini/i.test(m.name || ''))
+              .map(m => m.name.replace(/^models\//, ''))
+              .filter(n => !/embedding|tts|imagen|veo|audio/i.test(n));
+            // Prefer latest flash models first
+            const flash = avail.filter(n => /flash/i.test(n)).reverse();
+            const others = avail.filter(n => !/flash/i.test(n)).reverse();
+            models = [...new Set([...flash, ...others])].slice(0, 6);
+          } else {
+            const eb = await lmRes.json().catch(() => ({}));
+            aiErrorMsg = `ListModels HTTP ${lmRes.status}: ${eb?.error?.message || lmRes.statusText}`;
+          }
+        } catch (lmErr) {
+          aiErrorMsg = `ListModels gagal: ${lmErr.message || lmErr}`;
+        }
+        if (!models.length) {
+          models = ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.5-flash-lite', 'gemini-2.5-pro'];
+        }
         for (const model of models) {
           try {
             note.textContent = `Memproses dengan AI (${model})...`;
@@ -889,7 +914,7 @@ ${raw.slice(0, 28000)}`;
         const h1 = document.getElementById('printArea').querySelector('h1')?.innerText || 'Ringkasan Dokumen';
         const hs = [...document.getElementById('printArea').querySelectorAll('h2')].map(x=>x.innerText).slice(0,5);
         pptSlides = [
-          { d:true, k:'RINGKASAN PPT', t:h1, sub:'@doelPro Studio v4.0 — TNI Edition' },
+          { d:true, k:'RINGKASAN PPT', t:h1, sub:'@doelPro Studio v4.1 — TNI Edition' },
           { d:false, k:'STRUKTUR', t:'Pokok Bahasan', b:hs.length?hs:['Pendahuluan','Isi Utama','Penutup'] },
           { d:true, k:'SELESAI', t:'Siap Didistribusikan', sub:'Ekspor Word, PDF & Presentasi' }
         ];
