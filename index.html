@@ -680,47 +680,61 @@
       const note = document.getElementById('processNote');
       const apiKey = getAiKey();
 
+      let aiErrorMsg = '';
       if (apiKey) {
         note.classList.remove('hidden');
-        note.textContent = 'Memproses dengan AI Gemini sungguhan — menyusun ulang struktur setara Proposal & standar KBBI...';
-        try {
-          const std = document.getElementById('writingStandard').value;
-          const lang = document.getElementById('targetLang').selectedOptions[0].text;
-          const prompt = `Anda adalah editor profesional berbahasa Indonesia dan ahli hukum. Susun ulang dokumen berikut agar SANGAT RAPI seperti laporan/proposal eksekutif dengan HTML bersih (hanya tag <h1>, <h2>, <h3>, <p>, <ul>, <ol>, <li>, <table>, <thead>, <tbody>, <tr>, <th>, <td>, <strong>, <em> tanpa backtick markdown).
-Aturan wajib:
+        note.textContent = 'Menghubungi AI Gemini untuk menyusun ulang & menerjemahkan dokumen...';
+        const std = document.getElementById('writingStandard').value;
+        const lang = document.getElementById('targetLang').selectedOptions[0].text;
+        const langVal = document.getElementById('targetLang').value;
+        const prompt = `Anda adalah editor profesional, penerjemah resmi, dan ahli hukum. Susun ulang dokumen berikut agar SANGAT RAPI seperti laporan/proposal eksekutif dengan HTML bersih (hanya tag <h1>, <h2>, <h3>, <p>, <ul>, <ol>, <li>, <table>, <thead>, <tbody>, <tr>, <th>, <td>, <strong>, <em> tanpa backtick markdown).
+ATURAN WAJIB:
 - Mode: ${currentTab === 'legal' ? 'Dokumen Hukum (Legal Drafting)' : 'Dokumen Umum'}
 - Gaya bahasa: ${currentTone}
-- Standar: ${std}
-- Bahasa output: ${lang}
+- Standar penulisan: ${std}
+- Bahasa OUTPUT WAJIB: ${lang} (${langVal === 'id' ? 'Bahasa Indonesia baku sesuai KBBI VI & miringkan istilah asing dengan <em>' : 'TERJEMAHKAN SELURUH ISI DOKUMEN SECARA LENGKAP ke ' + lang + ', jangan sisakan kalimat bahasa Indonesia'})
 - Hapus footer halaman yang berulang & angka halaman nyasar.
-- Koreksi typo sesuai KBBI, miringkan istilah asing/hukum dengan <em>.
 - Gabungkan kalimat terpotong menjadi paragraf utuh rata kanan-kiri, kelompokkan daftar jadi <ul>/<ol>, dan jadwal (H-14/tanggal) jadi <table>.
 
 Teks dokumen:
 ${raw.slice(0, 28000)}`;
 
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-          });
-          if (!res.ok) throw new Error('API Error ' + res.status);
-          const data = await res.json();
-          let htmlOut = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-          htmlOut = htmlOut.replace(/^```html\s*/i, '').replace(/```$/i, '').trim();
-          if (htmlOut) {
-            document.getElementById('printArea').innerHTML = htmlOut;
-            applyTypography();
-            document.getElementById('statWords').textContent = document.getElementById('printArea').innerText.trim().split(/\s+/).length;
-            document.getElementById('auditBadge').textContent = 'AI Gemini ✓';
-            document.getElementById('auditList').innerHTML = '<p class="text-emerald-800 font-semibold">✓ Dokumen berhasil disusun ulang sepenuhnya oleh AI Gemini.</p>';
-            note.classList.add('hidden');
-            showToast('Dokumen selesai disusun ulang oleh AI Gemini!');
-            return;
+        const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
+        for (const model of models) {
+          try {
+            note.textContent = `Memproses dengan AI (${model})...`;
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'x-goog-api-key': apiKey
+              },
+              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+            });
+            if (!res.ok) {
+              const errBody = await res.json().catch(() => ({}));
+              aiErrorMsg = `HTTP ${res.status} (${model}): ${errBody?.error?.message || res.statusText}`;
+              continue;
+            }
+            const data = await res.json();
+            let htmlOut = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            htmlOut = htmlOut.replace(/^```html\s*/i, '').replace(/^```\s*/i, '').replace(/```$/i, '').trim();
+            if (htmlOut) {
+              document.getElementById('printArea').innerHTML = htmlOut;
+              applyTypography();
+              document.getElementById('statWords').textContent = document.getElementById('printArea').innerText.trim().split(/\s+/).length;
+              document.getElementById('auditBadge').textContent = `AI ✓ (${model})`;
+              document.getElementById('auditList').innerHTML = `<p class="text-emerald-800 font-semibold">✓ Berhasil disusun ulang &amp; diterjemahkan ke <strong>${escapeHtml(lang)}</strong> oleh <strong>${model}</strong>.</p>`;
+              note.classList.add('hidden');
+              showToast(`Berhasil diproses AI (${model}) → ${lang}!`);
+              return;
+            }
+          } catch (err) {
+            aiErrorMsg = `Koneksi gagal (${model}): ${err.message || err}`;
           }
-        } catch (err) {
-          note.textContent = 'Koneksi AI Gemini gagal — otomatis beralih ke mode perapi lokal.';
         }
+        note.textContent = `⚠ AI Gemini gagal dipanggil — ${aiErrorMsg || 'Periksa kembali API Key Anda.'}`;
+        showToast('AI gagal terhubung — cek pesan error di kotak status.', 'error');
       }
 
       // Clean Smart Local Formatter Fallback
@@ -782,8 +796,9 @@ ${raw.slice(0, 28000)}`;
       document.getElementById('statItalics').textContent = italicSet.size;
       document.getElementById('auditBadge').textContent = 'Lokal Rapi';
       document.getElementById('auditList').innerHTML = `<p>✓ ${typoCount} typo KBBI diperbaiki · ${italicSet.size} istilah asing dicetak miring.</p><p class="text-[11px] text-amber-800 mt-1">Tips: Masukkan API Key di tombol <strong>AI Engine</strong> agar teks dirombak penuh oleh AI Gemini.</p>`;
-      note.classList.add('hidden');
-      showToast('Dokumen selesai dirapikan!');
+      if (!aiErrorMsg) note.classList.add('hidden');
+      else document.getElementById('auditList').innerHTML = `<p class="text-rose-700 font-bold mb-1">⚠ Error AI: ${escapeHtml(aiErrorMsg)}</p>` + document.getElementById('auditList').innerHTML;
+      showToast(aiErrorMsg ? 'Fallback ke mode lokal (cek error AI).' : 'Dokumen selesai dirapikan!', aiErrorMsg ? 'warn' : 'success');
     }
 
     function exportWord() {
