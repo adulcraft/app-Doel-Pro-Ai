@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>@doelPro Studio v4.1 — TNI Edition</title>
+  <title>@doelPro Studio v4.3 — TNI Edition</title>
   <meta name="theme-color" content="#1f2a1a">
   <link rel="icon" type="image/png" href="icon.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -13,6 +13,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -122,7 +123,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">@doelPro Studio</h1>
-            <span class="px-1.5 py-0.5 rounded bg-[#d4af37] text-[#161f12] text-[10px] font-black tracking-wide shrink-0">v4.0</span>
+            <span class="px-1.5 py-0.5 rounded bg-[#d4af37] text-[#161f12] text-[10px] font-black tracking-wide shrink-0">v4.3</span>
           </div>
           <p class="hidden md:block text-[10px] text-[#e5e8d8] leading-none mt-0.5">TNI Edition · AI Live · SLI-2023 Badan Bahasa · Hukum &amp; Proposal RAB</p>
         </div>
@@ -431,11 +432,11 @@
       <div class="flex items-center gap-2">
         <img src="icon.png" alt="@doelPro" class="w-7 h-7 rounded-lg object-cover border border-[#d4af37]/70">
         <div>
-          <p class="font-extrabold text-white">@doelPro Studio <span class="text-[#f6e27a]">v4.1 — TNI Edition</span></p>
+          <p class="font-extrabold text-white">@doelPro Studio <span class="text-[#f6e27a]">v4.3 — TNI Edition</span></p>
           <p class="text-[10px] text-[#dce2ce]">Live Auto-Update · Pedoman SLI-2023 · KBBI VI</p>
         </div>
       </div>
-      <p class="text-[11px] text-[#dce2ce]">© 2026 @doelPro Studio v4.1 — Siap Ekspor Word, PDF &amp; PPT</p>
+      <p class="text-[11px] text-[#dce2ce]">© 2026 @doelPro Studio v4.3 — Siap Ekspor Word, PDF &amp; PPT</p>
     </div>
   </footer>
 
@@ -697,7 +698,7 @@ ATURAN WAJIB:
 - Gabungkan kalimat terpotong menjadi paragraf utuh rata kanan-kiri, kelompokkan daftar jadi <ul>/<ol>, dan jadwal (H-14/tanggal) jadi <table>.
 
 Teks dokumen:
-${raw.slice(0, 28000)}`;
+${raw.slice(0, 14000)}`;
 
         // Auto-discover available Gemini models straight from Google API (never 404!)
         let models = [];
@@ -711,10 +712,11 @@ ${raw.slice(0, 28000)}`;
               .filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /gemini/i.test(m.name || ''))
               .map(m => m.name.replace(/^models\//, ''))
               .filter(n => !/embedding|tts|imagen|veo|audio/i.test(n));
-            // Prefer latest flash models first
-            const flash = avail.filter(n => /flash/i.test(n)).reverse();
-            const others = avail.filter(n => !/flash/i.test(n)).reverse();
-            models = [...new Set([...flash, ...others])].slice(0, 6);
+            // Prefer fast stable flash models (skip slow preview/thinking/exp first!)
+            const stableFlash = avail.filter(n => /flash/i.test(n) && !/preview|exp|thinking|lite-preview/i.test(n)).reverse();
+            const anyFlash = avail.filter(n => /flash/i.test(n) && /preview|exp|thinking/i.test(n)).reverse();
+            const others = avail.filter(n => !/flash/i.test(n) && !/preview|exp|thinking/i.test(n)).reverse();
+            models = [...new Set([...stableFlash, ...anyFlash, ...others])].slice(0, 4);
           } else {
             const eb = await lmRes.json().catch(() => ({}));
             aiErrorMsg = `ListModels HTTP ${lmRes.status}: ${eb?.error?.message || lmRes.statusText}`;
@@ -726,16 +728,29 @@ ${raw.slice(0, 28000)}`;
           models = ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.5-flash-lite', 'gemini-2.5-pro'];
         }
         for (const model of models) {
+          let elapsed = 0;
+          const tick = setInterval(() => {
+            elapsed++;
+            note.textContent = `Memproses dengan AI (${model})... ${elapsed} dtk`;
+          }, 1000);
+          const ctrl = new AbortController();
+          const timeoutId = setTimeout(() => ctrl.abort(), 50000);
           try {
-            note.textContent = `Memproses dengan AI (${model})...`;
+            note.textContent = `Memproses dengan AI (${model})... 0 dtk`;
             const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
               method: 'POST',
+              signal: ctrl.signal,
               headers: {
                 'Content-Type': 'application/json',
                 'x-goog-api-key': apiKey
               },
-              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: { temperature: 0.3, maxOutputTokens: 8192 }
+              })
             });
+            clearInterval(tick);
+            clearTimeout(timeoutId);
             if (!res.ok) {
               const errBody = await res.json().catch(() => ({}));
               aiErrorMsg = `HTTP ${res.status} (${model}): ${errBody?.error?.message || res.statusText}`;
@@ -755,7 +770,11 @@ ${raw.slice(0, 28000)}`;
               return;
             }
           } catch (err) {
-            aiErrorMsg = `Koneksi gagal (${model}): ${err.message || err}`;
+            clearInterval(tick);
+            clearTimeout(timeoutId);
+            aiErrorMsg = err.name === 'AbortError'
+              ? `Waktu habis >50 dtk (${model})`
+              : `Koneksi gagal (${model}): ${err.message || err}`;
           }
         }
         note.textContent = `⚠ AI Gemini gagal dipanggil — ${aiErrorMsg || 'Periksa kembali API Key Anda.'}`;
@@ -826,13 +845,182 @@ ${raw.slice(0, 28000)}`;
       showToast(aiErrorMsg ? 'Fallback ke mode lokal (cek error AI).' : 'Dokumen selesai dirapikan!', aiErrorMsg ? 'warn' : 'success');
     }
 
-    function exportWord() {
-      const content = document.getElementById('printArea').innerHTML;
-      const doc = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'><style>@page{size:A4;margin:3cm 3cm 3cm 3.5cm;}body{font-family:'Times New Roman';font-size:12pt;line-height:1.5;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #666;padding:6px;}</style></head><body>${content}</body></html>`;
+    async function buildRealDocxFromElement(containerEl, fileBaseName) {
+      if (typeof docx === 'undefined') {
+        showToast('Library pembuat Word (.docx) belum termuat. Cek koneksi internet.', 'error');
+        return;
+      }
+      const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, HeadingLevel, BorderStyle, convertMillimetersToTwip } = docx;
+      const fontSelect = document.getElementById('fontFamily').value;
+      const cleanFont = fontSelect.split(',')[0].replace(/['"]/g, '').trim() || 'Times New Roman';
+      const fontPt = Number(document.getElementById('fontSize').value) || 12;
+      const bodySize = fontPt * 2; // half-points
+      const lineVal = Number(document.getElementById('lineSpacing').value) || 1.5;
+      const lineTwips = Math.round(lineVal * 240);
+
+      const parseRuns = (node, inheritBold = false, inheritItalic = false, sizeOverride = null) => {
+        const runs = [];
+        node.childNodes.forEach(child => {
+          if (child.nodeType === Node.TEXT_NODE) {
+            const text = child.textContent;
+            if (text) {
+              runs.push(new TextRun({
+                text,
+                font: cleanFont,
+                size: sizeOverride || bodySize,
+                bold: inheritBold,
+                italics: inheritItalic
+              }));
+            }
+          } else if (child.nodeType === Node.ELEMENT_NODE) {
+            const tag = child.tagName.toLowerCase();
+            if (tag === 'br') {
+              runs.push(new TextRun({ text: '', break: 1 }));
+            } else {
+              const b = inheritBold || tag === 'strong' || tag === 'b' || tag === 'th';
+              const it = inheritItalic || tag === 'em' || tag === 'i';
+              runs.push(...parseRuns(child, b, it, sizeOverride));
+            }
+          }
+        });
+        return runs;
+      };
+
+      const thinBorder = { style: BorderStyle.SINGLE, size: 4, color: '8B9482' };
+      const cellBorders = { top: thinBorder, bottom: thinBorder, left: thinBorder, right: thinBorder };
+      const docChildren = [];
+
+      const walkBlock = (el) => {
+        if (!el || el.nodeType !== Node.ELEMENT_NODE) return;
+        const tag = el.tagName.toLowerCase();
+
+        if (tag === 'div') {
+          Array.from(el.children).forEach(walkBlock);
+          return;
+        }
+        if (tag === 'h1') {
+          docChildren.push(new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: { before: 120, after: 140, line: lineTwips },
+            children: parseRuns(el, true, false, Math.max(bodySize + 4, 28))
+          }));
+          return;
+        }
+        if (tag === 'h2') {
+          docChildren.push(new Paragraph({
+            heading: HeadingLevel.HEADING_2,
+            spacing: { before: 220, after: 100, line: lineTwips },
+            border: { bottom: { color: '94A3B8', size: 6, space: 2, style: BorderStyle.SINGLE } },
+            children: parseRuns(el, true, false, bodySize + 2)
+          }));
+          return;
+        }
+        if (tag === 'h3') {
+          docChildren.push(new Paragraph({
+            heading: HeadingLevel.HEADING_3,
+            spacing: { before: 160, after: 80, line: lineTwips },
+            children: parseRuns(el, true, false, bodySize)
+          }));
+          return;
+        }
+        if (tag === 'p') {
+          const isCenter = (el.style && el.style.textAlign === 'center');
+          const runs = parseRuns(el, false, false, bodySize);
+          if (runs.length) {
+            docChildren.push(new Paragraph({
+              alignment: isCenter ? AlignmentType.CENTER : AlignmentType.JUSTIFIED,
+              spacing: { after: 120, line: lineTwips },
+              children: runs
+            }));
+          }
+          return;
+        }
+        if (tag === 'ul' || tag === 'ol') {
+          Array.from(el.children).forEach((li, idx) => {
+            if (li.tagName.toLowerCase() === 'li') {
+              const prefix = tag === 'ol' ? `${idx + 1}. ` : '• ';
+              docChildren.push(new Paragraph({
+                alignment: AlignmentType.JUSTIFIED,
+                indent: { left: 420, hanging: 220 },
+                spacing: { after: 80, line: lineTwips },
+                children: [
+                  new TextRun({ text: prefix, font: cleanFont, size: bodySize, bold: tag === 'ol' }),
+                  ...parseRuns(li, false, false, bodySize)
+                ]
+              }));
+            }
+          });
+          return;
+        }
+        if (tag === 'table') {
+          const trList = Array.from(el.querySelectorAll('tr'));
+          if (trList.length) {
+            const rows = trList.map(tr => {
+              const cells = Array.from(tr.querySelectorAll('th, td'));
+              return new TableRow({
+                children: cells.map(cell => {
+                  const isHeader = cell.tagName.toLowerCase() === 'th';
+                  const alignStyle = (cell.style && cell.style.textAlign) || '';
+                  const cellAlign = alignStyle === 'center' ? AlignmentType.CENTER : alignStyle === 'right' ? AlignmentType.RIGHT : AlignmentType.LEFT;
+                  return new TableCell({
+                    borders: cellBorders,
+                    shading: isHeader ? { fill: 'ECEBE2' } : undefined,
+                    margins: { top: 80, bottom: 80, left: 110, right: 110 },
+                    children: [new Paragraph({
+                      alignment: cellAlign,
+                      spacing: { after: 0, line: 260 },
+                      children: parseRuns(cell, isHeader, false, Math.max(18, bodySize - 2))
+                    })]
+                  });
+                })
+              });
+            });
+            docChildren.push(new Table({
+              width: { size: 100, type: WidthType.PERCENTAGE },
+              rows
+            }));
+            docChildren.push(new Paragraph({ text: '', spacing: { after: 120 } }));
+          }
+          return;
+        }
+      };
+
+      Array.from(containerEl.children).forEach(walkBlock);
+      if (!docChildren.length) {
+        docChildren.push(new Paragraph({ children: [new TextRun({ text: containerEl.innerText || 'Dokumen', font: cleanFont, size: bodySize })] }));
+      }
+
+      const doc = new Document({
+        sections: [{
+          properties: {
+            page: {
+              size: { width: convertMillimetersToTwip(210), height: convertMillimetersToTwip(297) }, // A4
+              margin: {
+                top: convertMillimetersToTwip(30),
+                right: convertMillimetersToTwip(30),
+                bottom: convertMillimetersToTwip(30),
+                left: convertMillimetersToTwip(35) // SLI-2023: 3.5cm left
+              }
+            }
+          },
+          children: docChildren
+        }]
+      });
+
+      const blob = await Packer.toBlob(doc);
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob(['\ufeff', doc], { type: 'application/msword' }));
-      a.download = 'doelPro_Dokumen.doc';
+      a.href = url;
+      a.download = `${fileBaseName}.docx`;
+      document.body.appendChild(a);
       a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast(`File Word asli (${fileBaseName}.docx) berhasil diunduh!`);
+    }
+
+    function exportWord() {
+      buildRealDocxFromElement(document.getElementById('printArea'), 'doelPro_Dokumen');
     }
     function exportPDF() { window.print(); }
     function copyDoc() { navigator.clipboard?.writeText(document.getElementById('printArea').innerText); showToast('Disalin!'); }
@@ -889,10 +1077,7 @@ ${raw.slice(0, 28000)}`;
       document.getElementById('proposalPreviewSheet').innerHTML = `<div style="text-align:center;border-bottom:3px double #182214;padding-bottom:12px;margin-bottom:16px;"><p style="text-align:center;font-size:0.8em;letter-spacing:0.15em;color:#435733;">PROPOSAL RESMI &amp; RAB</p><h1>${escapeHtml(title.toUpperCase())}</h1><p style="text-align:center;">Oleh: <strong>${escapeHtml(org)}</strong> · Kepada: <strong>${escapeHtml(client)}</strong><br>${escapeHtml(loc)} · ${escapeHtml(dur)}</p></div><h2>BAB I. PENDAHULUAN</h2><p>${escapeHtml(goal)}</p><h2>BAB II. RENCANA ANGGARAN BIAYA (RAB)</h2><table><thead><tr><th>No</th><th>Uraian</th><th>Volume</th><th>Harga</th><th>Jumlah</th></tr></thead><tbody>${rows}<tr><td colspan="4" style="text-align:right"><strong>Subtotal</strong></td><td style="text-align:right"><strong>${formatRp(sub)}</strong></td></tr>${ppnOn?`<tr><td colspan="4" style="text-align:right">PPN 11%</td><td style="text-align:right">${formatRp(ppn)}</td></tr>`:''}<tr style="background:#ecebe2"><td colspan="4" style="text-align:right"><strong>GRAND TOTAL</strong></td><td style="text-align:right"><strong>${formatRp(total)}</strong></td></tr></tbody></table><h2>BAB III. PENUTUP</h2><p>Demikian proposal ini disampaikan untuk menjadi bahan pertimbangan. Atas kerja sama <strong>${escapeHtml(client)}</strong>, kami ucapkan terima kasih.</p>`;
     }
     function exportProposalWord() {
-      const html = document.getElementById('proposalPreviewSheet').innerHTML;
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob(['\ufeff', `<html><head><meta charset='utf-8'></head><body>${html}</body></html>`], { type:'application/msword' }));
-      a.download = 'Proposal_RAB_doelPro.doc'; a.click();
+      buildRealDocxFromElement(document.getElementById('proposalPreviewSheet'), 'Proposal_RAB_doelPro');
     }
     function exportProposalPDF() {
       const orig = document.getElementById('printArea').innerHTML;
@@ -914,7 +1099,7 @@ ${raw.slice(0, 28000)}`;
         const h1 = document.getElementById('printArea').querySelector('h1')?.innerText || 'Ringkasan Dokumen';
         const hs = [...document.getElementById('printArea').querySelectorAll('h2')].map(x=>x.innerText).slice(0,5);
         pptSlides = [
-          { d:true, k:'RINGKASAN PPT', t:h1, sub:'@doelPro Studio v4.1 — TNI Edition' },
+          { d:true, k:'RINGKASAN PPT', t:h1, sub:'@doelPro Studio v4.3 — TNI Edition' },
           { d:false, k:'STRUKTUR', t:'Pokok Bahasan', b:hs.length?hs:['Pendahuluan','Isi Utama','Penutup'] },
           { d:true, k:'SELESAI', t:'Siap Didistribusikan', sub:'Ekspor Word, PDF & Presentasi' }
         ];
