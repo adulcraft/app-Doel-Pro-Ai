@@ -700,8 +700,9 @@ ATURAN WAJIB:
 Teks dokumen:
 ${raw.slice(0, 14000)}`;
 
-        // Fast-first model priority + detailed per-model error log (no duplicate x-goog-api-key header)
-        const preferredModels = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-flash-latest'];
+        // Smart Gemini 3.x model discovery + local cache of last working fast model
+        const MODEL_CACHE_KEY = 'doelpro_working_gemini_model_v1';
+        const lastGood = localStorage.getItem(MODEL_CACHE_KEY) || '';
         const errLog = [];
         const runGeminiCall = async (model, disableThinking) => {
           let elapsed = 0;
@@ -710,11 +711,11 @@ ${raw.slice(0, 14000)}`;
             note.textContent = `Memproses AI (${model})... ${elapsed} dtk`;
           }, 1000);
           const ctrl = new AbortController();
-          const timeoutId = setTimeout(() => ctrl.abort(), 30000);
+          const timeoutId = setTimeout(() => ctrl.abort(), 35000);
           try {
             note.textContent = `Memproses AI (${model})... 0 dtk`;
             const genCfg = { temperature: 0.2, maxOutputTokens: 8192 };
-            if (disableThinking && /^gemini-2\.5-flash$/.test(model)) {
+            if (disableThinking) {
               genCfg.thinkingConfig = { thinkingBudget: 0 };
             }
             const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
@@ -730,8 +731,8 @@ ${raw.slice(0, 14000)}`;
             clearTimeout(timeoutId);
             if (!res.ok) {
               const errBody = await res.json().catch(() => ({}));
-              const errMsg = (errBody?.error?.message || res.statusText || '').slice(0, 120);
-              if (disableThinking && res.status === 400 && /thinking/i.test(errMsg)) {
+              const errMsg = (errBody?.error?.message || res.statusText || '').slice(0, 140);
+              if (disableThinking && res.status === 400 && /thinking|budget|config/i.test(errMsg)) {
                 return await runGeminiCall(model, false);
               }
               return { ok: false, status: res.status, msg: `${model} [${res.status}]: ${errMsg}` };
@@ -746,13 +747,14 @@ ${raw.slice(0, 14000)}`;
             clearInterval(tick);
             clearTimeout(timeoutId);
             const msg = err.name === 'AbortError'
-              ? `${model} [timeout >30d]`
+              ? `${model} [timeout >35d]`
               : `${model} [jaringan]: ${err.message || err}`;
             return { ok: false, status: 0, msg };
           }
         };
 
         const applyAiResult = (model, htmlOut) => {
+          localStorage.setItem(MODEL_CACHE_KEY, model);
           document.getElementById('printArea').innerHTML = htmlOut;
           applyTypography();
           document.getElementById('statWords').textContent = document.getElementById('printArea').innerText.trim().split(/\s+/).filter(Boolean).length;
@@ -762,7 +764,40 @@ ${raw.slice(0, 14000)}`;
           showToast(`Berhasil diproses AI (${model}) → ${lang}!`);
         };
 
-        for (const model of preferredModels) {
+        // 1. Try cached working model first (instant, zero ListModels delay!)
+        if (lastGood) {
+          const r0 = await runGeminiCall(lastGood, true);
+          if (r0.ok) {
+            applyAiResult(lastGood, r0.htmlOut);
+            return;
+          }
+          errLog.push(r0.msg);
+          if (r0.status === 404) localStorage.removeItem(MODEL_CACHE_KEY);
+        }
+
+        // 2. Discover active Gemini 3.x+ flash models from Google API (skipping retired 2.0/2.5)
+        let candidateModels = [];
+        try {
+          const lmRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+          if (lmRes.ok) {
+            const lmData = await lmRes.json();
+            const avail = (lmData.models || [])
+              .filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /gemini/i.test(m.name || ''))
+              .map(m => m.name.replace(/^models\//, ''))
+              .filter(n => !/embedding|tts|imagen|veo|audio|2\.0|2\.5|1\.5|1\.0/i.test(n));
+            const lite = avail.filter(n => /flash-lite/i.test(n)).reverse();
+            const flash = avail.filter(n => /flash/i.test(n) && !/flash-lite|latest/i.test(n)).reverse();
+            const latest = avail.filter(n => /flash-latest/i.test(n));
+            candidateModels = [...new Set([...lite, ...flash, ...latest])].slice(0, 5);
+          }
+        } catch (_) {}
+
+        if (!candidateModels.length) {
+          candidateModels = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.6-flash', 'gemini-3.8-flash', 'gemini-flash-latest'];
+        }
+        candidateModels = candidateModels.filter(m => m !== lastGood);
+
+        for (const model of candidateModels) {
           const result = await runGeminiCall(model, true);
           if (result.ok) {
             applyAiResult(model, result.htmlOut);
