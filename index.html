@@ -384,19 +384,28 @@
             <div id="dynamicKeyPoints" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
           </div>
 
-                    <div>
-            <label for="legFacts" class="block text-[11px] font-semibold text-slate-600 mb-1">Duduk Perkara / Kronologi / Pokok Kesepakatan (Posita):</label>
-            <textarea id="legFacts" rows="5" placeholder="Tulis kronologi kejadian, tanggal penting, perjanjian yang dilanggar, atau klausul pokok. Setiap baris baru akan menjadi poin bernomor rapi..." class="w-full rounded-xl border border-[#d6d3c4] p-2.5 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#435733]/40 custom-scroll"></textarea>
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1">
+              <label for="legFacts" class="text-[11px] font-semibold text-slate-600">Duduk Perkara / Kronologi / Pokok Kesepakatan (Posita):</label>
+              <button type="button" onclick="composeFromKeyPoints('facts')" class="px-2.5 py-1 rounded-lg bg-[#27351e] hover:bg-[#384b2c] text-[#f6e27a] text-[10px] font-extrabold shadow-sm">✨ Proses Posita</button>
+            </div>
+            <textarea id="legFacts" rows="5" placeholder="Tulis kronologi kejadian, tanggal penting, perjanjian yang dilanggar, atau klik ✨ Proses Posita untuk merangkai otomatis dari poin di atas..." class="w-full rounded-xl border border-[#d6d3c4] p-2.5 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#435733]/40 custom-scroll"></textarea>
           </div>
 
           <div>
-            <label for="legPetitum" class="block text-[11px] font-semibold text-slate-600 mb-1">Tuntutan / Petitum / Klausul Tambahan (1 poin per baris):</label>
-            <textarea id="legPetitum" rows="4" placeholder="Contoh:&#10;Mengabulkan gugatan Penggugat untuk seluruhnya;&#10;Menghukum Tergugat membayar ganti rugi materiil..." class="w-full rounded-xl border border-[#d6d3c4] p-2.5 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#435733]/40 custom-scroll"></textarea>
+            <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1">
+              <label for="legPetitum" class="text-[11px] font-semibold text-slate-600">Tuntutan / Petitum / Klausul Tambahan (1 poin per baris):</label>
+              <button type="button" onclick="composeFromKeyPoints('petitum')" class="px-2.5 py-1 rounded-lg bg-[#27351e] hover:bg-[#384b2c] text-[#f6e27a] text-[10px] font-extrabold shadow-sm">✨ Proses Petitum</button>
+            </div>
+            <textarea id="legPetitum" rows="4" placeholder="Klik ✨ Proses Petitum untuk mengisi rincian tuntutan/hak secara otomatis dari poin &amp; kalkulator di atas..." class="w-full rounded-xl border border-[#d6d3c4] p-2.5 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#435733]/40 custom-scroll"></textarea>
           </div>
 
           <div>
-            <label for="legExtra" class="block text-[11px] font-semibold text-slate-600 mb-1">Catatan Hukum / Pasal Khusus / Permintaan Tambahan (Opsional):</label>
-            <input id="legExtra" type="text" placeholder="Contoh: Mohon sita jaminan (conservatoir beslag) atas objek tanah SHM No. ..." class="w-full rounded-xl border border-[#d6d3c4] px-2.5 py-2 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1">
+              <label for="legExtra" class="text-[11px] font-semibold text-slate-600">Catatan Hukum / Pasal Khusus / Permintaan Tambahan (Opsional):</label>
+              <button type="button" onclick="composeFromKeyPoints('extra')" class="px-2.5 py-1 rounded-lg bg-[#27351e] hover:bg-[#384b2c] text-[#f6e27a] text-[10px] font-extrabold shadow-sm">✨ Proses Pasal</button>
+            </div>
+            <input id="legExtra" type="text" placeholder="Klik ✨ Proses Pasal untuk mengisi dasar hukum &amp; pasal otomatis..." class="w-full rounded-xl border border-[#d6d3c4] px-2.5 py-2 text-xs">
           </div>
 
           <!-- Dedicated Multi-File Reference Document Uploader (Perjanjian / Akta / Somasi) -->
@@ -1402,7 +1411,7 @@
       return el ? el.value.trim() : '';
     }
 
-    function composeFromKeyPoints() {
+    function composeFromKeyPoints(target = 'all') {
       const catKey = document.getElementById('legalCat').value;
       const cat = LEGAL_LIBRARY[catKey];
       const cfg = CATEGORY_KEY_FIELDS[catKey] || CATEGORY_KEY_FIELDS.pn_perdata;
@@ -1492,11 +1501,18 @@
         petitum.push(`Apabila tidak diindahkan, kami akan menempuh langkah hukum perdata dan/atau pidana yang berlaku.`);
       }
 
-      if (facts.length) document.getElementById('legFacts').value = facts.join('\n');
-      if (petitum.length) document.getElementById('legPetitum').value = petitum.join('\n');
-      document.getElementById('legExtra').value = `Dasar Hukum Otomatis: ${cfg.pasal}`;
+      if ((target === 'all' || target === 'facts') && facts.length) {
+        document.getElementById('legFacts').value = facts.join('\n');
+      }
+      if ((target === 'all' || target === 'petitum') && petitum.length) {
+        document.getElementById('legPetitum').value = petitum.join('\n');
+      }
+      if (target === 'all' || target === 'extra') {
+        document.getElementById('legExtra').value = `Dasar Hukum Otomatis: ${cfg.pasal}`;
+      }
       generateLegalDoc(true);
-      showToast('Kalimat Posita, Petitum & Pasal berhasil dirangkai otomatis!');
+      const labelMap = { facts: 'Duduk Perkara (Posita)', petitum: 'Tuntutan / Petitum', extra: 'Catatan Hukum & Pasal', all: 'Posita, Petitum & Pasal' };
+      showToast(`${labelMap[target] || 'Kalimat'} berhasil diproses & dirangkai rapi!`);
     }
 
     function toggleKopSurat() {
