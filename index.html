@@ -336,6 +336,44 @@
               </select>
             </div>
           </div>
+          <!-- Multi Pemberi Kuasa -->
+          <div class="rounded-xl bg-white border border-[#c5cdb5] p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-extrabold text-[#1c2419]">👥 Daftar Pemberi Kuasa (Bisa &gt; 1 Orang)</span>
+              <button type="button" onclick="addSkkGrantor()" class="px-2 py-0.5 rounded-lg bg-[#27351e] hover:bg-[#384b2c] text-[#f6e27a] text-[10px] font-bold">+ Tambah Pemberi Kuasa</button>
+            </div>
+            <div id="skkGrantorsList" class="space-y-2"></div>
+            <div>
+              <label for="skkCapacity" class="block text-[10px] font-bold text-[#27351e] mb-0.5">Kapasitas / Kedudukan Pemberi Kuasa (Opsional):</label>
+              <input id="skkCapacity" type="text" oninput="generateLegalDoc(true)" placeholder="mis. bertindak untuk diri sendiri / selaku Direktur PT ... / Pasangan Calon ..." class="w-full rounded-lg border border-[#d6d3c4] px-2.5 py-1.5 text-[11px]">
+            </div>
+          </div>
+
+          <!-- Multi Penerima Kuasa / Advokat -->
+          <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-extrabold text-amber-950">⚖️ Daftar Penerima Kuasa / Advokat (Bisa &gt; 1 Orang)</span>
+              <button type="button" onclick="addSkkAdvocate()" class="px-2 py-0.5 rounded-lg bg-[#27351e] hover:bg-[#384b2c] text-[#f6e27a] text-[10px] font-bold">+ Tambah Advokat</button>
+            </div>
+            <div id="skkAdvocatesList" class="space-y-1.5"></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+              <input id="skkFirmName" type="text" oninput="generateLegalDoc(true)" placeholder="Nama Kantor Hukum / Law Office" class="w-full rounded-lg border border-amber-200 bg-white px-2.5 py-1.5 text-[11px]">
+              <input id="skkFirmAddr" type="text" oninput="generateLegalDoc(true)" placeholder="Alamat Lengkap Kantor Hukum" class="w-full rounded-lg border border-amber-200 bg-white px-2.5 py-1.5 text-[11px]">
+            </div>
+          </div>
+
+          <!-- Kolom Khusus Sesuai Jenis Perkara (Berubah Otomatis per Varian SKK) -->
+          <div class="rounded-xl bg-[#eef2e6] border border-[#435733]/40 p-3 space-y-2">
+            <span id="skkDynTitle" class="block text-[11px] font-extrabold text-[#1c2419]">📌 Rincian Khusus Perkara (Menyesuaikan Jenis SKK)</span>
+            <div id="skkDynamicFields" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          </div>
+
+          <!-- Pokok / Objek Kuasa Ringkas -->
+          <div class="rounded-xl bg-white border border-[#c5cdb5] p-3 space-y-1.5">
+            <label for="skkCustomScope" class="block text-[10px] font-bold text-[#27351e]">Uraian Singkat Pokok / Objek Perkara (Opsional — kosongkan untuk teks otomatis):</label>
+            <textarea id="skkCustomScope" rows="2" oninput="generateLegalDoc(true)" placeholder="mis. mengajukan Gugatan Perbuatan Melawan Hukum melawan PT X di Pengadilan Negeri Jakarta Selatan..." class="w-full rounded-lg border border-[#d6d3c4] px-2.5 py-1.5 text-[11px]"></textarea>
+          </div>
+
           <div class="text-[10px] text-slate-700 leading-relaxed bg-white/80 rounded-xl p-2.5 border border-[#d6d3c4]">
             <div class="font-bold text-[#1c2419] mb-1">🔗 Sumber Master &amp; Referensi Praktik Advokat / Pengadilan:</div>
             <div class="flex flex-wrap gap-1.5">
@@ -350,7 +388,7 @@
         </div>
 
         <!-- B. Identitas Para Pihak & Kuasa Hukum -->
-        <div class="bg-white rounded-2xl border border-[#d6d3c4] p-4 shadow-sm space-y-3">
+        <div id="legalCardIdentity" class="bg-white rounded-2xl border border-[#d6d3c4] p-4 shadow-sm space-y-3">
           <h2 class="text-xs sm:text-sm font-bold text-[#1c2419] flex items-center gap-2 border-b border-[#ecebe2] pb-2">
             <i data-lucide="users" class="w-4 h-4 text-[#2f3e24]"></i>
             2. Kolom Identitas Para Pihak
@@ -1603,12 +1641,89 @@
         </div>`;
     }
 
+    const SKK_CASE_FIELDS = {
+      perdata: {
+        title: '📌 Rincian Khusus SKK Perdata (SEMA No. 6/1994)',
+        fields: [
+          { k:'posisi', label:'Kedudukan Pemberi Kuasa', ph:'Penggugat / Tergugat' },
+          { k:'jenis_pdt', label:'Jenis Perkara Perdata', ph:'mis. Perbuatan Melawan Hukum / Wanprestasi / Tanah' },
+          { k:'lawan', label:'Nama Pihak Lawan', ph:'mis. PT Karya Mandiri Sentosa' },
+          { k:'no_perk', label:'Nomor Perkara (jika sudah terdaftar)', ph:'mis. 123/Pdt.G/2026/PN.Jkt.Sel' },
+          { k:'objek', label:'Pokok / Objek Sengketa Singkat', ph:'mis. pembelian 1 unit ruko / tanah SHM No. ...', full:true }
+        ]
+      },
+      pidana: {
+        title: '📌 Rincian Khusus SKK Pidana & Praperadilan (KUHAP)',
+        fields: [
+          { k:'posisi', label:'Status Pemberi Kuasa', ph:'Tersangka / Terdakwa / Pemohon Praperadilan / Korban' },
+          { k:'no_lp', label:'Nomor LP / Berkas / Perkara', ph:'mis. LP/B/123/XII/2026/SPKT' },
+          { k:'pasal', label:'Pasal yang Disangkakan / Didakwakan', ph:'mis. Pasal 378 jo. 372 KUHP' },
+          { k:'instansi', label:'Instansi Penyidik / Kejaksaan / PN', ph:'mis. Polda Metro Jaya / PN Jakarta Selatan' }
+        ]
+      },
+      phi: {
+        title: '📌 Rincian Khusus SKK Hubungan Industrial / PHI (UU 2/2004)',
+        fields: [
+          { k:'posisi', label:'Kedudukan Pemberi Kuasa', ph:'Pekerja / Perusahaan' },
+          { k:'lawan', label:'Nama Pihak Lawan', ph:'mis. PT Maju Logistik Indonesia' },
+          { k:'jenis_phi', label:'Jenis Perselisihan', ph:'mis. PHK & Hak Normatif (UP, UPMK, UPH)' },
+          { k:'tahap', label:'Tahapan Kuasa', ph:'Bipartit, Mediasi Disnaker & Pengadilan HI' }
+        ]
+      },
+      pa: {
+        title: '📌 Rincian Khusus SKK Pengadilan Agama',
+        fields: [
+          { k:'posisi', label:'Kedudukan Pemberi Kuasa', ph:'Penggugat / Pemohon / Tergugat' },
+          { k:'jenis_pa', label:'Jenis Perkara Agama', ph:'Cerai Gugat / Cerai Talak / Waris / Harta Bersama' },
+          { k:'lawan', label:'Nama Pihak Lawan', ph:'mis. Nama Pasangan / Ahli Waris Lain' },
+          { k:'no_perk', label:'Nomor Perkara (opsional)', ph:'mis. 456/Pdt.G/2026/PA.JS' }
+        ]
+      },
+      ptun: {
+        title: '📌 Rincian Khusus SKK PTUN (UU 51/2009)',
+        fields: [
+          { k:'posisi', label:'Kedudukan Pemberi Kuasa', ph:'Penggugat / Tergugat Intervensi' },
+          { k:'pejabat', label:'Pejabat / Instansi TUN Tergugat', ph:'mis. Kepala Kantor Pertanahan / Bupati / Menteri' },
+          { k:'no_ktun', label:'Nomor & Tanggal KTUN', ph:'mis. SK No. 123/2026 tgl 10 Mei 2026' },
+          { k:'objek', label:'Ringkasan Objek KTUN', ph:'mis. pembatalan SHM / pencabutan izin usaha', full:true }
+        ]
+      },
+      nonlit: {
+        title: '📌 Rincian Khusus SKK Non-Litigasi (Somasi / Negosiasi)',
+        fields: [
+          { k:'tujuan', label:'Tujuan Pemberian Kuasa', ph:'mis. Penerbitan Somasi / Negosiasi / Addendum' },
+          { k:'lawan', label:'Nama Pihak Terkait', ph:'mis. PT Mitra Utama / Sdr. ...' },
+          { k:'dasar', label:'Dasar Perjanjian / Urusan', ph:'mis. Perjanjian Pinjaman tgl 10 Jan 2026' },
+          { k:'nominal', label:'Nilai / Kewajiban (opsional)', ph:'mis. Rp 120.000.000' }
+        ]
+      }
+    };
+
+    function skkF(k, fallback = '') {
+      const el = document.getElementById('skkf_' + k);
+      return (el && el.value.trim()) ? el.value.trim() : fallback;
+    }
+
+    function renderSkkDynamicFields(variantKey) {
+      const cfg = SKK_CASE_FIELDS[variantKey] || SKK_CASE_FIELDS.perdata;
+      const tEl = document.getElementById('skkDynTitle');
+      const box = document.getElementById('skkDynamicFields');
+      if (tEl) tEl.textContent = cfg.title;
+      if (!box) return;
+      box.innerHTML = cfg.fields.map(f => `
+        <div class="${f.full ? 'sm:col-span-2' : ''}">
+          <label for="skkf_${f.k}" class="block text-[10px] font-bold text-[#27351e] mb-0.5">${escapeHtml(f.label)}</label>
+          <input id="skkf_${f.k}" type="text" oninput="generateLegalDoc(true)" placeholder="${escapeHtml(f.ph)}" class="w-full rounded-lg border border-[#c5cdb5] bg-white px-2.5 py-1.5 text-[11px]">
+        </div>
+      `).join('');
+    }
+
     const SKK_VARIANTS = {
       perdata: {
         title: 'SURAT KUASA KHUSUS',
         subtitle: 'PERKARA PERDATA (SEMA No. 6 Tahun 1994 jo. Pasal 123 HIR / 147 RBG)',
         courtDefault: 'Pengadilan Negeri Jakarta Selatan',
-        scope: (d) => `Untuk bertindak secara sendiri-sendiri maupun bersama-sama mewakili dan membela kepentingan hukum Pemberi Kuasa sebagai PENGGUGAT / TERGUGAT dalam perkara perdata mengenai ${d.subject || 'Perbuatan Melawan Hukum (PMH) / Wanprestasi'} melawan ${d.p2.name || 'Pihak Lawan'} di ${d.court}.`,
+        scope: (d) => `Untuk bertindak secara sendiri-sendiri maupun bersama-sama mewakili dan membela kepentingan hukum Pemberi Kuasa sebagai ${skkF('posisi', 'PENGGUGAT / TERGUGAT')} dalam perkara perdata mengenai ${skkF('jenis_pdt', d.subject || 'Perbuatan Melawan Hukum (PMH) / Wanprestasi')}${skkF('objek') ? ` terkait ${skkF('objek')}` : ''}${skkF('no_perk') ? ` (Nomor Perkara: ${skkF('no_perk')})` : ''} melawan ${skkF('lawan', d.p2.name || 'Pihak Lawan')} di ${d.court}.`,
         powers: (d) => [
           `Menghadap dan menghadiri seluruh persidangan di ${d.court}, termasuk tahapan Mediasi (PERMA No. 1 Tahun 2016), pembacaan gugatan, jawaban, replik, duplik, pembuktian, kesimpulan, serta pembacaan putusan;`,
           `Membuat, mengajukan, menerima, dan menandatangani gugatan/jawaban, permohonan sita jaminan (conservatoir beslag), permohonan putusan serta merta (uitvoerbaar bij voorraad), daftar alat bukti, serta surat-surat lainnya yang relevan;`,
@@ -1622,7 +1737,7 @@
         title: 'SURAT KUASA KHUSUS',
         subtitle: 'PERKARA PIDANA & PRAPERADILAN (Master Drive: 1. SURAT KUASA HUKUM.docx)',
         courtDefault: 'Pengadilan Negeri Jakarta Selatan',
-        scope: (d) => `Untuk bertindak secara sendiri-sendiri maupun bersama-sama mendampingi, mewakili, dan membela hak serta kepentingan hukum Pemberi Kuasa sehubungan dengan dugaan tindak pidana / permohonan Praperadilan yang dipersangkakan/didakwakan kepada Pemberi Kuasa di ${d.court} serta tingkat Kepolisian dan Kejaksaan.`,
+        scope: (d) => `Untuk bertindak secara sendiri-sendiri maupun bersama-sama mendampingi, mewakili, dan membela hak serta kepentingan hukum Pemberi Kuasa selaku ${skkF('posisi', 'Tersangka / Terdakwa / Pemohon Praperadilan')} sehubungan dengan dugaan tindak pidana berdasarkan ${skkF('pasal', 'pasal yang disangkakan/didakwakan')}${skkF('no_lp') ? ` (${skkF('no_lp')})` : ''} pada ${skkF('instansi', d.court + ' serta Kepolisian dan Kejaksaan')}.`,
         powers: (d) => [
           `Menghadap dan menghadiri pemeriksaan pada tingkat Penyelidikan/Penyidikan di Kepolisian RI, Penuntutan di Kejaksaan RI, sidang Praperadilan, serta seluruh sidang pemeriksaan perkara pidana di ${d.court};`,
           `Mengajukan permohonan penangguhan/pengalihan penahanan, pembelaan (pledoi), eksepsi/nota keberatan, duplik, serta permohonan rehabilitasi dan pemulihan nama baik Pemberi Kuasa;`,
@@ -1636,7 +1751,7 @@
         title: 'SURAT KUASA KHUSUS',
         subtitle: 'PERSELISIHAN HUBUNGAN INDUSTRIAL / PHI (UU No. 2 Tahun 2004)',
         courtDefault: 'Pengadilan Hubungan Industrial pada Pengadilan Negeri Jakarta Pusat',
-        scope: (d) => `Untuk bertindak secara sendiri-sendiri maupun bersama-sama mewakili dan membela kepentingan hukum Pemberi Kuasa sebagai PEKERJA / PERUSAHAAN dalam penyelesaian Perselisihan Hubungan Industrial (Hak / PHK / Kepentingan) terhadap ${d.p2.name || 'Pihak Lawan'} pada tingkat Bipartit, Mediasi Disnaker, serta ${d.court}.`,
+        scope: (d) => `Untuk bertindak secara sendiri-sendiri maupun bersama-sama mewakili dan membela kepentingan hukum Pemberi Kuasa selaku ${skkF('posisi', 'PEKERJA / PERUSAHAAN')} dalam penyelesaian Perselisihan Hubungan Industrial mengenai ${skkF('jenis_phi', 'Hak / PHK / Kepentingan')} terhadap ${skkF('lawan', d.p2.name || 'Pihak Lawan')} pada tahapan ${skkF('tahap', 'Bipartit, Mediasi Disnaker, serta ' + d.court)}.`,
         powers: (d) => [
           `Menghadiri dan mewakili Pemberi Kuasa dalam perundingan Bipartit, Mediasi/Konsiliasi di Dinas Ketenagakerjaan (Disnaker), serta seluruh persidangan di ${d.court};`,
           `Membuat, mengajukan, dan menandatangani surat permohonan perundingan, Risalah Perundingan, Perjanjian Bersama (PB), Gugatan/Jawaban PHI, Replik, Duplik, alat bukti, serta Kesimpulan;`,
@@ -1649,7 +1764,7 @@
         title: 'SURAT KUASA KHUSUS',
         subtitle: 'PERKARA PERADILAN AGAMA (Cerai Gugat/Talak, Waris, Harta Bersama)',
         courtDefault: 'Pengadilan Agama Jakarta Selatan',
-        scope: (d) => `Untuk bertindak secara sendiri-sendiri maupun bersama-sama mewakili Pemberi Kuasa sebagai PENGGUGAT / PEMOHON / TERGUGAT dalam perkara ${d.subject || 'Cerai Gugat / Waris / Harta Bersama'} melawan ${d.p2.name || 'Pihak Lawan'} di ${d.court}.`,
+        scope: (d) => `Untuk bertindak secara sendiri-sendiri maupun bersama-sama mewakili Pemberi Kuasa selaku ${skkF('posisi', 'PENGGUGAT / PEMOHON / TERGUGAT')} dalam perkara ${skkF('jenis_pa', d.subject || 'Cerai Gugat / Waris / Harta Bersama')}${skkF('no_perk') ? ` (Nomor Perkara: ${skkF('no_perk')})` : ''} melawan ${skkF('lawan', d.p2.name || 'Pihak Lawan')} di ${d.court}.`,
         powers: (d) => [
           `Menghadap dan menghadiri seluruh persidangan di ${d.court}, termasuk sidang Mediasi sesuai PERMA No. 1 Tahun 2016;`,
           `Membuat, menandatangani, dan mengajukan surat gugatan/permohonan, jawaban, replik, duplik, pembuktian, saksi-saksi, serta kesimpulan;`,
@@ -1662,7 +1777,7 @@
         title: 'SURAT KUASA KHUSUS',
         subtitle: 'PERKARA TATA USAHA NEGARA (PTUN — UU No. 51 Tahun 2009)',
         courtDefault: 'Pengadilan Tata Usaha Negara Jakarta',
-        scope: (d) => `Untuk bertindak secara sendiri-sendiri maupun bersama-sama mewakili Pemberi Kuasa dalam sengketa Tata Usaha Negara terkait keberatan/gugatan atas Keputusan Tata Usaha Negara (KTUN) yang diterbitkan oleh ${d.p2.name || 'Pejabat TUN'} di ${d.court}.`,
+        scope: (d) => `Untuk bertindak secara sendiri-sendiri maupun bersama-sama mewakili Pemberi Kuasa selaku ${skkF('posisi', 'Penggugat / Tergugat Intervensi')} dalam sengketa Tata Usaha Negara terkait Keputusan Tata Usaha Negara (KTUN) ${skkF('no_ktun', 'sebagaimana terlampir')}${skkF('objek') ? ` mengenai ${skkF('objek')}` : ''} yang diterbitkan oleh ${skkF('pejabat', d.p2.name || 'Pejabat TUN')} di ${d.court}.`,
         powers: (d) => [
           `Mengajukan upaya administratif (keberatan dan/atau banding administratif) kepada pejabat/atasan pejabat yang berwenang sesuai UU Administrasi Pemerintahan;`,
           `Menghadiri Pemeriksaan Persiapan, seluruh persidangan, pembuktian, dan pembacaan putusan di ${d.court};`,
@@ -1675,7 +1790,7 @@
         title: 'SURAT KUASA KHUSUS',
         subtitle: 'NON-LITIGASI (Somasi, Negosiasi & Pelaksanaan Perjanjian)',
         courtDefault: 'Instansi Terkait & Domisili Hukum Para Pihak',
-        scope: (d) => `Untuk bertindak secara sendiri-sendiri maupun bersama-sama mewakili dan memberikan bantuan hukum kepada Pemberi Kuasa di luar pengadilan (non-litigasi) terkait ${d.subject || 'penerbitan Somasi, negosiasi, dan penyelesaian kewajiban perjanjian'} dengan ${d.p2.name || 'Pihak Lawan'}.`,
+        scope: (d) => `Untuk bertindak secara sendiri-sendiri maupun bersama-sama mewakili dan memberikan bantuan hukum kepada Pemberi Kuasa di luar pengadilan (non-litigasi) untuk ${skkF('tujuan', d.subject || 'penerbitan Somasi, negosiasi, dan penyelesaian kewajiban perjanjian')} terkait ${skkF('dasar', 'hubungan hukum Para Pihak')}${skkF('nominal') ? ` sebesar ${skkF('nominal')}` : ''} dengan ${skkF('lawan', d.p2.name || 'Pihak Lawan')}.`,
         powers: (d) => [
           `Melakukan pembahasan, negosiasi, musyawarah, serta menyampaikan dan/atau menerima informasi, data, dan korespondensi resmi terkait penyelesaian urusan tersebut;`,
           `Menyusun, menandatangani, dan mengirimkan Surat Teguran Hukum (Somasi I, II, dan III) maupun surat tanggapan hukum resmi kepada pihak terkait;`,
@@ -1694,11 +1809,115 @@
       if (extraEl) extraEl.value = 'Dasar Hukum Otomatis: ' + v.basis;
       const skkSel = document.getElementById('skkVariant');
       if (skkSel) skkSel.value = variantKey;
+      renderSkkDynamicFields(variantKey);
       generateLegalDoc(true);
       if (!silent) showToast(`Template SKK beralih ke: ${v.subtitle}`);
     }
 
     let isSkkFocusMode = false;
+    let skkGrantors = [];
+    let skkAdvocates = [];
+
+    function initSkkMultiDefaults() {
+      if (!skkGrantors.length) {
+        skkGrantors = [{
+          name: (document.getElementById('p1Name') && document.getElementById('p1Name').value.trim()) || 'Hendra Wijaya',
+          ttl: (document.getElementById('p1Birth') && document.getElementById('p1Birth').value.trim()) || 'Jakarta, 12 Mei 1982',
+          gender: 'Laki-laki',
+          religion: (document.getElementById('p1Religion') && document.getElementById('p1Religion').value.trim()) || 'Islam',
+          job: (document.getElementById('p1Job') && document.getElementById('p1Job').value.trim()) || 'Wiraswasta',
+          nat: 'Indonesia',
+          addr: (document.getElementById('p1Address') && document.getElementById('p1Address').value.trim()) || 'Jl. Fatmawati Raya No. 28, Cilandak, Jakarta Selatan'
+        }];
+      }
+      if (!skkAdvocates.length) {
+        skkAdvocates = [{
+          name: (document.getElementById('cName') && document.getElementById('cName').value.trim()) || 'R. Arif Pratama, S.H., M.H.',
+          kta: (document.getElementById('cKta') && document.getElementById('cKta').value.trim()) || '18.04291/PERADI'
+        }];
+      }
+      const fn = document.getElementById('skkFirmName');
+      const fa = document.getElementById('skkFirmAddr');
+      if (fn && !fn.value.trim()) fn.value = (document.getElementById('cFirm') && document.getElementById('cFirm').value.trim()) || 'LAW OFFICE PRATAMA & REKAN';
+      if (fa && !fa.value.trim()) fa.value = (document.getElementById('cAddress') && document.getElementById('cAddress').value.trim()) || 'Gedung Graha Kirana Lt. 5, Jakarta Selatan';
+      renderSkkGrantors();
+      renderSkkAdvocates();
+    }
+
+    function addSkkGrantor() {
+      skkGrantors.push({ name:'', ttl:'', gender:'Laki-laki', religion:'Islam', job:'', nat:'Indonesia', addr:'' });
+      renderSkkGrantors();
+      generateLegalDoc(true);
+    }
+
+    function removeSkkGrantor(idx) {
+      if (skkGrantors.length <= 1) { showToast('Minimal harus ada 1 Pemberi Kuasa.', 'info'); return; }
+      skkGrantors.splice(idx, 1);
+      renderSkkGrantors();
+      generateLegalDoc(true);
+    }
+
+    function updateSkkGrantor(idx, field, val) {
+      if (!skkGrantors[idx]) return;
+      skkGrantors[idx][field] = val;
+      generateLegalDoc(true);
+    }
+
+    function renderSkkGrantors() {
+      const box = document.getElementById('skkGrantorsList');
+      if (!box) return;
+      box.innerHTML = skkGrantors.map((g, i) => `
+        <div class="rounded-lg bg-[#f8f7f2] border border-[#d6d3c4] p-2 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-extrabold text-[#27351e]">${i + 1}. Pemberi Kuasa ${i + 1}</span>
+            ${skkGrantors.length > 1 ? `<button type="button" onclick="removeSkkGrantor(${i})" class="text-rose-600 text-[10px] font-bold hover:underline">Hapus</button>` : ''}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            <input type="text" value="${escapeHtml(g.name)}" oninput="updateSkkGrantor(${i},'name',this.value)" placeholder="Nama Lengkap" class="rounded border border-[#d6d3c4] bg-white px-2 py-1 text-[11px]">
+            <input type="text" value="${escapeHtml(g.ttl)}" oninput="updateSkkGrantor(${i},'ttl',this.value)" placeholder="Tempat / Tgl Lahir" class="rounded border border-[#d6d3c4] bg-white px-2 py-1 text-[11px]">
+            <input type="text" value="${escapeHtml(g.gender)}" oninput="updateSkkGrantor(${i},'gender',this.value)" placeholder="Jenis Kelamin" class="rounded border border-[#d6d3c4] bg-white px-2 py-1 text-[11px]">
+            <input type="text" value="${escapeHtml(g.religion)}" oninput="updateSkkGrantor(${i},'religion',this.value)" placeholder="Agama" class="rounded border border-[#d6d3c4] bg-white px-2 py-1 text-[11px]">
+            <input type="text" value="${escapeHtml(g.job)}" oninput="updateSkkGrantor(${i},'job',this.value)" placeholder="Pekerjaan" class="rounded border border-[#d6d3c4] bg-white px-2 py-1 text-[11px]">
+            <input type="text" value="${escapeHtml(g.nat)}" oninput="updateSkkGrantor(${i},'nat',this.value)" placeholder="Kewarganegaraan" class="rounded border border-[#d6d3c4] bg-white px-2 py-1 text-[11px]">
+          </div>
+          <input type="text" value="${escapeHtml(g.addr)}" oninput="updateSkkGrantor(${i},'addr',this.value)" placeholder="Alamat Lengkap" class="w-full rounded border border-[#d6d3c4] bg-white px-2 py-1 text-[11px]">
+        </div>
+      `).join('');
+    }
+
+    function addSkkAdvocate() {
+      skkAdvocates.push({ name:'', kta:'' });
+      renderSkkAdvocates();
+      generateLegalDoc(true);
+    }
+
+    function removeSkkAdvocate(idx) {
+      if (skkAdvocates.length <= 1) { showToast('Minimal harus ada 1 Penerima Kuasa / Advokat.', 'info'); return; }
+      skkAdvocates.splice(idx, 1);
+      renderSkkAdvocates();
+      generateLegalDoc(true);
+    }
+
+    function updateSkkAdvocate(idx, field, val) {
+      if (!skkAdvocates[idx]) return;
+      skkAdvocates[idx][field] = val;
+      generateLegalDoc(true);
+    }
+
+    function renderSkkAdvocates() {
+      const box = document.getElementById('skkAdvocatesList');
+      if (!box) return;
+      box.innerHTML = skkAdvocates.map((a, i) => `
+        <div class="flex items-center gap-1.5">
+          <span class="text-[10px] font-bold text-amber-950 w-4 shrink-0">${i + 1}.</span>
+          <input type="text" value="${escapeHtml(a.name)}" oninput="updateSkkAdvocate(${i},'name',this.value)" placeholder="Nama Advokat &amp; Gelar (S.H., M.H.)" class="flex-1 rounded border border-amber-200 bg-white px-2 py-1 text-[11px]">
+          <input type="text" value="${escapeHtml(a.kta)}" oninput="updateSkkAdvocate(${i},'kta',this.value)" placeholder="NIA/KTA" class="w-28 rounded border border-amber-200 bg-white px-2 py-1 text-[11px]">
+          ${skkAdvocates.length > 1 ? `<button type="button" onclick="removeSkkAdvocate(${i})" class="px-1.5 py-1 text-rose-600 text-[10px] font-bold">✕</button>` : ''}
+        </div>
+      `).join('');
+    }
+
+
 
     function setSkkFocusMode(active) {
       isSkkFocusMode = !!active;
@@ -1710,9 +1929,12 @@
       const useCounselEl = document.getElementById('useCounsel');
       const cFields = document.getElementById('counselFields');
 
+      const idCard = document.getElementById('legalCardIdentity');
       if (skkPanel) skkPanel.classList.toggle('hidden', !isSkkFocusMode);
+      if (idCard) idCard.classList.toggle('hidden', isSkkFocusMode);
       if (matterCard) matterCard.classList.toggle('hidden', isSkkFocusMode);
       if (p2Box) p2Box.classList.toggle('hidden', isSkkFocusMode);
+      if (isSkkFocusMode) initSkkMultiDefaults();
 
       if (isSkkFocusMode) {
         if (p1Title) p1Title.textContent = 'PEMBERI KUASA (KLIEN)';
@@ -2664,42 +2886,69 @@ ${currentText.slice(0, 12000)}`;
           <p style="text-align:right;margin-top:20px;">Hormat Kami,<br>${e(d.useCounsel ? 'Kuasa Hukum Penggugat' : 'Penggugat')},<br><br><br><strong><u>${e(d.useCounsel ? d.counsel.name : d.p1.name)}</u></strong></p>`;
       }
 
-      // 4. MASTER SURAT KUASA KHUSUS PROFESIONAL (SEMA 6/1994 & Master Drive: 1. SURAT KUASA HUKUM.docx)
+      // 4. MASTER SURAT KUASA KHUSUS (Format Autentik Advokat / MK RI — Multi Pemberi & Multi Penerima Kuasa)
       if (tid === 'sk_pidana' || tid === 'tun_sk') {
-        const recvName = d.useCounsel ? d.counsel.name : d.p2.name;
-        const recvId = d.useCounsel ? d.counsel.kta : d.p2.id;
-        const recvAddr = d.useCounsel ? d.counsel.address : d.p2.address;
-        const recvFirm = d.useCounsel ? d.counsel.firm : d.p2.job;
         const skkVarKey = (document.getElementById('skkVariant') && document.getElementById('skkVariant').value) || (tid === 'tun_sk' ? 'ptun' : 'perdata');
         const skkClauseMode = (document.getElementById('skkExtraClauses') && document.getElementById('skkExtraClauses').value) || 'full';
         const vObj = SKK_VARIANTS[skkVarKey] || SKK_VARIANTS.perdata;
+
+        const grantors = (isSkkFocusMode && skkGrantors.length) ? skkGrantors : [{
+          name: d.p1.name, ttl: d.p1.birth, gender: '-', religion: d.p1.religion, job: d.p1.job, nat: 'Indonesia', addr: d.p1.address
+        }];
+        const advocates = (isSkkFocusMode && skkAdvocates.length) ? skkAdvocates : [{
+          name: d.useCounsel ? d.counsel.name : d.p2.name,
+          kta: d.useCounsel ? d.counsel.kta : d.p2.id
+        }];
+        const firmName = (document.getElementById('skkFirmName') && document.getElementById('skkFirmName').value.trim()) || (d.useCounsel ? d.counsel.firm : 'Kantor Hukum / Advokat');
+        const firmAddr = (document.getElementById('skkFirmAddr') && document.getElementById('skkFirmAddr').value.trim()) || (d.useCounsel ? d.counsel.address : d.city);
+        const capTxt = (document.getElementById('skkCapacity') && document.getElementById('skkCapacity').value.trim()) || '';
+        const customScope = (document.getElementById('skkCustomScope') && document.getElementById('skkCustomScope').value.trim()) || '';
+
+        const pluralGrantor = grantors.length > 1 ? 'Para Pemberi Kuasa' : 'Pemberi Kuasa';
+        const grantorBlocks = grantors.map((g, i) => `
+          <table class="no-border" style="margin-bottom:6px;">
+            <tr><td style="width:20px;vertical-align:top;font-weight:700;">${i + 1}.</td><td style="width:155px;vertical-align:top;">Nama</td><td style="width:12px;vertical-align:top;">:</td><td style="vertical-align:top;"><strong>${e((g.name || '................................').toUpperCase())}</strong></td></tr>
+            <tr><td></td><td>Tempat/Tanggal Lahir</td><td>:</td><td>${e(g.ttl || '-')}</td></tr>
+            <tr><td></td><td>Jenis Kelamin</td><td>:</td><td>${e(g.gender || '-')}</td></tr>
+            <tr><td></td><td>Agama</td><td>:</td><td>${e(g.religion || '-')}</td></tr>
+            <tr><td></td><td>Pekerjaan</td><td>:</td><td>${e(g.job || '-')}</td></tr>
+            <tr><td></td><td>Kewarganegaraan</td><td>:</td><td>${e(g.nat || 'Indonesia')}</td></tr>
+            <tr><td></td><td>Alamat</td><td>:</td><td>${e(g.addr || '-')}</td></tr>
+          </table>
+        `).join('');
+
+        const advListHtml = `<ol style="font-weight:700;">${advocates.map(a => `<li>${e((a.name || '................................').toUpperCase())}${a.kta ? ` <span style="font-weight:400;font-size:0.88em;">(NIA/KTA: ${e(a.kta)})</span>` : ''}</li>`).join('')}</ol>`;
+
         const clauseText = skkClauseMode === 'full'
-          ? `Surat Kuasa Khusus ini diberikan dengan <strong>Hak Substitusi</strong> (<em>recht van substitutie</em>) baik sebagian maupun seluruhnya kepada pihak lain, <strong>Hak Retensi</strong> (<em>recht van retentie</em>) sesuai Pasal 1812 KUHPerdata, serta berlaku sejak tingkat pertama hingga pemeriksaan tingkat <strong>Banding, Kasasi, dan Peninjauan Kembali (PK)</strong> sesuai ketentuan hukum yang berlaku.`
+          ? `Demikian surat kuasa ini diberikan dengan <strong>Hak Substitusi</strong> (<em>recht van substitutie</em>), <strong>Hak Retensi</strong> (<em>recht van retentie</em>) sesuai Pasal 1812 KUHPerdata, dan melakukan segala upaya dan tindakan hukum hingga tingkat <strong>Banding, Kasasi, dan Peninjauan Kembali (PK)</strong> guna kepentingan <strong>${pluralGrantor.toUpperCase()}</strong>.`
           : skkClauseMode === 'sub_ret'
-          ? `Surat Kuasa Khusus ini diberikan dengan <strong>Hak Substitusi</strong> (<em>recht van substitutie</em>) baik sebagian maupun seluruhnya serta <strong>Hak Retensi</strong> (<em>recht van retentie</em>) sesuai Pasal 1812 KUHPerdata.`
-          : `Surat Kuasa Khusus ini diberikan dengan <strong>Hak Substitusi</strong> (<em>recht van substitutie</em>) untuk tingkat pemeriksaan tersebut di atas.`;
+          ? `Demikian surat kuasa ini diberikan dengan <strong>Hak Substitusi</strong> (<em>recht van substitutie</em>) dan <strong>Hak Retensi</strong> (<em>recht van retentie</em>) guna kepentingan <strong>${pluralGrantor.toUpperCase()}</strong>.`
+          : `Demikian surat kuasa ini diberikan dengan <strong>Hak Substitusi</strong> (<em>recht van substitutie</em>) guna kepentingan <strong>${pluralGrantor.toUpperCase()}</strong>.`;
+
+        const recvSigHtml = advocates.map(a => `<div style="margin-bottom:14px;"><br><br><strong><u>${e(a.name || '................................')}</u></strong></div>`).join('');
+        const grantSigHtml = grantors.map((g, i) => `<div style="margin-bottom:14px;">${i === 0 ? `<span style="font-size:0.75em;color:#475569;border:1px dashed #64748b;padding:2px 6px;">Meterai Rp 10.000</span><br>` : '<br>'}<br><strong><u>${e(g.name || '................................')}</u></strong></div>`).join('');
 
         return `
-          <table class="no-border">${idRow('Nomor', d.number || '0075/SKK/ADV/XII/2026')}${idRow('Hal', 'Surat Kuasa Khusus — ' + vObj.subtitle.split('(')[0].trim())}</table>
-          <h1>${vObj.title}</h1>
-          <p style="text-align:center;font-size:0.86em;margin-top:-6px;color:#334155;"><em>${e(vObj.subtitle)}</em></p>
-          <p>Yang bertanda tangan di bawah ini:</p>
-          ${p1Tbl}
-          <p>Yang dalam hal ini memilih tempat kediaman hukum (<em>domisili hukum</em>) di kantor kuasanya yang tersebut di bawah ini, yang selanjutnya disebut sebagai <strong>PEMBERI KUASA</strong>.</p>
-          <p>Dengan ini menerangkan dan menyatakan secara tegas memberikan kuasa kepada:</p>
-          <table class="no-border">${idRow('Nama', recvName)}${idRow('Pekerjaan / Profesi', 'Advokat / Konsultan Hukum pada ' + (recvFirm || 'Kantor Hukum'))}${idRow('NIA / No. KTA', recvId || '-')}${idRow('Alamat Kantor', recvAddr || d.city)}</table>
-          <p>Bertindak baik secara sendiri-sendiri maupun bersama-sama, yang selanjutnya disebut sebagai <strong>PENERIMA KUASA</strong>.</p>
-          <p style="text-align:center;font-weight:800;letter-spacing:0.25em;margin:12px 0;">--------- K H U S U S ---------</p>
-          ${(!isSkkFocusMode && d.facts.length) ? renderLinesAsOl(d.facts, '') : `<p>${e(vObj.scope(d))}</p>`}
-          <p>Untuk maksud dan kepentingan hukum tersebut di atas, Penerima Kuasa diberi wewenang penuh untuk melakukan segala tindakan yang diperlukan dan dianggap baik, termasuk tetapi tidak terbatas pada:</p>
-          ${(!isSkkFocusMode && d.petitum.length) ? renderLinesAsOl(d.petitum, '') : `<ol>${vObj.powers(d).map(pw => `<li>${e(pw)}</li>`).join('')}</ol>`}
+          <h1 style="text-align:center;text-decoration:underline;margin-bottom:2px;">SURAT KUASA KHUSUS</h1>
+          <p style="text-align:center;font-size:0.9em;margin-top:0;">Nomor : <strong>${e(d.number || '0075/SKK/ADV/XII/2026')}</strong></p>
+          <p>Yang bertanda tangan di bawah ini :</p>
+          ${grantorBlocks}
+          ${capTxt ? `<p>Dalam hal ini bertindak dalam kapasitasnya sebagai ${e(capTxt)}, untuk selanjutnya disebut sebagai <strong>"${pluralGrantor}"</strong>.</p>` : `<p>Untuk selanjutnya disebut sebagai <strong>"${pluralGrantor}"</strong>.</p>`}
+          <p>Dalam hal ini memilih domisili hukum di kantor kuasanya yang akan disebut di bawah ini, menerangkan bahwa dengan surat kuasa ini, ${pluralGrantor} memberikan Kuasa Penuh kepada:</p>
+          ${advListHtml}
+          <p><strong>${advocates.length > 1 ? 'PARA ADVOKAT &amp; KONSULTAN HUKUM' : 'ADVOKAT &amp; KONSULTAN HUKUM'}</strong> pada <strong>${e(firmName)}</strong> yang beralamat di ${e(firmAddr)}, dalam hal ini masing-masing dapat bertindak baik sendiri-sendiri maupun bersama-sama yang selanjutnya disebut sebagai <strong>"Penerima Kuasa"</strong>.</p>
+          <p style="text-align:center;font-weight:800;letter-spacing:0.22em;margin:12px 0;">------------------- K H U S U S -------------------</p>
+          <p>Untuk mewakili / mendampingi dan membela seluruh kepentingan ${pluralGrantor}:</p>
+          <ul>
+            ${customScope ? `<li>${e(customScope)}</li>` : `<li>${e(vObj.scope(d))}</li>`}
+            ${vObj.powers(d).map(pw => `<li>${e(pw)}</li>`).join('')}
+          </ul>
           <p>${clauseText}</p>
-          <p>Demikian Surat Kuasa Khusus ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya sesuai peraturan perundang-undangan yang berlaku.</p>
-          <p style="text-align:right;margin-top:14px;">${e(d.city)}, ${e(d.dateText)}</p>
-          <table class="sig-table">
+          <p style="text-align:center;margin-top:16px;">${e(d.city)}, ${e(d.dateText)}</p>
+          <table class="no-border" style="margin-top:6px;">
             <tr>
-              <td style="width:50%;"><strong>Penerima Kuasa,</strong><br><br><br><br><strong><u>${e(recvName)}</u></strong>${recvId ? `<br><span style="font-size:0.85em;">NIA/KTA: ${e(recvId)}</span>` : ''}</td>
-              <td style="width:50%;"><strong>Pemberi Kuasa,</strong><br><br><span style="font-size:0.78em;color:#475569;border:1px dashed #64748b;padding:2px 6px;">Meterai Rp 10.000</span><br><br><strong><u>${e(d.p1.name)}</u></strong></td>
+              <td style="width:50%;text-align:center;vertical-align:top;"><strong>Yang diberi Kuasa,</strong><br>${recvSigHtml}</td>
+              <td style="width:50%;text-align:center;vertical-align:top;"><strong>Yang memberi Kuasa,</strong><br>${grantSigHtml}</td>
             </tr>
           </table>`;
       }
