@@ -1232,12 +1232,22 @@
         ]
       },
       phi: {
-        pasal: 'UU No. 2 Tahun 2004 tentang PPHI jo. UU Cipta Kerja & PP No. 35 Tahun 2021.',
+        pasal: 'UU No. 2 Tahun 2004 tentang PPHI, UU No. 6 Tahun 2023 (Cipta Kerja) jo. Putusan MK No. 168/PUU-XXI/2023, serta PP No. 35 Tahun 2021 (Pasal 40 ayat 1–5 & Pasal 41–57).',
         fields: [
-          { k:'tgl_masuk', label:'Tanggal Mulai Kerja', ph:'mis. 1 Februari 2021' },
-          { k:'upah', label:'Upah Terakhir per Bulan', ph:'mis. Rp 8.500.000' },
-          { k:'tgl_phk', label:'Tanggal Kejadian / PHK Sepihak', ph:'mis. 20 November 2026' },
-          { k:'tuntutan_rp', label:'Total Tuntutan Hak (Rp)', ph:'mis. Rp 65.000.000 (pesangon/UPMK/UPH)' },
+          { k:'tgl_masuk', label:'Tanggal Mulai Kerja', ph:'mis. 17 November 2008' },
+          { k:'tgl_phk', label:'Tanggal Kejadian / PHK', ph:'mis. 20 Oktober 2025' },
+          { k:'upah_pokok', label:'Upah Pokok / Bulan (Rp) ✓', ph:'mis. 40000000', num: true },
+          { k:'tunj_tetap', label:'Tunjangan Tetap / Bulan (Rp) ✓', ph:'mis. 13000000 (jabatan/keluarga tetap)', num: true },
+          { k:'tunj_tidak_tetap', label:'Tunjangan Tidak Tetap (Rp) — bukan dasar', ph:'mis. 3000000 (makan/transport/lembur)', num: true },
+          { k:'alasan_phk', label:'Alasan PHK (Faktor Pengali UP)', type: 'select', options: [
+            { v: '1', t: '1× UP — PHK sepihak / efisiensi mencegah rugi / tutup bukan rugi / merger' },
+            { v: '0.5', t: '0,5× UP — Efisiensi rugi / pailit / pelanggaran SP-3 / force majeure tutup' },
+            { v: '1.75', t: '1,75× UP — Pensiun usia pensiun (Pasal 56 PP 35/2021)' },
+            { v: '2', t: '2× UP — Meninggal dunia / sakit berkepanjangan ≥ 12 bln akibat kerja' },
+            { v: '0', t: '0× UP & 0× UPMK — Resign sukarela / mangkir (hanya UPH & uang pisah)' }
+          ]},
+          { k:'sisa_cuti', label:'Sisa Cuti Belum Diambil (Hari)', ph:'mis. 6', num: true },
+          { k:'uph_lain', label:'Ongkos Pulang / Hak Lain PK-PP-PKB (Rp)', ph:'mis. 0', num: true },
           { k:'tenggat', label:'Tenggat Jadwal Bipartit', ph:'mis. 7 hari kerja' }
         ]
       },
@@ -1252,17 +1262,139 @@
       }
     };
 
+    const ID_MONTHS = { januari:0, februari:1, pebruari:1, maret:2, april:3, mei:4, juni:5, juli:6, agustus:7, september:8, oktober:9, november:10, nopember:10, desember:11, jan:0, feb:1, mar:2, apr:3, jun:5, jul:6, agu:7, ags:7, sep:8, okt:9, nov:10, des:11 };
+
+    function parseIdDate(str) {
+      if (!str) return null;
+      const s = String(str).trim().toLowerCase();
+      let m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+      if (m) return new Date(+m[1], +m[2]-1, +m[3]);
+      m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+      if (m) return new Date(+m[3], +m[2]-1, +m[1]);
+      m = s.match(/(\d{1,2})\s+([a-z]+)\s+(\d{4})/);
+      if (m && ID_MONTHS[m[2]] !== undefined) return new Date(+m[3], ID_MONTHS[m[2]], +m[1]);
+      const d = new Date(str);
+      return isNaN(d.getTime()) ? null : d;
+    }
+
+    function parseRp(str) {
+      if (!str) return 0;
+      const cleaned = String(str).replace(/[^\d]/g, '');
+      return cleaned ? parseInt(cleaned, 10) : 0;
+    }
+
+    function fmtRp(n) {
+      return 'Rp ' + Math.round(n || 0).toLocaleString('id-ID');
+    }
+
+    function calcPhiRights() {
+      const dStart = parseIdDate(kpVal('tgl_masuk'));
+      const dEnd = parseIdDate(kpVal('tgl_phk'));
+      let years = 0, months = 0, days = 0, masaValid = false;
+      if (dStart && dEnd && dEnd >= dStart) {
+        masaValid = true;
+        years = dEnd.getFullYear() - dStart.getFullYear();
+        months = dEnd.getMonth() - dStart.getMonth();
+        days = dEnd.getDate() - dStart.getDate();
+        if (days < 0) { months -= 1; days += 30; }
+        if (months < 0) { years -= 1; months += 12; }
+      }
+      const upahPokok = parseRp(kpVal('upah_pokok'));
+      const tunjTetap = parseRp(kpVal('tunj_tetap'));
+      const tunjTidakTetap = parseRp(kpVal('tunj_tidak_tetap'));
+      const upahDasar = upahPokok + tunjTetap;
+
+      const faktorEl = document.getElementById('kp_alasan_phk');
+      const faktor = faktorEl ? parseFloat(faktorEl.value) : 1;
+      const alasanText = faktorEl ? faktorEl.options[faktorEl.selectedIndex].text : '1× UP';
+
+      // Pasal 40 ayat (2) PP 35/2021 — Uang Pesangon (UP)
+      let upBulan = 0;
+      if (masaValid) {
+        if (years < 1) upBulan = 1;
+        else if (years < 2) upBulan = 2;
+        else if (years < 3) upBulan = 3;
+        else if (years < 4) upBulan = 4;
+        else if (years < 5) upBulan = 5;
+        else if (years < 6) upBulan = 6;
+        else if (years < 7) upBulan = 7;
+        else if (years < 8) upBulan = 8;
+        else upBulan = 9;
+      }
+
+      // Pasal 40 ayat (3) PP 35/2021 — UPMK
+      let upmkBulan = 0;
+      if (masaValid && years >= 3) {
+        if (years < 6) upmkBulan = 2;
+        else if (years < 9) upmkBulan = 3;
+        else if (years < 12) upmkBulan = 4;
+        else if (years < 15) upmkBulan = 5;
+        else if (years < 18) upmkBulan = 6;
+        else if (years < 21) upmkBulan = 7;
+        else if (years < 24) upmkBulan = 8;
+        else upmkBulan = 10;
+      }
+
+      const upFaktor = faktor;
+      const upmkFaktor = faktor === 0 ? 0 : 1;
+      const nilaiUP = upBulan * upFaktor * upahDasar;
+      const nilaiUPMK = upmkBulan * upmkFaktor * upahDasar;
+
+      const sisaCuti = parseRp(kpVal('sisa_cuti'));
+      const uphCuti = upahDasar > 0 && sisaCuti > 0 ? Math.round((sisaCuti / 25) * upahDasar) : 0;
+      const uphLain = parseRp(kpVal('uph_lain'));
+      const nilaiUPH = uphCuti + uphLain;
+      const total = nilaiUP + nilaiUPMK + nilaiUPH;
+
+      return { masaValid, years, months, days, upahPokok, tunjTetap, tunjTidakTetap, upahDasar, faktor, alasanText, upBulan, upmkBulan, upmkFaktor, nilaiUP, nilaiUPMK, sisaCuti, uphCuti, uphLain, nilaiUPH, total };
+    }
+
+    function updatePhiCalcPreview() {
+      const panel = document.getElementById('phiCalcSummary');
+      if (!panel) return;
+      const c = calcPhiRights();
+      const masaStr = c.masaValid ? `${c.years} tahun ${c.months} bulan ${c.days} hari` : 'Isi Tgl Mulai & Tgl PHK (mis. 17 November 2008)';
+      panel.innerHTML = `
+        <div class="text-[10px] font-extrabold text-[#1c2419] flex items-center justify-between border-b border-[#c5cdb5] pb-1 mb-1.5">
+          <span>📊 Rincian Otomatis Dasar Upah &amp; Hak PHK (PP 35/2021 jo. Putusan MK 168/PUU-XXI/2023)</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-0.5 text-[10px] text-slate-700">
+          <div>• <strong>Masa Kerja:</strong> ${escapeHtml(masaStr)}</div>
+          <div>• <strong>Upah Dasar Pesangon / bln:</strong> <span class="font-bold text-[#1c2419]">${fmtRp(c.upahDasar)}</span> <span class="text-slate-500">(Pokok + Tunj. Tetap)</span></div>
+          <div class="text-slate-500 sm:col-span-2">↳ <em>Tidak masuk dasar pesangon:</em> Tunjangan Tidak Tetap ${fmtRp(c.tunjTidakTetap)} (Pasal 40 ayat 5 PP 35/2021)</div>
+          <div>• <strong>Uang Pesangon (UP):</strong> ${c.upBulan} bln × ${String(c.faktor).replace('.',',')}× = <strong class="text-[#1c2419]">${fmtRp(c.nilaiUP)}</strong></div>
+          <div>• <strong>UPMK (Penghargaan Masa Kerja):</strong> ${c.upmkBulan} bln × ${c.upmkFaktor}× = <strong class="text-[#1c2419]">${fmtRp(c.nilaiUPMK)}</strong></div>
+          <div>• <strong>UPH (Penggantian Hak):</strong> Cuti (${c.sisaCuti}/25) ${fmtRp(c.uphCuti)} + Lain ${fmtRp(c.uphLain)} = <strong class="text-[#1c2419]">${fmtRp(c.nilaiUPH)}</strong></div>
+          <div class="bg-[#27351e] text-[#f6e27a] rounded-lg px-2 py-1 font-extrabold flex items-center justify-between">
+            <span>TOTAL (paling sedikit):</span>
+            <span>${fmtRp(c.total)}</span>
+          </div>
+        </div>
+        <p class="text-[9px] text-slate-500 mt-1 leading-tight">Catatan hukum terbaru: Komponen penggantian perumahan/pengobatan 15% sudah dihapus dalam PP 35/2021. Putusan MK No. 168/PUU-XXI/2023 menegaskan perhitungan di atas adalah batas <em>paling sedikit</em> (jika PK/PP/PKB menetapkan lebih tinggi, berlaku yang lebih menguntungkan pekerja).</p>
+      `;
+    }
+
     function renderDynamicKeyPoints() {
       const catKey = document.getElementById('legalCat').value;
       const cfg = CATEGORY_KEY_FIELDS[catKey] || CATEGORY_KEY_FIELDS.pn_perdata;
       const box = document.getElementById('dynamicKeyPoints');
       if (!box) return;
-      box.innerHTML = cfg.fields.map(f => `
-        <div>
+      box.innerHTML = cfg.fields.map(f => {
+        if (f.type === 'select') {
+          return `<div class="sm:col-span-2">
+            <label for="kp_${f.k}" class="block text-[10px] font-bold text-[#27351e] mb-0.5">${escapeHtml(f.label)}</label>
+            <select id="kp_${f.k}" onchange="updatePhiCalcPreview()" class="w-full rounded-lg border border-[#c5cdb5] bg-white px-2.5 py-1.5 text-[11px] focus:outline-none focus:ring-2 focus:ring-[#435733]/40">
+              ${f.options.map(o => `<option value="${o.v}">${escapeHtml(o.t)}</option>`).join('')}
+            </select>
+          </div>`;
+        }
+        const ev = catKey === 'phi' ? ' oninput="updatePhiCalcPreview()"' : '';
+        return `<div>
           <label for="kp_${f.k}" class="block text-[10px] font-bold text-[#27351e] mb-0.5">${escapeHtml(f.label)}</label>
-          <input id="kp_${f.k}" type="text" placeholder="${escapeHtml(f.ph)}" class="w-full rounded-lg border border-[#c5cdb5] bg-white px-2.5 py-1.5 text-[11px] focus:outline-none focus:ring-2 focus:ring-[#435733]/40">
-        </div>
-      `).join('');
+          <input id="kp_${f.k}" type="text"${ev} placeholder="${escapeHtml(f.ph)}" class="w-full rounded-lg border border-[#c5cdb5] bg-white px-2.5 py-1.5 text-[11px] focus:outline-none focus:ring-2 focus:ring-[#435733]/40">
+        </div>`;
+      }).join('') + (catKey === 'phi' ? `<div id="phiCalcSummary" class="sm:col-span-2 mt-1 rounded-xl bg-white border border-[#435733]/40 p-2.5"></div>` : '');
+      if (catKey === 'phi') updatePhiCalcPreview();
     }
 
     function kpVal(k) {
@@ -1330,11 +1462,27 @@
         petitum.push(`Melakukan pemeriksaan data fisik, data yuridis, dan warkah pendaftaran tanah;`);
         petitum.push(`Memberikan penjelasan tertulis serta mengambil tindakan administratif sesuai ketentuan ATR/BPN.`);
       } else if (catKey === 'phi') {
-        if (kpVal('tgl_masuk')) facts.push(`Bahwa ${p1} bekerja pada ${p2} sejak ${kpVal('tgl_masuk')}${kpVal('upah') ? ` dengan upah terakhir ${kpVal('upah')} per bulan` : ''}.`);
-        if (kpVal('tgl_phk')) facts.push(`Bahwa pada ${kpVal('tgl_phk')}, terjadi perselisihan/tindakan pemutusan hubungan kerja yang belum diselesaikan secara musyawarah.`);
-        facts.push(`Bahwa sesuai Pasal 3 ayat (1) UU No. 2/2004, perselisihan hubungan industrial wajib diupayakan penyelesaian melalui perundingan bipartit.`);
-        petitum.push(`Menjadwalkan perundingan bipartit dalam waktu paling lambat ${kpVal('tenggat') || '7 hari kerja'} sejak surat diterima;`);
-        if (kpVal('tuntutan_rp')) petitum.push(`Menyelesaikan hak-hak pekerja sebesar ${kpVal('tuntutan_rp')} sesuai PP No. 35/2021;`);
+        const c = calcPhiRights();
+        if (kpVal('tgl_masuk') || c.upahDasar > 0) {
+          const masaText = c.masaValid ? ` (masa kerja ${c.years} tahun ${c.months} bulan ${c.days} hari hingga ${kpVal('tgl_phk')})` : '';
+          facts.push(`Bahwa ${p1} bekerja pada ${p2} sejak ${kpVal('tgl_masuk') || '-'}${masaText}.`);
+          if (c.upahDasar > 0) {
+            facts.push(`Bahwa rincian upah terakhir per bulan ${p1} terdiri atas: Upah Pokok ${fmtRp(c.upahPokok)}, Tunjangan Tetap ${fmtRp(c.tunjTetap)}${c.tunjTidakTetap > 0 ? `, serta Tunjangan Tidak Tetap ${fmtRp(c.tunjTidakTetap)} (tidak dihitung sebagai dasar pesangon)` : ''}. Sesuai Pasal 40 ayat (5) PP No. 35 Tahun 2021 jo. Pasal 157 UU Ketenagakerjaan (UU No. 6/2023), Upah Dasar perhitungan pesangon adalah ${fmtRp(c.upahDasar)},- per bulan (Upah Pokok + Tunjangan Tetap).`);
+          }
+        }
+        if (kpVal('tgl_phk')) facts.push(`Bahwa pada tanggal ${kpVal('tgl_phk')}, terjadi perselisihan/tindakan pemutusan hubungan kerja (${c.alasanText}) yang belum diselesaikan secara musyawarah.`);
+        facts.push(`Bahwa sesuai Pasal 3 ayat (1) UU No. 2 Tahun 2004 tentang PPHI, perselisihan hubungan industrial wajib diupayakan penyelesaian terlebih dahulu melalui perundingan bipartit secara musyawarah untuk mufakat.`);
+        facts.push(`Bahwa berdasarkan PP No. 35 Tahun 2021 (Pasal 40 ayat 1–4) jo. Putusan MK No. 168/PUU-XXI/2023 (yang menghidupkan kembali frasa "paling sedikit" pada perhitungan uang pesangon), hak-hak normatif yang wajib diperhitungkan meliputi Uang Pesangon (UP), Uang Penghargaan Masa Kerja (UPMK), dan Uang Penggantian Hak (UPH).`);
+
+        petitum.push(`Menjadwalkan perundingan bipartit secara tertulis dalam waktu paling lambat ${kpVal('tenggat') || '7 (tujuh) hari kerja'} sejak surat ini diterima;`);
+        if (c.upahDasar > 0 && c.masaValid) {
+          petitum.push(`Membayarkan Uang Pesangon (UP) sesuai Pasal 40 ayat (2) PP No. 35/2021: ${c.upBulan} bulan × ${String(c.faktor).replace('.',',')}× × ${fmtRp(c.upahDasar)} = ${fmtRp(c.nilaiUP)},-;`);
+          petitum.push(`Membayarkan Uang Penghargaan Masa Kerja (UPMK) sesuai Pasal 40 ayat (3) PP No. 35/2021: ${c.upmkBulan} bulan × ${c.upmkFaktor}× × ${fmtRp(c.upahDasar)} = ${fmtRp(c.nilaiUPMK)},-;`);
+          petitum.push(`Membayarkan Uang Penggantian Hak (UPH) sesuai Pasal 40 ayat (4) PP No. 35/2021: sisa cuti tahunan ${c.sisaCuti} hari (${c.sisaCuti}/25 × ${fmtRp(c.upahDasar)} = ${fmtRp(c.uphCuti)}) + biaya pulang/hak lain (${fmtRp(c.uphLain)}) = ${fmtRp(c.nilaiUPH)},-;`);
+          petitum.push(`Total akumulasi hak PHK (paling sedikit) yang wajib diselesaikan sebesar ${fmtRp(c.total)},- (sebelum potongan pajak/hak tambahan dalam PK/PP/PKB bila ada);`);
+        } else {
+          petitum.push(`Menyelesaikan hak-hak normatif Pekerja berupa Uang Pesangon (UP), Uang Penghargaan Masa Kerja (UPMK), dan Uang Penggantian Hak (UPH) sesuai PP No. 35/2021 jo. Putusan MK No. 168/PUU-XXI/2023;`);
+        }
         petitum.push(`Menuangkan hasil perundingan dalam Risalah Perundingan / Perjanjian Bersama.`);
       } else {
         if (kpVal('dasar_hub')) facts.push(`Bahwa berdasarkan ${kpVal('dasar_hub')}, terdapat hubungan hukum yang mengikat antara ${p1} dan ${p2}.`);
