@@ -14,6 +14,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1623,89 +1624,289 @@ ${currentText.slice(0, 12000)}`;
       }
     }
 
-    // Real Direct PDF File Generator using html2pdf.js (fixed blank-page bug on Android Chrome)
+    // Pure Native Vector PDF Generator (jsPDF) — Zero blank pages on Android Chrome & Microsoft Word!
+    function hasNonLatinScript(str) {
+      return /[\u0600-\u06FF\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF\u0E00-\u0E7F\u0400-\u04FF]/.test(str || '');
+    }
+
+    function normalizePdfText(str) {
+      return String(str || '')
+        .replace(/\u00A0/g, ' ')
+        .replace(/[\u2018\u2019]/g, "'")
+        .replace(/[\u201C\u201D]/g, '"')
+        .replace(/[\u2013\u2014]/g, '-')
+        .replace(/\u2022/g, '-')
+        .replace(/\u2026/g, '...')
+        .replace(/[\u2190-\u21FF\u2600-\u27BF\u{1F300}-\u{1FAFF}]/gu, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
     async function exportElementAsPdf(el, fileBaseName) {
       if (!el) return;
-      if (typeof html2pdf !== 'undefined') {
-        showToast(`Menyiapkan file PDF (${fileBaseName}.pdf)...`, 'info');
-        const prevScrollY = window.scrollY;
-        const prevScrollX = window.scrollX;
-
-        // Build clean, isolated clone at origin (0,0) with white background to prevent blank canvas on Android Chrome
-        const wrap = document.createElement('div');
-        wrap.setAttribute('aria-hidden', 'true');
-        wrap.style.cssText = [
-          'position:absolute',
-          'left:0',
-          'top:0',
-          'width:700px',
-          'max-width:700px',
-          'background:#ffffff',
-          'color:#111827',
-          'padding:16px 20px',
-          'margin:0',
-          'box-shadow:none',
-          'border:none',
-          'z-index:2147483647',
-          'font-family:"Times New Roman","Noto Serif","Hiragino Mincho ProN","Yu Mincho","MS PMincho",serif',
-          'line-height:1.5',
-          'font-size:12px',
-          'overflow:visible'
-        ].join(';');
-        // Copy rendered HTML cleanly (preserves tables, inline styles, Kop Surat logo, and CJK/Japanese text)
-        const clone = el.cloneNode(true);
-        clone.removeAttribute('id');
-        clone.style.width = '100%';
-        clone.style.maxWidth = '100%';
-        clone.style.margin = '0';
-        clone.style.padding = '0';
-        clone.style.boxShadow = 'none';
-        clone.style.border = 'none';
-        clone.style.minHeight = '0';
-        clone.style.height = 'auto';
-        clone.style.overflow = 'visible';
-        clone.style.background = '#ffffff';
-        clone.style.color = '#111827';
-        clone.style.transform = 'none';
-        wrap.appendChild(clone);
-
-        // Temporarily cover viewport cleanly at top so scroll offset never crops/blanks the canvas
-        window.scrollTo(0, 0);
-        document.body.appendChild(wrap);
-        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-
-        const opt = {
-          margin: [14, 14, 14, 16], // mm (A4 balanced margins)
-          filename: `${fileBaseName}.pdf`,
-          image: { type: 'jpeg', quality: 0.92 },
-          html2canvas: {
-            scale: 1.5,
-            useCORS: true,
-            allowTaint: true,
-            backgroundColor: '#ffffff',
-            scrollX: 0,
-            scrollY: 0,
-            windowWidth: 740,
-            logging: false
-          },
-          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-          pagebreak: { mode: ['css', 'legacy'] }
-        };
-        try {
-          await html2pdf().set(opt).from(wrap).save();
-          showToast(`File PDF rapi (${fileBaseName}.pdf) berhasil diunduh!`);
-          return;
-        } catch (err) {
-          console.error('html2pdf error:', err);
-        } finally {
-          if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
-          window.scrollTo(prevScrollX, prevScrollY);
-        }
+      const rawText = (el.innerText || el.textContent || '').trim();
+      if (!rawText) {
+        showToast('Belum ada isi dokumen untuk diekspor ke PDF.', 'error');
+        return;
       }
-      // Fallback to browser print dialog
-      const prevId = el.id;
-      el.id = 'printAreaActive';
-      setTimeout(() => { window.print(); el.id = prevId; }, 150);
+
+      // If document uses CJK/Arabic/Cyrillic/Thai scripts, use browser print (native Unicode fonts)
+      if (hasNonLatinScript(rawText)) {
+        showToast('Teks non-Latin terdeteksi — membuka Cetak/Simpan PDF sistem agar semua huruf tampil sempurna.', 'info');
+        const prevId = el.id;
+        el.id = 'printAreaActive';
+        setTimeout(() => { window.print(); el.id = prevId; }, 200);
+        return;
+      }
+
+      const jsPDFCtor = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : (typeof window.jsPDF === 'function' ? window.jsPDF : null);
+      if (!jsPDFCtor) {
+        const prevId = el.id;
+        el.id = 'printAreaActive';
+        setTimeout(() => { window.print(); el.id = prevId; }, 150);
+        return;
+      }
+
+      try {
+        showToast(`Membuat PDF vektor (${fileBaseName}.pdf)...`, 'info');
+        const doc = new jsPDFCtor({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        const pageW = 210, pageH = 297;
+        const mLeft = 20, mRight = 18, mTop = 20, mBottom = 20;
+        const contentW = pageW - mLeft - mRight;
+        let y = mTop;
+
+        function ensureSpace(h) {
+          if (y + h > pageH - mBottom) {
+            doc.addPage();
+            y = mTop;
+          }
+        }
+
+        function isCentered(node) {
+          if (!node || !node.style) return false;
+          const cls = (typeof node.className === 'string' ? node.className : '');
+          if (cls.includes('text-center')) return true;
+          try {
+            return window.getComputedStyle(node).textAlign === 'center';
+          } catch (e) {
+            return node.style.textAlign === 'center';
+          }
+        }
+
+        function isRightAligned(node) {
+          if (!node || !node.style) return false;
+          const cls = (typeof node.className === 'string' ? node.className : '');
+          if (cls.includes('text-right')) return true;
+          try {
+            return window.getComputedStyle(node).textAlign === 'right';
+          } catch (e) {
+            return node.style.textAlign === 'right';
+          }
+        }
+
+        function drawParagraph(text, opts = {}) {
+          const clean = normalizePdfText(text);
+          if (!clean) { y += opts.emptyGap || 2.5; return; }
+          const fontSize = opts.fontSize || 10.5;
+          const lineH = opts.lineH || (fontSize * 0.44);
+          const style = opts.style || 'normal';
+          const align = opts.align || 'left';
+          const indent = opts.indent || 0;
+          const color = opts.color || [22, 27, 22];
+
+          doc.setFont('times', style);
+          doc.setFontSize(fontSize);
+          doc.setTextColor(color[0], color[1], color[2]);
+
+          const lines = doc.splitTextToSize(clean, Math.max(20, contentW - indent));
+          for (let i = 0; i < lines.length; i++) {
+            ensureSpace(lineH + 1);
+            const x = align === 'center' ? pageW / 2 : (align === 'right' ? pageW - mRight : mLeft + indent);
+            doc.text(lines[i], x, y, { align });
+            y += lineH;
+          }
+          y += (opts.spaceAfter !== undefined ? opts.spaceAfter : 2.2);
+        }
+
+        function drawTable(tbl) {
+          const rows = Array.from(tbl.querySelectorAll('tr'));
+          if (!rows.length) return;
+          const maxCols = Math.max(...rows.map(r => r.querySelectorAll('th, td').length), 1);
+          // Give first label column narrower width for 2-column identity tables
+          let colWidths = [];
+          if (maxCols === 2) {
+            colWidths = [contentW * 0.34, contentW * 0.66];
+          } else if (maxCols === 4) {
+            colWidths = [contentW * 0.11, contentW * 0.34, contentW * 0.40, contentW * 0.15];
+          } else {
+            colWidths = Array(maxCols).fill(contentW / maxCols);
+          }
+
+          doc.setDrawColor(140, 148, 134);
+          doc.setLineWidth(0.25);
+
+          rows.forEach((tr, rIdx) => {
+            const cells = Array.from(tr.querySelectorAll('th, td'));
+            if (!cells.length) return;
+            const isHeader = tr.querySelector('th') !== null;
+            doc.setFont('times', isHeader ? 'bold' : 'normal');
+            doc.setFontSize(9.2);
+            const cellLineH = 4.0;
+            const padX = 2.0, padY = 1.8;
+
+            const wrappedCells = cells.map((c, ci) => {
+              const cw = (colWidths[ci] || (contentW / maxCols)) - padX * 2;
+              const txt = normalizePdfText(c.innerText || c.textContent || '');
+              return doc.splitTextToSize(txt || ' ', Math.max(8, cw));
+            });
+
+            const maxLines = Math.max(...wrappedCells.map(arr => arr.length), 1);
+            const rowH = Math.max(6.2, maxLines * cellLineH + padY * 2);
+            ensureSpace(rowH);
+
+            let cx = mLeft;
+            cells.forEach((c, ci) => {
+              const cw = colWidths[ci] || (contentW / maxCols);
+              if (isHeader) {
+                doc.setFillColor(238, 241, 233);
+                doc.rect(cx, y, cw, rowH, 'FD');
+              } else {
+                doc.setFillColor(255, 255, 255);
+                doc.rect(cx, y, cw, rowH, 'S');
+              }
+              const boldCell = isHeader || ci === 0 && maxCols === 2;
+              doc.setFont('times', boldCell ? 'bold' : 'normal');
+              doc.setTextColor(22, 27, 22);
+              const lines = wrappedCells[ci];
+              for (let li = 0; li < lines.length; li++) {
+                doc.text(lines[li], cx + padX, y + padY + 3.0 + li * cellLineH);
+              }
+              cx += cw;
+            });
+            y += rowH;
+          });
+          y += 3.5;
+        }
+
+        function drawHr() {
+          ensureSpace(4);
+          doc.setDrawColor(45, 58, 36);
+          doc.setLineWidth(0.5);
+          doc.line(mLeft, y, pageW - mRight, y);
+          y += 3.5;
+        }
+
+        function walkNode(node) {
+          if (!node) return;
+          if (node.nodeType === Node.TEXT_NODE) {
+            const t = normalizePdfText(node.textContent);
+            if (t) drawParagraph(t);
+            return;
+          }
+          if (node.nodeType !== Node.ELEMENT_NODE) return;
+          const tag = node.tagName.toLowerCase();
+          if (tag === 'script' || tag === 'style' || tag === 'button' || tag === 'input' || tag === 'select' || tag === 'textarea') return;
+          if (node.classList && node.classList.contains('hidden')) return;
+
+          if (tag === 'hr') {
+            drawHr();
+            return;
+          }
+          if (tag === 'table') {
+            drawTable(node);
+            return;
+          }
+          if (tag === 'img') {
+            // Skip broken images; render valid data URI logos small at top
+            const src = node.getAttribute('src') || '';
+            if (src.startsWith('data:image/')) {
+              try {
+                const imgFormat = src.includes('jpeg') || src.includes('jpg') ? 'JPEG' : 'PNG';
+                ensureSpace(18);
+                doc.addImage(src, imgFormat, mLeft, y, 14, 14);
+                y += 16;
+              } catch (e) {}
+            }
+            return;
+          }
+          if (tag === 'h1') {
+            y += 2;
+            drawParagraph(node.innerText || node.textContent, { fontSize: 13.5, lineH: 5.5, style: 'bold', align: isCentered(node) ? 'center' : 'left', spaceAfter: 3 });
+            return;
+          }
+          if (tag === 'h2') {
+            y += 2;
+            drawParagraph(node.innerText || node.textContent, { fontSize: 12, lineH: 5.0, style: 'bold', align: isCentered(node) ? 'center' : 'left', spaceAfter: 2.5 });
+            return;
+          }
+          if (tag === 'h3' || tag === 'h4') {
+            y += 1.5;
+            drawParagraph(node.innerText || node.textContent, { fontSize: 11, lineH: 4.8, style: 'bold', align: isCentered(node) ? 'center' : 'left', spaceAfter: 2 });
+            return;
+          }
+          if (tag === 'p') {
+            const align = isCentered(node) ? 'center' : (isRightAligned(node) ? 'right' : 'left');
+            const hasOnlyBold = node.children.length === 1 && (node.children[0].tagName === 'STRONG' || node.children[0].tagName === 'B');
+            drawParagraph(node.innerText || node.textContent, { fontSize: 10.3, lineH: 4.6, style: hasOnlyBold ? 'bold' : 'normal', align, spaceAfter: 2.4 });
+            return;
+          }
+          if (tag === 'ul' || tag === 'ol') {
+            const items = Array.from(node.children).filter(ch => ch.tagName && ch.tagName.toLowerCase() === 'li');
+            items.forEach((li, idx) => {
+              const prefix = tag === 'ol' ? `${idx + 1}. ` : '- ';
+              drawParagraph(prefix + (li.innerText || li.textContent || ''), { fontSize: 10.2, lineH: 4.5, indent: 4, spaceAfter: 1.8 });
+            });
+            y += 1.5;
+            return;
+          }
+          if (tag === 'li') {
+            drawParagraph('- ' + (node.innerText || node.textContent || ''), { fontSize: 10.2, lineH: 4.5, indent: 4, spaceAfter: 1.8 });
+            return;
+          }
+          if (tag === 'div' || tag === 'section' || tag === 'article' || tag === 'header' || tag === 'footer') {
+            const hasBlockChild = Array.from(node.children).some(ch => ['div','p','table','h1','h2','h3','h4','ul','ol','hr','section','article'].includes(ch.tagName.toLowerCase()));
+            if (hasBlockChild) {
+              // Special signature line check
+              const hasBottomBorder = node.style && node.style.borderBottom && node.style.borderBottom !== 'none';
+              Array.from(node.childNodes).forEach(ch => walkNode(ch));
+              if (hasBottomBorder) drawHr();
+            } else {
+              const txt = normalizePdfText(node.innerText || node.textContent || '');
+              if (txt) {
+                const align = isCentered(node) ? 'center' : (isRightAligned(node) ? 'right' : 'left');
+                const cls = (typeof node.className === 'string' ? node.className : '');
+                const isBold = cls.includes('font-bold') || cls.includes('font-extrabold');
+                drawParagraph(txt, { fontSize: 10.2, lineH: 4.5, style: isBold ? 'bold' : 'normal', align, spaceAfter: 2.0 });
+              }
+            }
+            return;
+          }
+          // Fallback for inline containers
+          const txt = normalizePdfText(node.innerText || node.textContent || '');
+          if (txt) drawParagraph(txt, { fontSize: 10.2, lineH: 4.5, spaceAfter: 2.0 });
+        }
+
+        Array.from(el.childNodes).forEach(ch => walkNode(ch));
+
+        // Add subtle footer page numbers on every page
+        const totalPages = doc.getNumberOfPages();
+        for (let p = 1; p <= totalPages; p++) {
+          doc.setPage(p);
+          doc.setFont('times', 'italic');
+          doc.setFontSize(8.5);
+          doc.setTextColor(110, 118, 106);
+          doc.text(`Halaman ${p} dari ${totalPages}`, pageW / 2, pageH - 10, { align: 'center' });
+        }
+
+        doc.save(`${fileBaseName}.pdf`);
+        showToast(`PDF vektor rapi (${fileBaseName}.pdf, ${totalPages} hal.) berhasil diunduh!`);
+      } catch (err) {
+        console.error('jsPDF error:', err);
+        showToast('Gagal membuat PDF langsung — membuka dialog cetak sistem.', 'error');
+        const prevId = el.id;
+        el.id = 'printAreaActive';
+        setTimeout(() => { window.print(); el.id = prevId; }, 200);
+      }
     }
 
     function initLegalStudio() {
