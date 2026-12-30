@@ -1624,7 +1624,7 @@ ${currentText.slice(0, 12000)}`;
       }
     }
 
-    // Pure Native Vector PDF Generator (jsPDF) — Zero blank pages on Android Chrome & Microsoft Word!
+    // Pure Native Vector PDF Generator (jsPDF) — 1:1 Precision Match with In-App Legal Preview
     function hasNonLatinScript(str) {
       return /[\u0600-\u06FF\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF\u0E00-\u0E7F\u0400-\u04FF]/.test(str || '');
     }
@@ -1638,8 +1638,7 @@ ${currentText.slice(0, 12000)}`;
         .replace(/\u2022/g, '-')
         .replace(/\u2026/g, '...')
         .replace(/[\u2190-\u21FF\u2600-\u27BF\u{1F300}-\u{1FAFF}]/gu, '')
-        .replace(/\s+/g, ' ')
-        .trim();
+        .replace(/[ \t\r\n]+/g, ' ');
     }
 
     async function exportElementAsPdf(el, fileBaseName) {
@@ -1650,7 +1649,6 @@ ${currentText.slice(0, 12000)}`;
         return;
       }
 
-      // If document uses CJK/Arabic/Cyrillic/Thai scripts, use browser print (native Unicode fonts)
       if (hasNonLatinScript(rawText)) {
         showToast('Teks non-Latin terdeteksi — membuka Cetak/Simpan PDF sistem agar semua huruf tampil sempurna.', 'info');
         const prevId = el.id;
@@ -1668,10 +1666,10 @@ ${currentText.slice(0, 12000)}`;
       }
 
       try {
-        showToast(`Membuat PDF vektor (${fileBaseName}.pdf)...`, 'info');
+        showToast(`Menyusun PDF presisi A4 (${fileBaseName}.pdf)...`, 'info');
         const doc = new jsPDFCtor({ orientation: 'portrait', unit: 'mm', format: 'a4' });
         const pageW = 210, pageH = 297;
-        const mLeft = 20, mRight = 18, mTop = 20, mBottom = 20;
+        const mLeft = 22, mRight = 20, mTop = 20, mBottom = 18;
         const contentW = pageW - mLeft - mRight;
         let y = mTop;
 
@@ -1682,110 +1680,300 @@ ${currentText.slice(0, 12000)}`;
           }
         }
 
-        function isCentered(node) {
-          if (!node || !node.style) return false;
-          const cls = (typeof node.className === 'string' ? node.className : '');
-          if (cls.includes('text-center')) return true;
+        function getAlign(node) {
+          if (!node || node.nodeType !== Node.ELEMENT_NODE) return 'left';
+          const cls = typeof node.className === 'string' ? node.className : '';
+          if (cls.includes('text-center')) return 'center';
+          if (cls.includes('text-right')) return 'right';
+          if (cls.includes('text-justify')) return 'justify';
+          if (node.style && node.style.textAlign) return node.style.textAlign;
           try {
-            return window.getComputedStyle(node).textAlign === 'center';
+            const ta = window.getComputedStyle(node).textAlign;
+            if (ta === 'start') return 'left';
+            if (ta === 'end') return 'right';
+            return ta || 'left';
           } catch (e) {
-            return node.style.textAlign === 'center';
+            return 'left';
           }
         }
 
-        function isRightAligned(node) {
-          if (!node || !node.style) return false;
-          const cls = (typeof node.className === 'string' ? node.className : '');
-          if (cls.includes('text-right')) return true;
-          try {
-            return window.getComputedStyle(node).textAlign === 'right';
-          } catch (e) {
-            return node.style.textAlign === 'right';
+        // Convert an element into array of visual lines, each line = array of styled word tokens [{text, bold, italic, underline}]
+        function extractRichLines(rootNode) {
+          const lines = [[]];
+          function pushBreak() { lines.push([]); }
+          function walkInline(n, st) {
+            if (!n) return;
+            if (n.nodeType === Node.TEXT_NODE) {
+              const t = normalizePdfText(n.textContent);
+              if (!t) return;
+              const parts = t.split(' ');
+              parts.forEach((word, idx) => {
+                if (word.length > 0) {
+                  lines[lines.length - 1].push({ text: word, bold: st.bold, italic: st.italic, underline: st.underline });
+                }
+                if (idx < parts.length - 1) {
+                  const cur = lines[lines.length - 1];
+                  if (cur.length > 0 && cur[cur.length - 1].text !== ' ') {
+                    cur.push({ text: ' ', bold: st.bold, italic: st.italic, underline: st.underline });
+                  }
+                }
+              });
+              return;
+            }
+            if (n.nodeType !== Node.ELEMENT_NODE) return;
+            const tag = n.tagName.toLowerCase();
+            if (tag === 'br') { pushBreak(); return; }
+            if (tag === 'script' || tag === 'style') return;
+            const ns = {
+              bold: st.bold || tag === 'strong' || tag === 'b',
+              italic: st.italic || tag === 'em' || tag === 'i',
+              underline: st.underline || tag === 'u'
+            };
+            Array.from(n.childNodes).forEach(ch => walkInline(ch, ns));
           }
+          Array.from(rootNode.childNodes).forEach(ch => walkInline(ch, { bold: false, italic: false, underline: false }));
+          return lines;
         }
 
-        function drawParagraph(text, opts = {}) {
-          const clean = normalizePdfText(text);
-          if (!clean) { y += opts.emptyGap || 2.5; return; }
-          const fontSize = opts.fontSize || 10.5;
-          const lineH = opts.lineH || (fontSize * 0.44);
-          const style = opts.style || 'normal';
-          const align = opts.align || 'left';
-          const indent = opts.indent || 0;
-          const color = opts.color || [22, 27, 22];
+        function fontStyleOf(tok) {
+          if (tok.bold && tok.italic) return 'bolditalic';
+          if (tok.bold) return 'bold';
+          if (tok.italic) return 'italic';
+          return 'normal';
+        }
 
-          doc.setFont('times', style);
+        function measureTokens(tokens, fontSize) {
           doc.setFontSize(fontSize);
-          doc.setTextColor(color[0], color[1], color[2]);
-
-          const lines = doc.splitTextToSize(clean, Math.max(20, contentW - indent));
-          for (let i = 0; i < lines.length; i++) {
-            ensureSpace(lineH + 1);
-            const x = align === 'center' ? pageW / 2 : (align === 'right' ? pageW - mRight : mLeft + indent);
-            doc.text(lines[i], x, y, { align });
-            y += lineH;
+          let w = 0;
+          for (const tok of tokens) {
+            doc.setFont('times', fontStyleOf(tok));
+            w += doc.getTextWidth(tok.text);
           }
-          y += (opts.spaceAfter !== undefined ? opts.spaceAfter : 2.2);
+          return w;
+        }
+
+        function wrapRichLine(tokens, maxW, fontSize) {
+          // Trim leading/trailing spaces
+          while (tokens.length && tokens[0].text === ' ') tokens.shift();
+          while (tokens.length && tokens[tokens.length - 1].text === ' ') tokens.pop();
+          if (!tokens.length) return [[]];
+
+          // Group non-space tokens into atomic words to avoid breaking mid-word
+          const words = [];
+          let curWord = [];
+          for (const tok of tokens) {
+            if (tok.text === ' ') {
+              if (curWord.length) { words.push(curWord); curWord = []; }
+            } else {
+              curWord.push(tok);
+            }
+          }
+          if (curWord.length) words.push(curWord);
+
+          doc.setFontSize(fontSize);
+          doc.setFont('times', 'normal');
+          const spaceW = doc.getTextWidth(' ');
+
+          const wrapped = [];
+          let lineWords = [];
+          let lineW = 0;
+          for (const wd of words) {
+            const ww = measureTokens(wd, fontSize);
+            if (lineWords.length > 0 && lineW + spaceW + ww > maxW) {
+              wrapped.push(lineWords);
+              lineWords = [wd];
+              lineW = ww;
+            } else {
+              lineW += (lineWords.length > 0 ? spaceW : 0) + ww;
+              lineWords.push(wd);
+            }
+          }
+          if (lineWords.length) wrapped.push(lineWords);
+          return wrapped;
+        }
+
+        function drawRichBlock(node, opts = {}) {
+          const fontSize = opts.fontSize || 10.6;
+          const lineH = opts.lineH || 5.0;
+          const align = opts.align || getAlign(node);
+          const indent = opts.indent || 0;
+          const maxW = opts.maxW || (contentW - indent);
+          const startX = mLeft + indent;
+          const spaceAfter = opts.spaceAfter !== undefined ? opts.spaceAfter : 2.6;
+          const baseBold = !!opts.baseBold;
+          const baseItalic = !!opts.baseItalic;
+          const baseUnderline = !!opts.baseUnderline;
+
+          const rawLines = extractRichLines(node);
+          doc.setTextColor(18, 22, 18);
+
+          rawLines.forEach((rawLine) => {
+            if (baseBold || baseItalic || baseUnderline) {
+              rawLine = rawLine.map(t => ({
+                text: t.text,
+                bold: t.bold || baseBold,
+                italic: t.italic || baseItalic,
+                underline: t.underline || baseUnderline
+              }));
+            }
+            const wrapped = wrapRichLine(rawLine, maxW, fontSize);
+            wrapped.forEach((lineWords, wIdx) => {
+              if (!lineWords.length) {
+                y += lineH;
+                return;
+              }
+              ensureSpace(lineH + 1);
+              doc.setFontSize(fontSize);
+
+              const wordWidths = lineWords.map(wd => measureTokens(wd, fontSize));
+              const sumWordW = wordWidths.reduce((a, b) => a + b, 0);
+              doc.setFont('times', 'normal');
+              const baseSpaceW = doc.getTextWidth(' ');
+              const totalLineW = sumWordW + baseSpaceW * Math.max(0, lineWords.length - 1);
+
+              let x = startX;
+              let gapW = baseSpaceW;
+              const isLastWrapped = (wIdx === wrapped.length - 1);
+
+              if (align === 'center') {
+                x = startX + (maxW - totalLineW) / 2;
+              } else if (align === 'right') {
+                x = startX + maxW - totalLineW;
+              } else if (align === 'justify' && !isLastWrapped && lineWords.length > 1) {
+                gapW = (maxW - sumWordW) / (lineWords.length - 1);
+              }
+
+              lineWords.forEach((wd, wdIdx) => {
+                wd.forEach(tok => {
+                  const st = fontStyleOf(tok);
+                  doc.setFont('times', st);
+                  const tw = doc.getTextWidth(tok.text);
+                  doc.text(tok.text, x, y);
+                  if (tok.underline) {
+                    doc.setLineWidth(0.25);
+                    doc.setDrawColor(18, 22, 18);
+                    doc.line(x, y + 0.65, x + tw, y + 0.65);
+                  }
+                  x += tw;
+                });
+                if (wdIdx < lineWords.length - 1) x += gapW;
+              });
+              y += lineH;
+            });
+          });
+          y += spaceAfter;
+        }
+
+        function drawSimpleText(text, opts = {}) {
+          const tmp = document.createElement('span');
+          tmp.textContent = text;
+          drawRichBlock(tmp, opts);
         }
 
         function drawTable(tbl) {
           const rows = Array.from(tbl.querySelectorAll('tr'));
           if (!rows.length) return;
+          const hasTh = tbl.querySelector('th') !== null;
           const maxCols = Math.max(...rows.map(r => r.querySelectorAll('th, td').length), 1);
-          // Give first label column narrower width for 2-column identity tables
+
+          // Detect 3-column colon key-value tables (borderless identity & metadata tables!)
+          const firstRowCells = Array.from(rows[0].querySelectorAll('th, td'));
+          const isColonTable = !hasTh && maxCols === 3 && rows.some(r => {
+            const cs = r.querySelectorAll('td');
+            return cs.length === 3 && normalizePdfText(cs[1].textContent).trim() === ':';
+          });
+
+          if (isColonTable) {
+            // Check if short letterhead metadata (Nomor/Perihal/Lampiran) or wider identity table (Nama Lengkap/NIK/etc.)
+            const maxLabelLen = Math.max(...rows.map(r => {
+              const c0 = r.querySelector('td');
+              return c0 ? normalizePdfText(c0.textContent).trim().length : 0;
+            }), 8);
+            const labelW = maxLabelLen <= 12 ? 28 : 42;
+            const colonW = 4.5;
+            const valW = contentW - labelW - colonW;
+
+            doc.setFontSize(10.5);
+            const lineH = 4.7;
+            rows.forEach(tr => {
+              const cs = Array.from(tr.querySelectorAll('td'));
+              if (cs.length < 3) return;
+              const lbl = normalizePdfText(cs[0].innerText || cs[0].textContent || '').trim();
+              const val = normalizePdfText(cs[2].innerText || cs[2].textContent || '').trim();
+              doc.setFont('times', 'normal');
+              const valLines = doc.splitTextToSize(val || ' ', valW);
+              const lblLines = doc.splitTextToSize(lbl || ' ', labelW - 1);
+              const rowH = Math.max(valLines.length, lblLines.length, 1) * lineH + 0.9;
+              ensureSpace(rowH);
+              doc.setTextColor(18, 22, 18);
+              doc.setFont('times', 'normal');
+              doc.text(lblLines, mLeft, y);
+              doc.text(':', mLeft + labelW, y);
+              doc.text(valLines, mLeft + labelW + colonW, y);
+              y += rowH;
+            });
+            y += 2.6;
+            return;
+          }
+
+          // Bordered table (e.g., Bukti Awal / Lampiran evidence table or data table)
           let colWidths = [];
-          if (maxCols === 2) {
+          if (maxCols === 4) {
+            colWidths = [12, 60, 24, contentW - 96];
+          } else if (maxCols === 2) {
             colWidths = [contentW * 0.34, contentW * 0.66];
-          } else if (maxCols === 4) {
-            colWidths = [contentW * 0.11, contentW * 0.34, contentW * 0.40, contentW * 0.15];
+          } else if (maxCols === 3) {
+            colWidths = [contentW * 0.14, contentW * 0.50, contentW * 0.36];
           } else {
             colWidths = Array(maxCols).fill(contentW / maxCols);
           }
 
-          doc.setDrawColor(140, 148, 134);
+          doc.setDrawColor(115, 122, 108);
           doc.setLineWidth(0.25);
 
-          rows.forEach((tr, rIdx) => {
+          rows.forEach(tr => {
             const cells = Array.from(tr.querySelectorAll('th, td'));
             if (!cells.length) return;
             const isHeader = tr.querySelector('th') !== null;
             doc.setFont('times', isHeader ? 'bold' : 'normal');
-            doc.setFontSize(9.2);
-            const cellLineH = 4.0;
-            const padX = 2.0, padY = 1.8;
+            doc.setFontSize(9.5);
+            const cellLineH = 4.1;
+            const padX = 2.2, padY = 2.0;
 
             const wrappedCells = cells.map((c, ci) => {
               const cw = (colWidths[ci] || (contentW / maxCols)) - padX * 2;
-              const txt = normalizePdfText(c.innerText || c.textContent || '');
+              const txt = normalizePdfText(c.innerText || c.textContent || '').trim();
               return doc.splitTextToSize(txt || ' ', Math.max(8, cw));
             });
 
-            const maxLines = Math.max(...wrappedCells.map(arr => arr.length), 1);
-            const rowH = Math.max(6.2, maxLines * cellLineH + padY * 2);
+            const maxLines = Math.max(...wrappedCells.map(a => a.length), 1);
+            const rowH = Math.max(6.8, maxLines * cellLineH + padY * 2);
             ensureSpace(rowH);
 
             let cx = mLeft;
             cells.forEach((c, ci) => {
               const cw = colWidths[ci] || (contentW / maxCols);
               if (isHeader) {
-                doc.setFillColor(238, 241, 233);
+                doc.setFillColor(240, 240, 233);
                 doc.rect(cx, y, cw, rowH, 'FD');
               } else {
                 doc.setFillColor(255, 255, 255);
                 doc.rect(cx, y, cw, rowH, 'S');
               }
-              const boldCell = isHeader || ci === 0 && maxCols === 2;
+              const boldCell = isHeader || (maxCols === 4 && ci === 2);
+              const centerCell = isHeader ? (ci === 0 || ci === 2) : (maxCols === 4 && (ci === 0 || ci === 2));
               doc.setFont('times', boldCell ? 'bold' : 'normal');
-              doc.setTextColor(22, 27, 22);
+              doc.setTextColor(18, 22, 18);
               const lines = wrappedCells[ci];
-              for (let li = 0; li < lines.length; li++) {
-                doc.text(lines[li], cx + padX, y + padY + 3.0 + li * cellLineH);
-              }
+              lines.forEach((ln, li) => {
+                const tx = centerCell ? (cx + cw / 2) : (cx + padX);
+                doc.text(ln, tx, y + padY + 3.0 + li * cellLineH, { align: centerCell ? 'center' : 'left' });
+              });
               cx += cw;
             });
             y += rowH;
           });
-          y += 3.5;
+          y += 4.0;
         }
 
         function drawHr() {
@@ -1799,8 +1987,8 @@ ${currentText.slice(0, 12000)}`;
         function walkNode(node) {
           if (!node) return;
           if (node.nodeType === Node.TEXT_NODE) {
-            const t = normalizePdfText(node.textContent);
-            if (t) drawParagraph(t);
+            const t = normalizePdfText(node.textContent).trim();
+            if (t) drawSimpleText(t, { fontSize: 10.6, lineH: 5.0, align: 'justify' });
             return;
           }
           if (node.nodeType !== Node.ELEMENT_NODE) return;
@@ -1808,87 +1996,74 @@ ${currentText.slice(0, 12000)}`;
           if (tag === 'script' || tag === 'style' || tag === 'button' || tag === 'input' || tag === 'select' || tag === 'textarea') return;
           if (node.classList && node.classList.contains('hidden')) return;
 
-          if (tag === 'hr') {
-            drawHr();
-            return;
-          }
-          if (tag === 'table') {
-            drawTable(node);
-            return;
-          }
+          if (tag === 'hr') { drawHr(); return; }
+          if (tag === 'table') { drawTable(node); return; }
           if (tag === 'img') {
-            // Skip broken images; render valid data URI logos small at top
             const src = node.getAttribute('src') || '';
             if (src.startsWith('data:image/')) {
               try {
-                const imgFormat = src.includes('jpeg') || src.includes('jpg') ? 'JPEG' : 'PNG';
+                const fmt = src.includes('jpeg') || src.includes('jpg') ? 'JPEG' : 'PNG';
                 ensureSpace(18);
-                doc.addImage(src, imgFormat, mLeft, y, 14, 14);
+                doc.addImage(src, fmt, mLeft, y, 14, 14);
                 y += 16;
               } catch (e) {}
             }
             return;
           }
           if (tag === 'h1') {
-            y += 2;
-            drawParagraph(node.innerText || node.textContent, { fontSize: 13.5, lineH: 5.5, style: 'bold', align: isCentered(node) ? 'center' : 'left', spaceAfter: 3 });
+            ensureSpace(16);
+            y += 1.5;
+            drawRichBlock(node, { fontSize: 13.5, lineH: 5.6, baseBold: true, align: getAlign(node) === 'justify' ? 'center' : getAlign(node), spaceAfter: 3 });
             return;
           }
           if (tag === 'h2') {
-            y += 2;
-            drawParagraph(node.innerText || node.textContent, { fontSize: 12, lineH: 5.0, style: 'bold', align: isCentered(node) ? 'center' : 'left', spaceAfter: 2.5 });
+            ensureSpace(14);
+            y += 1.5;
+            drawRichBlock(node, { fontSize: 12, lineH: 5.2, baseBold: true, align: getAlign(node), spaceAfter: 2.5 });
             return;
           }
           if (tag === 'h3' || tag === 'h4') {
-            y += 1.5;
-            drawParagraph(node.innerText || node.textContent, { fontSize: 11, lineH: 4.8, style: 'bold', align: isCentered(node) ? 'center' : 'left', spaceAfter: 2 });
+            ensureSpace(14); // prevent orphan heading at bottom
+            y += 1.2;
+            drawRichBlock(node, { fontSize: 10.8, lineH: 4.9, baseBold: true, align: getAlign(node), spaceAfter: 2.0 });
             return;
           }
           if (tag === 'p') {
-            const align = isCentered(node) ? 'center' : (isRightAligned(node) ? 'right' : 'left');
-            const hasOnlyBold = node.children.length === 1 && (node.children[0].tagName === 'STRONG' || node.children[0].tagName === 'B');
-            drawParagraph(node.innerText || node.textContent, { fontSize: 10.3, lineH: 4.6, style: hasOnlyBold ? 'bold' : 'normal', align, spaceAfter: 2.4 });
+            const ta = getAlign(node);
+            const effAlign = (ta === 'left' && normalizePdfText(node.textContent).length > 100) ? 'justify' : ta;
+            drawRichBlock(node, { fontSize: 10.6, lineH: 5.0, align: effAlign, spaceAfter: 2.5 });
             return;
           }
-          if (tag === 'ul' || tag === 'ol') {
+          if (tag === 'ol' || tag === 'ul') {
             const items = Array.from(node.children).filter(ch => ch.tagName && ch.tagName.toLowerCase() === 'li');
             items.forEach((li, idx) => {
               const prefix = tag === 'ol' ? `${idx + 1}. ` : '- ';
-              drawParagraph(prefix + (li.innerText || li.textContent || ''), { fontSize: 10.2, lineH: 4.5, indent: 4, spaceAfter: 1.8 });
+              ensureSpace(6);
+              doc.setFont('times', 'normal');
+              doc.setFontSize(10.6);
+              doc.setTextColor(18, 22, 18);
+              doc.text(prefix, mLeft + 2, y);
+              drawRichBlock(li, { fontSize: 10.6, lineH: 4.9, align: 'justify', indent: 8, spaceAfter: 1.8 });
             });
-            y += 1.5;
-            return;
-          }
-          if (tag === 'li') {
-            drawParagraph('- ' + (node.innerText || node.textContent || ''), { fontSize: 10.2, lineH: 4.5, indent: 4, spaceAfter: 1.8 });
+            y += 1.8;
             return;
           }
           if (tag === 'div' || tag === 'section' || tag === 'article' || tag === 'header' || tag === 'footer') {
             const hasBlockChild = Array.from(node.children).some(ch => ['div','p','table','h1','h2','h3','h4','ul','ol','hr','section','article'].includes(ch.tagName.toLowerCase()));
             if (hasBlockChild) {
-              // Special signature line check
-              const hasBottomBorder = node.style && node.style.borderBottom && node.style.borderBottom !== 'none';
               Array.from(node.childNodes).forEach(ch => walkNode(ch));
-              if (hasBottomBorder) drawHr();
+              if (node.style && node.style.borderBottom && node.style.borderBottom !== 'none') drawHr();
             } else {
-              const txt = normalizePdfText(node.innerText || node.textContent || '');
-              if (txt) {
-                const align = isCentered(node) ? 'center' : (isRightAligned(node) ? 'right' : 'left');
-                const cls = (typeof node.className === 'string' ? node.className : '');
-                const isBold = cls.includes('font-bold') || cls.includes('font-extrabold');
-                drawParagraph(txt, { fontSize: 10.2, lineH: 4.5, style: isBold ? 'bold' : 'normal', align, spaceAfter: 2.0 });
-              }
+              drawRichBlock(node, { fontSize: 10.6, lineH: 5.0, align: getAlign(node), spaceAfter: 2.2 });
             }
             return;
           }
-          // Fallback for inline containers
-          const txt = normalizePdfText(node.innerText || node.textContent || '');
-          if (txt) drawParagraph(txt, { fontSize: 10.2, lineH: 4.5, spaceAfter: 2.0 });
+          drawRichBlock(node, { fontSize: 10.6, lineH: 5.0, align: getAlign(node), spaceAfter: 2.0 });
         }
 
         Array.from(el.childNodes).forEach(ch => walkNode(ch));
 
-        // Add subtle footer page numbers on every page
+        // Add subtle centered footer page number
         const totalPages = doc.getNumberOfPages();
         for (let p = 1; p <= totalPages; p++) {
           doc.setPage(p);
@@ -1899,7 +2074,7 @@ ${currentText.slice(0, 12000)}`;
         }
 
         doc.save(`${fileBaseName}.pdf`);
-        showToast(`PDF vektor rapi (${fileBaseName}.pdf, ${totalPages} hal.) berhasil diunduh!`);
+        showToast(`PDF presisi A4 (${fileBaseName}.pdf, ${totalPages} hal.) berhasil diunduh!`);
       } catch (err) {
         console.error('jsPDF error:', err);
         showToast('Gagal membuat PDF langsung — membuka dialog cetak sistem.', 'error');
