@@ -304,6 +304,48 @@
           </div>
         </div>
 
+        <!-- Master Surat Kuasa Khusus Suite (Standar SEMA 6/1994 & Praktik Advokat Profesional) -->
+        <div id="skkSuitePanel" class="hidden rounded-2xl bg-[#f4f6ef] border-2 border-[#435733]/50 p-3.5 space-y-2.5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#c5cdb5] pb-2">
+            <span class="text-[11px] font-extrabold text-[#1c2419] flex items-center gap-1.5">
+              📜 Master Surat Kuasa Khusus Profesional (SEMA No. 6/1994)
+            </span>
+            <span class="px-2 py-0.5 rounded-full bg-[#27351e] text-[#f6e27a] text-[9px] font-bold">Hak Substitusi &amp; Retensi</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label for="skkVariant" class="block text-[10px] font-bold text-[#27351e] mb-0.5">Pilih Jenis / Contoh SKK Profesional:</label>
+              <select id="skkVariant" onchange="applySkkVariant(this.value)" class="w-full rounded-lg border border-[#c5cdb5] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#1c2419]">
+                <option value="perdata">1. SKK Perdata (Penggugat / Tergugat — PMH / Wanprestasi / Tanah)</option>
+                <option value="pidana">2. SKK Pidana &amp; Praperadilan (Master Drive: 1. SURAT KUASA HUKUM.docx)</option>
+                <option value="phi">3. SKK Hubungan Industrial / PHI (Bipartit, Mediasi Disnaker, Gugatan)</option>
+                <option value="pa">4. SKK Pengadilan Agama (Cerai Gugat/Talak, Waris, Harta Bersama)</option>
+                <option value="ptun">5. SKK PTUN (Gugatan Keputusan Tata Usaha Negara)</option>
+                <option value="nonlit">6. SKK Non-Litigasi (Somasi, Negosiasi &amp; Perjanjian)</option>
+              </select>
+            </div>
+            <div>
+              <label for="skkExtraClauses" class="block text-[10px] font-bold text-[#27351e] mb-0.5">Klausul Wajib Advokat:</label>
+              <select id="skkExtraClauses" onchange="generateLegalDoc(true)" class="w-full rounded-lg border border-[#c5cdb5] bg-white px-2.5 py-1.5 text-[11px]">
+                <option value="full">Lengkap: Substitusi + Retensi + Domisili + Upaya Hukum (Banding/Kasasi)</option>
+                <option value="sub_ret">Substitusi + Retensi + Domisili Hukum</option>
+                <option value="sub_only">Hak Substitusi Standar (Tingkat Pertama)</option>
+              </select>
+            </div>
+          </div>
+          <div class="text-[10px] text-slate-700 leading-relaxed bg-white/80 rounded-xl p-2.5 border border-[#d6d3c4]">
+            <div class="font-bold text-[#1c2419] mb-1">🔗 Sumber Master &amp; Referensi Praktik Advokat / Pengadilan:</div>
+            <div class="flex flex-wrap gap-1.5">
+              <a href="https://drive.google.com/file/d/1iLTI0gNHg6gYl81F0pZrMCYIHrsW_Avh/view?usp=drivesdk" target="_blank" rel="noopener" class="px-2 py-0.5 rounded bg-[#27351e] text-[#f6e27a] font-semibold hover:underline">Drive Master: SKK Asli</a>
+              <a href="https://www.pn-parepare.go.id/berita/artikel-hukum/syarat-surat-kuasa-dalam-persidangan" target="_blank" rel="noopener" class="px-2 py-0.5 rounded bg-[#eef1e8] text-[#1c2419] border border-[#c5cdb5] font-semibold hover:underline">Syarat SKK PN Parepare</a>
+              <a href="https://pa-girimenang.go.id/surat-kuasa-khusus/" target="_blank" rel="noopener" class="px-2 py-0.5 rounded bg-[#eef1e8] text-[#1c2419] border border-[#c5cdb5] font-semibold hover:underline">SEMA 6/1994 PA Giri Menang</a>
+              <a href="https://ptun-makassar.go.id/wp-content/uploads/2017/08/Contoh-Surat-Kuasa-Khusus.doc" target="_blank" rel="noopener" class="px-2 py-0.5 rounded bg-[#eef1e8] text-[#1c2419] border border-[#c5cdb5] font-semibold hover:underline">Contoh PTUN Makassar</a>
+              <a href="https://www.mkri.id/public/berkas/27512_SURAT%20KUASA.pdf" target="_blank" rel="noopener" class="px-2 py-0.5 rounded bg-[#eef1e8] text-[#1c2419] border border-[#c5cdb5] font-semibold hover:underline">Contoh SKK Advokat MK RI</a>
+              <a href="https://www.hukumonline.com/klinik/a/cara-membuat-surat-kuasa-yang-baik-dan-benar-beserta-contohnya-lt60c89de291ae9/" target="_blank" rel="noopener" class="px-2 py-0.5 rounded bg-[#eef1e8] text-[#1c2419] border border-[#c5cdb5] font-semibold hover:underline">Panduan Hukumonline</a>
+            </div>
+          </div>
+        </div>
+
         <!-- B. Identitas Para Pihak & Kuasa Hukum -->
         <div class="bg-white rounded-2xl border border-[#d6d3c4] p-4 shadow-sm space-y-3">
           <h2 class="text-xs sm:text-sm font-bold text-[#1c2419] flex items-center gap-2 border-b border-[#ecebe2] pb-2">
@@ -1558,20 +1600,118 @@
         </div>`;
     }
 
+    const SKK_VARIANTS = {
+      perdata: {
+        title: 'SURAT KUASA KHUSUS',
+        subtitle: 'PERKARA PERDATA (SEMA No. 6 Tahun 1994 jo. Pasal 123 HIR / 147 RBG)',
+        courtDefault: 'Pengadilan Negeri Jakarta Selatan',
+        scope: (d) => `Untuk bertindak secara sendiri-sendiri maupun bersama-sama mewakili dan membela kepentingan hukum Pemberi Kuasa sebagai PENGGUGAT / TERGUGAT dalam perkara perdata mengenai ${d.subject || 'Perbuatan Melawan Hukum (PMH) / Wanprestasi'} melawan ${d.p2.name || 'Pihak Lawan'} di ${d.court}.`,
+        powers: (d) => [
+          `Menghadap dan menghadiri seluruh persidangan di ${d.court}, termasuk tahapan Mediasi (PERMA No. 1 Tahun 2016), pembacaan gugatan, jawaban, replik, duplik, pembuktian, kesimpulan, serta pembacaan putusan;`,
+          `Membuat, mengajukan, menerima, dan menandatangani gugatan/jawaban, permohonan sita jaminan (conservatoir beslag), permohonan putusan serta merta (uitvoerbaar bij voorraad), daftar alat bukti, serta surat-surat lainnya yang relevan;`,
+          `Mengajukan dan/atau menolak saksi-saksi, ahli, serta alat bukti surat, termasuk membaca berkas perkara (inzage) dan memohon salinan putusan resmi;`,
+          `Menghadap instansi pemerintah, pejabat pertanahan (BPN/ATR), kepolisian, kejaksaan, notaris/PPAT, serta pihak ketiga terkait guna kelancaran pembuktian dan penyelesaian perkara;`,
+          `Mengadakan perundingan damai/perdamaian (dading) dengan persetujuan tertulis Pemberi Kuasa, serta mengajukan permohonan pelaksanaan putusan (eksekusi).`
+        ],
+        basis: 'Pasal 123 ayat (1) HIR / Pasal 147 ayat (1) RBG, Pasal 1795 & 1812 KUHPerdata, SEMA No. 6 Tahun 1994, UU No. 18 Tahun 2003 (Advokat), UU No. 10 Tahun 2020 (Bea Meterai Rp10.000).'
+      },
+      pidana: {
+        title: 'SURAT KUASA KHUSUS',
+        subtitle: 'PERKARA PIDANA & PRAPERADILAN (Master Drive: 1. SURAT KUASA HUKUM.docx)',
+        courtDefault: 'Pengadilan Negeri Jakarta Selatan',
+        scope: (d) => `Untuk bertindak secara sendiri-sendiri maupun bersama-sama mendampingi, mewakili, dan membela hak serta kepentingan hukum Pemberi Kuasa sehubungan dengan dugaan tindak pidana / permohonan Praperadilan yang dipersangkakan/didakwakan kepada Pemberi Kuasa di ${d.court} serta tingkat Kepolisian dan Kejaksaan.`,
+        powers: (d) => [
+          `Menghadap dan menghadiri pemeriksaan pada tingkat Penyelidikan/Penyidikan di Kepolisian RI, Penuntutan di Kejaksaan RI, sidang Praperadilan, serta seluruh sidang pemeriksaan perkara pidana di ${d.court};`,
+          `Mengajukan permohonan penangguhan/pengalihan penahanan, pembelaan (pledoi), eksepsi/nota keberatan, duplik, serta permohonan rehabilitasi dan pemulihan nama baik Pemberi Kuasa;`,
+          `Membuat, menerima, mengajukan, dan menandatangani surat-surat, permohonan, akta-akta, berita acara, mengajukan saksi/ahli yang meringankan (a de charge) atau menolak saksi yang memberatkan;`,
+          `Membaca dan meminta salinan Berita Acara Pemeriksaan (BAP), berkas perkara, surat dakwaan, tuntutan, serta salinan putusan pengadilan sesuai hak yang dijamin KUHAP;`,
+          `Mengambil segala tindakan hukum lainnya yang dibenarkan oleh peraturan perundang-undangan demi kepentingan hukum Pemberi Kuasa.`
+        ],
+        basis: 'Pasal 54–56 & Pasal 69–74 KUHAP, UU No. 18 Tahun 2003 tentang Advokat, SEMA No. 6 Tahun 1994, UU No. 10 Tahun 2020 (Bea Meterai Rp10.000).'
+      },
+      phi: {
+        title: 'SURAT KUASA KHUSUS',
+        subtitle: 'PERSELISIHAN HUBUNGAN INDUSTRIAL / PHI (UU No. 2 Tahun 2004)',
+        courtDefault: 'Pengadilan Hubungan Industrial pada Pengadilan Negeri Jakarta Pusat',
+        scope: (d) => `Untuk bertindak secara sendiri-sendiri maupun bersama-sama mewakili dan membela kepentingan hukum Pemberi Kuasa sebagai PEKERJA / PERUSAHAAN dalam penyelesaian Perselisihan Hubungan Industrial (Hak / PHK / Kepentingan) terhadap ${d.p2.name || 'Pihak Lawan'} pada tingkat Bipartit, Mediasi Disnaker, serta ${d.court}.`,
+        powers: (d) => [
+          `Menghadiri dan mewakili Pemberi Kuasa dalam perundingan Bipartit, Mediasi/Konsiliasi di Dinas Ketenagakerjaan (Disnaker), serta seluruh persidangan di ${d.court};`,
+          `Membuat, mengajukan, dan menandatangani surat permohonan perundingan, Risalah Perundingan, Perjanjian Bersama (PB), Gugatan/Jawaban PHI, Replik, Duplik, alat bukti, serta Kesimpulan;`,
+          `Melakukan perhitungan, negosiasi, dan penagihan hak-hak normatif pekerja meliputi Uang Pesangon (UP), Uang Penghargaan Masa Kerja (UPMK), dan Uang Penggantian Hak (UPH) sesuai PP No. 35/2021 jo. Putusan MK No. 168/PUU-XXI/2023;`,
+          `Menghadap pejabat instansi ketenagakerjaan, BPJS Ketenagakerjaan, maupun Pengadilan guna pelaksanaan eksekusi putusan atau pendaftaran Perjanjian Bersama.`
+        ],
+        basis: 'UU No. 2 Tahun 2004 tentang PPHI, UU No. 6 Tahun 2023 jo. Putusan MK No. 168/PUU-XXI/2023, PP No. 35 Tahun 2021, SEMA No. 6 Tahun 1994.'
+      },
+      pa: {
+        title: 'SURAT KUASA KHUSUS',
+        subtitle: 'PERKARA PERADILAN AGAMA (Cerai Gugat/Talak, Waris, Harta Bersama)',
+        courtDefault: 'Pengadilan Agama Jakarta Selatan',
+        scope: (d) => `Untuk bertindak secara sendiri-sendiri maupun bersama-sama mewakili Pemberi Kuasa sebagai PENGGUGAT / PEMOHON / TERGUGAT dalam perkara ${d.subject || 'Cerai Gugat / Waris / Harta Bersama'} melawan ${d.p2.name || 'Pihak Lawan'} di ${d.court}.`,
+        powers: (d) => [
+          `Menghadap dan menghadiri seluruh persidangan di ${d.court}, termasuk sidang Mediasi sesuai PERMA No. 1 Tahun 2016;`,
+          `Membuat, menandatangani, dan mengajukan surat gugatan/permohonan, jawaban, replik, duplik, pembuktian, saksi-saksi, serta kesimpulan;`,
+          `Mengajukan permohonan sita marital/harta bersama bila diperlukan, serta mengambil salinan penetapan, putusan, dan Akta Cerai di Kepaniteraan;`,
+          `Menghadap KUA, Disdukcapil, dan instansi terkait lainnya guna kepentingan administrasi hukum Pemberi Kuasa.`
+        ],
+        basis: 'UU No. 7 Tahun 1989 jo. UU No. 50 Tahun 2009 tentang Peradilan Agama, KHI, SEMA No. 6 Tahun 1994, UU No. 10 Tahun 2020 (Bea Meterai Rp10.000).'
+      },
+      ptun: {
+        title: 'SURAT KUASA KHUSUS',
+        subtitle: 'PERKARA TATA USAHA NEGARA (PTUN — UU No. 51 Tahun 2009)',
+        courtDefault: 'Pengadilan Tata Usaha Negara Jakarta',
+        scope: (d) => `Untuk bertindak secara sendiri-sendiri maupun bersama-sama mewakili Pemberi Kuasa dalam sengketa Tata Usaha Negara terkait keberatan/gugatan atas Keputusan Tata Usaha Negara (KTUN) yang diterbitkan oleh ${d.p2.name || 'Pejabat TUN'} di ${d.court}.`,
+        powers: (d) => [
+          `Mengajukan upaya administratif (keberatan dan/atau banding administratif) kepada pejabat/atasan pejabat yang berwenang sesuai UU Administrasi Pemerintahan;`,
+          `Menghadiri Pemeriksaan Persiapan, seluruh persidangan, pembuktian, dan pembacaan putusan di ${d.court};`,
+          `Membuat dan menandatangani gugatan, replik, kesimpulan, permohonan penundaan pelaksanaan KTUN (schorsing), serta mengajukan dan memeriksa saksi/ahli dan alat bukti surat;`,
+          `Memohon salinan putusan resmi serta mengupayakan pelaksanaan putusan TUN yang telah berkekuatan hukum tetap.`
+        ],
+        basis: 'UU No. 5 Tahun 1986 jo. UU No. 51 Tahun 2009 tentang PTUN, UU No. 30 Tahun 2014 tentang Administrasi Pemerintahan, SEMA No. 6 Tahun 1994.'
+      },
+      nonlit: {
+        title: 'SURAT KUASA KHUSUS',
+        subtitle: 'NON-LITIGASI (Somasi, Negosiasi & Pelaksanaan Perjanjian)',
+        courtDefault: 'Instansi Terkait & Domisili Hukum Para Pihak',
+        scope: (d) => `Untuk bertindak secara sendiri-sendiri maupun bersama-sama mewakili dan memberikan bantuan hukum kepada Pemberi Kuasa di luar pengadilan (non-litigasi) terkait ${d.subject || 'penerbitan Somasi, negosiasi, dan penyelesaian kewajiban perjanjian'} dengan ${d.p2.name || 'Pihak Lawan'}.`,
+        powers: (d) => [
+          `Melakukan pembahasan, negosiasi, musyawarah, serta menyampaikan dan/atau menerima informasi, data, dan korespondensi resmi terkait penyelesaian urusan tersebut;`,
+          `Menyusun, menandatangani, dan mengirimkan Surat Teguran Hukum (Somasi I, II, dan III) maupun surat tanggapan hukum resmi kepada pihak terkait;`,
+          `Meninjau, mengoreksi, dan menyiapkan draf Perjanjian Perdamaian, Akta Kesepakatan, maupun Addendum sesuai instruksi Pemberi Kuasa;`,
+          `Menghadap instansi pemerintah, perbankan, lembaga pembiayaan, maupun pihak swasta terkait guna kelancaran penyelesaian hak dan kewajiban Pemberi Kuasa.`
+        ],
+        basis: 'Pasal 1792–1795 & Pasal 1812 KUHPerdata, UU No. 18 Tahun 2003 tentang Advokat, UU No. 10 Tahun 2020 (Bea Meterai Rp10.000).'
+      }
+    };
+
+    function applySkkVariant(variantKey, silent = false) {
+      const v = SKK_VARIANTS[variantKey] || SKK_VARIANTS.perdata;
+      const courtEl = document.getElementById('legCourt');
+      if (courtEl && !silent) courtEl.value = v.courtDefault;
+      const extraEl = document.getElementById('legExtra');
+      if (extraEl) extraEl.value = 'Dasar Hukum Otomatis: ' + v.basis;
+      const skkSel = document.getElementById('skkVariant');
+      if (skkSel) skkSel.value = variantKey;
+      generateLegalDoc(true);
+      if (!silent) showToast(`Template SKK beralih ke: ${v.subtitle}`);
+    }
+
     function openMasterQuick(type) {
       if (type === 'skk') {
         document.getElementById('legalCat').value = 'pn_pidana';
         onLegalCategoryChange(true);
         document.getElementById('legalTpl').value = 'sk_pidana';
-        renderDynamicKeyPoints();
-      onLegalTemplateChange();
+        onLegalTemplateChange();
+        const skkPanel = document.getElementById('skkSuitePanel');
+        if (skkPanel) skkPanel.classList.remove('hidden');
         document.getElementById('useKopSurat').checked = true;
         document.getElementById('kopSuratFields').classList.remove('hidden');
         document.getElementById('legSubject').value = 'Surat Kuasa Khusus';
-        renderDynamicKeyPoints();
-        generateLegalDoc(true);
-        showToast('Master Surat Kuasa Khusus & Kop Kantor Hukum aktif!');
+        const curV = document.getElementById('skkVariant') ? document.getElementById('skkVariant').value : 'perdata';
+        applySkkVariant(curV, true);
+        showToast('Master Surat Kuasa Khusus Profesional (6 Contoh + Sumber Resmi) aktif!');
       } else if (type === 'somasi') {
+        const skkPanel = document.getElementById('skkSuitePanel');
+        if (skkPanel) skkPanel.classList.add('hidden');
         document.getElementById('legalCat').value = 'opinion_upaya';
         onLegalCategoryChange(true);
         document.getElementById('legalTpl').value = 'somasi';
@@ -2494,35 +2634,42 @@ ${currentText.slice(0, 12000)}`;
           <p style="text-align:right;margin-top:20px;">Hormat Kami,<br>${e(d.useCounsel ? 'Kuasa Hukum Penggugat' : 'Penggugat')},<br><br><br><strong><u>${e(d.useCounsel ? d.counsel.name : d.p1.name)}</u></strong></p>`;
       }
 
-      // 4. PN PIDANA — SURAT KUASA KHUSUS (Master: 1. SURAT KUASA HUKUM.docx)
+      // 4. MASTER SURAT KUASA KHUSUS PROFESIONAL (SEMA 6/1994 & Master Drive: 1. SURAT KUASA HUKUM.docx)
       if (tid === 'sk_pidana' || tid === 'tun_sk') {
         const recvName = d.useCounsel ? d.counsel.name : d.p2.name;
         const recvId = d.useCounsel ? d.counsel.kta : d.p2.id;
         const recvAddr = d.useCounsel ? d.counsel.address : d.p2.address;
         const recvFirm = d.useCounsel ? d.counsel.firm : d.p2.job;
+        const skkVarKey = (document.getElementById('skkVariant') && document.getElementById('skkVariant').value) || (tid === 'tun_sk' ? 'ptun' : 'perdata');
+        const skkClauseMode = (document.getElementById('skkExtraClauses') && document.getElementById('skkExtraClauses').value) || 'full';
+        const vObj = SKK_VARIANTS[skkVarKey] || SKK_VARIANTS.perdata;
+        const clauseText = skkClauseMode === 'full'
+          ? `Surat Kuasa Khusus ini diberikan dengan <strong>Hak Substitusi</strong> (<em>recht van substitutie</em>) baik sebagian maupun seluruhnya kepada pihak lain, <strong>Hak Retensi</strong> (<em>recht van retentie</em>) sesuai Pasal 1812 KUHPerdata, serta berlaku sejak tingkat pertama hingga pemeriksaan tingkat <strong>Banding, Kasasi, dan Peninjauan Kembali (PK)</strong> sesuai ketentuan hukum yang berlaku.`
+          : skkClauseMode === 'sub_ret'
+          ? `Surat Kuasa Khusus ini diberikan dengan <strong>Hak Substitusi</strong> (<em>recht van substitutie</em>) baik sebagian maupun seluruhnya serta <strong>Hak Retensi</strong> (<em>recht van retentie</em>) sesuai Pasal 1812 KUHPerdata.`
+          : `Surat Kuasa Khusus ini diberikan dengan <strong>Hak Substitusi</strong> (<em>recht van substitutie</em>) untuk tingkat pemeriksaan tersebut di atas.`;
+
         return `
-          <div style="text-align:center;border-bottom:3px double #182214;padding-bottom:10px;margin-bottom:14px;">
-            <p style="text-align:center;font-weight:800;letter-spacing:0.12em;">${e((recvFirm || 'KANTOR HUKUM / ADVOKAT').toUpperCase())}</p>
-            <p style="text-align:center;font-size:0.88em;">${e(recvAddr || d.city)}</p>
-          </div>
-          <table class="no-border">${idRow('Nomor', d.number || '0075/SKK/2026')}${idRow('Hal', d.subject || 'Surat Kuasa Khusus')}</table>
-          <h1>SURAT KUASA KHUSUS</h1>
+          <table class="no-border">${idRow('Nomor', d.number || '0075/SKK/ADV/XII/2026')}${idRow('Hal', 'Surat Kuasa Khusus — ' + vObj.subtitle.split('(')[0].trim())}</table>
+          <h1>${vObj.title}</h1>
+          <p style="text-align:center;font-size:0.86em;margin-top:-6px;color:#334155;"><em>${e(vObj.subtitle)}</em></p>
           <p>Yang bertanda tangan di bawah ini:</p>
           ${p1Tbl}
-          <p>Yang dalam hal ini memilih tempat kediaman hukum (domisili) di kantor kuasanya yang tersebut di bawah ini, yang selanjutnya disebut sebagai <strong>PEMBERI KUASA</strong>.</p>
-          <p>Dengan ini menerangkan/menyatakan memberikan kuasa kepada:</p>
-          <table class="no-border">${idRow('Nama', recvName)}${idRow('Pekerjaan', 'Advokat / Penasehat Hukum')}${idRow('No. ID / KTA', recvId)}${idRow('Alamat Kantor', recvAddr)}</table>
-          <p>Selanjutnya disebut sebagai <strong>PENERIMA KUASA</strong>.</p>
-          <p style="text-align:center;font-weight:800;letter-spacing:0.18em;margin:10px 0;">KHUSUS</p>
-          ${d.facts.length ? renderLinesAsOl(d.facts, '') : `<p>Untuk bertindak untuk dan atas nama Pemberi Kuasa sehubungan dengan perkara ${e(d.subject)} pada <strong>${e(d.court)}</strong>.</p>`}
-          <p>Untuk itu Penerima Kuasa diberi hak untuk:</p>
-          ${d.petitum.length ? renderLinesAsOl(d.petitum, '') : `<ol><li>Menghadap dan menghadiri semua sidang pada ${e(d.court)}, menghadap semua instansi pemerintah, kepolisian, kejaksaan, serta pejabat-pejabat lain yang berwenang.</li><li>Membuat, menerima, mengajukan, dan menandatangani surat-surat, permohonan, akta-akta, mengajukan saksi atau menolak saksi, memberi keterangan, dan membaca berkas perkara.</li><li>Membuat dan mengajukan pembelaan/eksepsi/duplik dan mengambil segala tindakan hukum yang dibenarkan oleh hukum yang berlaku dan dianggap perlu serta berguna bagi kepentingan Pemberi Kuasa.</li></ol>`}
-          <p>Kuasa ini diberikan dengan hak <strong>substitusi</strong>.</p>
-          <p style="text-align:right;margin-top:16px;">${e(d.city)}, ${e(d.dateText)}</p>
+          <p>Yang dalam hal ini memilih tempat kediaman hukum (<em>domisili hukum</em>) di kantor kuasanya yang tersebut di bawah ini, yang selanjutnya disebut sebagai <strong>PEMBERI KUASA</strong>.</p>
+          <p>Dengan ini menerangkan dan menyatakan secara tegas memberikan kuasa kepada:</p>
+          <table class="no-border">${idRow('Nama', recvName)}${idRow('Pekerjaan / Profesi', 'Advokat / Konsultan Hukum pada ' + (recvFirm || 'Kantor Hukum'))}${idRow('NIA / No. KTA', recvId || '-')}${idRow('Alamat Kantor', recvAddr || d.city)}</table>
+          <p>Bertindak baik secara sendiri-sendiri maupun bersama-sama, yang selanjutnya disebut sebagai <strong>PENERIMA KUASA</strong>.</p>
+          <p style="text-align:center;font-weight:800;letter-spacing:0.25em;margin:12px 0;">--------- K H U S U S ---------</p>
+          ${d.facts.length ? renderLinesAsOl(d.facts, '') : `<p>${e(vObj.scope(d))}</p>`}
+          <p>Untuk maksud dan kepentingan hukum tersebut di atas, Penerima Kuasa diberi wewenang penuh untuk melakukan segala tindakan yang diperlukan dan dianggap baik, termasuk tetapi tidak terbatas pada:</p>
+          ${d.petitum.length ? renderLinesAsOl(d.petitum, '') : `<ol>${vObj.powers(d).map(pw => `<li>${e(pw)}</li>`).join('')}</ol>`}
+          <p>${clauseText}</p>
+          <p>Demikian Surat Kuasa Khusus ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya sesuai peraturan perundang-undangan yang berlaku.</p>
+          <p style="text-align:right;margin-top:14px;">${e(d.city)}, ${e(d.dateText)}</p>
           <table class="sig-table">
             <tr>
-              <td style="width:50%;"><strong>Penerima Kuasa</strong><br><br><br><br><strong><u>${e(recvName)}</u></strong>${recvId ? `<br><span style="font-size:0.85em;">ID. ${e(recvId)}</span>` : ''}</td>
-              <td style="width:50%;"><strong>Pemberi Kuasa</strong><br><br><span style="font-size:0.8em;color:#64748b;">Materai Rp10.000</span><br><br><strong><u>${e(d.p1.name)}</u></strong></td>
+              <td style="width:50%;"><strong>Penerima Kuasa,</strong><br><br><br><br><strong><u>${e(recvName)}</u></strong>${recvId ? `<br><span style="font-size:0.85em;">NIA/KTA: ${e(recvId)}</span>` : ''}</td>
+              <td style="width:50%;"><strong>Pemberi Kuasa,</strong><br><br><span style="font-size:0.78em;color:#475569;border:1px dashed #64748b;padding:2px 6px;">Meterai Rp 10.000</span><br><br><strong><u>${e(d.p1.name)}</u></strong></td>
             </tr>
           </table>`;
       }
