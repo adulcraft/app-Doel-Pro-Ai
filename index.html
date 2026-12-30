@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>@doelPro Studio v4.3 — TNI Edition</title>
+  <title>@doelPro Studio v5.2 — Master Drive & Multi-Lampiran</title>
   <meta name="theme-color" content="#1f2a1a">
   <link rel="icon" type="image/png" href="icon.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -32,7 +32,6 @@
       color: #1c2419;
       -webkit-font-smoothing: antialiased;
     }
-    /* Subtle TNI Tactical Uniform Camo Texture */
     .tni-camo-bar {
       background:
         radial-gradient(ellipse 140px 60px at 12% 35%, rgba(92, 112, 66, 0.32) 0%, transparent 70%),
@@ -56,25 +55,33 @@
       text-align: center;
       margin-bottom: 0.4rem;
       line-height: 1.3;
+      font-size: 1.25em;
     }
     .paper-sheet h2 {
       font-weight: 700;
-      margin-top: 1.2rem;
-      margin-bottom: 0.45rem;
+      margin-top: 1.15rem;
+      margin-bottom: 0.4rem;
       border-bottom: 1.5px solid #cbd5c0;
-      padding-bottom: 0.2rem;
+      padding-bottom: 0.18rem;
+      font-size: 1.05em;
     }
     .paper-sheet h3 {
       font-weight: 700;
       margin-top: 0.85rem;
       margin-bottom: 0.3rem;
+      font-size: 1em;
     }
-    .paper-sheet p { margin-bottom: 0.65rem; text-align: justify; }
-    .paper-sheet ul, .paper-sheet ol { margin-left: 1.5rem; margin-bottom: 0.65rem; }
-    .paper-sheet li { margin-bottom: 0.28rem; text-align: justify; }
-    .paper-sheet table { width: 100%; border-collapse: collapse; margin: 0.8rem 0; font-size: 0.92em; }
-    .paper-sheet th, .paper-sheet td { border: 1px solid #8b9482; padding: 6px 8px; text-align: left; }
+    .paper-sheet p { margin-bottom: 0.55rem; text-align: justify; }
+    .paper-sheet ul, .paper-sheet ol { margin-left: 1.5rem; margin-bottom: 0.6rem; }
+    .paper-sheet li { margin-bottom: 0.25rem; text-align: justify; }
+    .paper-sheet table { width: 100%; border-collapse: collapse; margin: 0.7rem 0; font-size: 0.92em; }
+    .paper-sheet th, .paper-sheet td { border: 1px solid #8b9482; padding: 5px 8px; text-align: left; vertical-align: top; }
     .paper-sheet th { background-color: #ecebe2; font-weight: 700; }
+    .paper-sheet table.no-border,
+    .paper-sheet table.no-border td,
+    .paper-sheet table.no-border th { border: none !important; background: transparent !important; padding: 2px 6px; }
+    .paper-sheet table.sig-table,
+    .paper-sheet table.sig-table td { border: none !important; background: transparent !important; text-align: center; padding: 8px 12px; }
     .tab-btn.active {
       background: linear-gradient(135deg, #f6e27a, #d4af37);
       color: #161f12;
@@ -103,43 +110,43 @@
     .custom-scroll::-webkit-scrollbar-thumb { background: #b8bca9; border-radius: 999px; }
     @media print {
       body * { visibility: hidden !important; }
-      #printArea, #printArea * { visibility: visible !important; }
-      #printArea {
+      #printAreaActive, #printAreaActive * { visibility: visible !important; }
+      #printAreaActive {
         position: absolute; left: 0; top: 0; width: 100%;
         box-shadow: none !important; border: none !important;
         padding: 0 !important; margin: 0 !important;
       }
-      @page { size: A4; margin: 3cm 3cm 3cm 3.5cm; }
+      @page { size: A4; margin: 2.5cm 2.5cm 2.5cm 3cm; }
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- HEADER TNI EDITION -->
+  <!-- HEADER TNI EDITION v5.0 -->
   <header class="sticky top-0 z-30 tni-camo-bar text-white shadow-lg border-b-2 border-[#d4af37]/70">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
         <img id="headerLogo" src="icon.png" alt="@doelPro" class="w-9 h-9 rounded-xl object-cover border-2 border-[#d4af37]/80 shadow shrink-0 bg-[#1f2a1a]">
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">@doelPro Studio</h1>
-            <span class="px-1.5 py-0.5 rounded bg-[#d4af37] text-[#161f12] text-[10px] font-black tracking-wide shrink-0">v4.3</span>
+            <span class="px-1.5 py-0.5 rounded bg-[#d4af37] text-[#161f12] text-[10px] font-black tracking-wide shrink-0">v5.2</span>
           </div>
-          <p class="hidden md:block text-[10px] text-[#e5e8d8] leading-none mt-0.5">TNI Edition · AI Live · SLI-2023 Badan Bahasa · Hukum &amp; Proposal RAB</p>
+          <p class="hidden md:block text-[10px] text-[#e5e8d8] leading-none mt-0.5">Legal Practice Edition · TNI Theme · Drive Template Library · AI Gemini</p>
         </div>
       </div>
 
       <!-- Navigation Tabs -->
       <nav class="flex items-center gap-1 bg-black/25 p-1 rounded-xl border border-[#d4af37]/30 shrink-0">
-        <button id="tabBtnGeneral" onclick="switchTab('general')" class="tab-btn active px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 transition">
-          <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">Dokumen Umum</span>
-          <span class="sm:hidden">Umum</span>
-        </button>
-        <button id="tabBtnLegal" onclick="switchTab('legal')" class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-[#e6e9da] hover:text-white flex items-center gap-1 transition">
+        <button id="tabBtnLegal" onclick="switchTab('legal')" class="tab-btn active px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 transition">
           <i data-lucide="scale" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">Dokumen Hukum</span>
           <span class="sm:hidden">Hukum</span>
+        </button>
+        <button id="tabBtnGeneral" onclick="switchTab('general')" class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-[#e6e9da] hover:text-white flex items-center gap-1 transition">
+          <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Dokumen Umum</span>
+          <span class="sm:hidden">Umum</span>
         </button>
         <button id="tabBtnProposal" onclick="switchTab('proposal')" class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-[#e6e9da] hover:text-white flex items-center gap-1 transition">
           <i data-lucide="briefcase" class="w-3.5 h-3.5"></i>
@@ -148,7 +155,7 @@
         </button>
       </nav>
 
-      <!-- Settings AI API Key -->
+      <!-- AI Key Button -->
       <div class="flex items-center gap-1.5 shrink-0">
         <button onclick="openAiModal()" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-[#d4af37]/50 text-[#f5e396] text-xs font-bold flex items-center gap-1.5 transition" title="Atur Kunci AI Gemini">
           <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
@@ -159,39 +166,308 @@
   </header>
 
   <!-- MAIN CONTENT -->
-  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5">
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-5">
 
-    <!-- ======================= VIEW: DOKUMEN UMUM & HUKUM ======================= -->
-    <section id="viewProcessor" class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+    <!-- ======================= VIEW: STUDIO DOKUMEN HUKUM LENGKAP (v5.0) ======================= -->
+    <section id="viewLegal" class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
 
-      <!-- Left Controls -->
+      <!-- Left Form Panel -->
       <div class="xl:col-span-5 space-y-4">
 
-        <!-- Mode Banner -->
-        <div id="modeBanner" class="rounded-2xl p-4 tni-camo-bar text-white shadow-md border-l-4 border-[#d4af37] flex items-start justify-between gap-3">
+        <!-- Legal Library Banner -->
+        <div class="rounded-2xl p-4 tni-camo-bar text-white shadow-md border-l-4 border-[#d4af37] space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <i data-lucide="scale" class="w-4 h-4 text-[#f6e27a]"></i>
+                <span class="text-sm font-extrabold">Studio Dokumen Hukum Lengkap</span>
+              </div>
+              <p class="text-[11px] text-[#e2e7d5] mt-1 leading-relaxed">
+                Hasil jadi mengacu langsung pada <strong>Master Dokumen Asli</strong> dari repositori <strong>Surat Praktek Persidangan Lengkap</strong> (8 kategori, 50+ jenis dokumen). Isi identitas &amp; perkara lalu susun instan atau sempurnakan dengan AI Gemini.
+              </p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-[#d4af37] text-[#161f12] shrink-0">HUKUM</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 pt-0.5">
+            <a id="driveCategoryLink" href="https://drive.google.com/drive/folders/1aINoThTXGNRXHASZ2hU0ji2qo1oeQz2Y" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-[#d4af37]/50 text-[#f6e27a] text-[11px] font-bold transition">
+              <i data-lucide="folder-open" class="w-3.5 h-3.5"></i>
+              <span id="driveCategoryLinkText">Buka Folder Referensi Drive</span>
+            </a>
+            <button type="button" onclick="fillLegalSample()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#d4af37] hover:bg-[#c5a02d] text-[#161f12] text-[11px] font-black transition">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              Isi Contoh Kasus
+            </button>
+            <button type="button" onclick="resetLegalForm()" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[11px] font-semibold transition">
+              <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- A. Pilih Kategori & Template -->
+        <div class="bg-white rounded-2xl border border-[#d6d3c4] p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between border-b border-[#ecebe2] pb-2">
+            <h2 class="text-xs sm:text-sm font-bold text-[#1c2419] flex items-center gap-2">
+              <i data-lucide="book-open-check" class="w-4 h-4 text-[#2f3e24]"></i>
+              1. Pilih Kategori &amp; Template Hukum
+            </h2>
+            <span id="legalTplCount" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#ecebe2] text-[#27351e]">8 Kategori · 52 Dok</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="legalCat" class="block text-[11px] font-semibold text-slate-600 mb-1">Kategori Praktik</label>
+              <select id="legalCat" onchange="onLegalCategoryChange()" class="w-full rounded-xl border border-[#d6d3c4] bg-[#f8f7f2] px-2.5 py-2 text-xs font-semibold text-[#1c2419]"></select>
+            </div>
+            <div>
+              <label for="legalTpl" class="block text-[11px] font-semibold text-slate-600 mb-1">Jenis Dokumen Hukum</label>
+              <select id="legalTpl" onchange="onLegalTemplateChange()" class="w-full rounded-xl border border-[#d6d3c4] bg-[#f8f7f2] px-2.5 py-2 text-xs font-semibold text-[#1c2419]"></select>
+            </div>
+          </div>
+
+          <!-- Template Info Card -->
+          <div id="legalTplInfo" class="rounded-xl bg-[#f8f7f2] border border-[#d6d3c4] p-3 text-[11px] space-y-1">
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <span id="tplBasisBadge" class="font-bold text-[#27351e]"></span>
+              <span id="tplDriveRef" class="text-[10px] text-slate-500 font-medium"></span>
+            </div>
+            <p id="tplAnatomyDesc" class="text-slate-600 leading-relaxed"></p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="legCity" class="block text-[11px] font-semibold text-slate-600 mb-1">Kota Pembuatan</label>
+              <input id="legCity" type="text" value="Jakarta Selatan" class="w-full rounded-xl border border-[#d6d3c4] px-2.5 py-1.5 text-xs">
+            </div>
+            <div>
+              <label for="legDate" class="block text-[11px] font-semibold text-slate-600 mb-1">Tanggal Dokumen</label>
+              <input id="legDate" type="date" class="w-full rounded-xl border border-[#d6d3c4] px-2.5 py-1.5 text-xs">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label for="legNumber" class="block text-[11px] font-semibold text-slate-600 mb-1">Nomor Surat / Perkara</label>
+              <input id="legNumber" type="text" placeholder="Contoh: 042/PDT.G/2026/PN.Jkt.Sel" class="w-full rounded-xl border border-[#d6d3c4] px-2.5 py-1.5 text-xs">
+            </div>
+            <div>
+              <label for="legCourt" class="block text-[11px] font-semibold text-slate-600 mb-1">Pengadilan / Instansi Tujuan</label>
+              <input id="legCourt" type="text" placeholder="Contoh: Pengadilan Negeri Jakarta Selatan" class="w-full rounded-xl border border-[#d6d3c4] px-2.5 py-1.5 text-xs">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label for="legSubject" class="block text-[11px] font-semibold text-slate-600 mb-1">Perihal / Objek Sengketa</label>
+              <input id="legSubject" type="text" placeholder="Contoh: Gugatan Perbuatan Melawan Hukum" class="w-full rounded-xl border border-[#d6d3c4] px-2.5 py-1.5 text-xs">
+            </div>
+            <div>
+              <label for="legValue" class="block text-[11px] font-semibold text-slate-600 mb-1">Nilai Sengketa / Kontrak (Rp)</label>
+              <input id="legValue" type="number" step="100000" placeholder="0 (opsional)" class="w-full rounded-xl border border-[#d6d3c4] px-2.5 py-1.5 text-xs">
+            </div>
+          </div>
+        </div>
+
+        <!-- B. Identitas Para Pihak & Kuasa Hukum -->
+        <div class="bg-white rounded-2xl border border-[#d6d3c4] p-4 shadow-sm space-y-3">
+          <h2 class="text-xs sm:text-sm font-bold text-[#1c2419] flex items-center gap-2 border-b border-[#ecebe2] pb-2">
+            <i data-lucide="users" class="w-4 h-4 text-[#2f3e24]"></i>
+            2. Kolom Identitas Para Pihak
+          </h2>
+
+          <!-- Pihak I -->
+          <div class="rounded-xl bg-[#f8f7f2] border border-[#d6d3c4] p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span id="p1Title" class="text-[11px] font-extrabold uppercase tracking-wider text-[#27351e]">Pihak I (Penggugat / Pemohon)</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input id="p1Name" type="text" placeholder="Nama Lengkap / PT / CV" class="w-full rounded-lg border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-xs">
+              <input id="p1Id" type="text" placeholder="NIK / No. KTP / NIB" class="w-full rounded-lg border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-xs">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="p1Birth" type="text" placeholder="Tempat, Tgl Lahir" class="w-full rounded-lg border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-xs">
+              <input id="p1Religion" type="text" placeholder="Agama (mis. Islam)" class="w-full rounded-lg border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-xs">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="p1Job" type="text" placeholder="Pekerjaan / Jabatan" class="w-full rounded-lg border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-xs">
+              <input id="p1Edu" type="text" placeholder="Pendidikan (opsional)" class="w-full rounded-lg border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-xs">
+            </div>
+            <textarea id="p1Address" rows="2" placeholder="Alamat lengkap sesuai KTP / domisili hukum..." class="w-full rounded-lg border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-xs"></textarea>
+            <input id="p1Contact" type="text" placeholder="Telepon / Email (opsional)" class="w-full rounded-lg border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-xs">
+          </div>
+
+          <!-- Pihak II -->
+          <div class="rounded-xl bg-[#f8f7f2] border border-[#d6d3c4] p-3 space-y-2">
+            <span id="p2Title" class="block text-[11px] font-extrabold uppercase tracking-wider text-[#27351e]">Pihak II (Tergugat / Termohon)</span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input id="p2Name" type="text" placeholder="Nama Lengkap / Badan Hukum" class="w-full rounded-lg border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-xs">
+              <input id="p2Id" type="text" placeholder="NIK / Jabatan / Identitas" class="w-full rounded-lg border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-xs">
+            </div>
+            <input id="p2Job" type="text" placeholder="Pekerjaan / Instansi / Kedudukan" class="w-full rounded-lg border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-xs">
+            <textarea id="p2Address" rows="2" placeholder="Alamat lengkap / domisili hukum Pihak II..." class="w-full rounded-lg border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-xs"></textarea>
+          </div>
+
+          <!-- Kuasa Hukum Optional -->
+          <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-3 space-y-2">
+            <label class="flex items-center justify-between cursor-pointer">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-900">Gunakan Kuasa Hukum / Advokat</span>
+              <input id="useCounsel" type="checkbox" checked onchange="toggleCounselFields()" class="w-4 h-4 accent-[#27351e]">
+            </label>
+            <div id="counselFields" class="space-y-2 pt-1">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input id="cName" type="text" placeholder="Nama Advokat &amp; Gelar (S.H., M.H.)" class="w-full rounded-lg border border-amber-200 bg-white px-2.5 py-1.5 text-xs">
+                <input id="cKta" type="text" placeholder="No. KTA / NIA Advokat" class="w-full rounded-lg border border-amber-200 bg-white px-2.5 py-1.5 text-xs">
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input id="cFirm" type="text" placeholder="Nama Kantor Hukum" class="w-full rounded-lg border border-amber-200 bg-white px-2.5 py-1.5 text-xs">
+                <input id="cPoaDate" type="date" title="Tanggal Surat Kuasa Khusus" class="w-full rounded-lg border border-amber-200 bg-white px-2.5 py-1.5 text-xs">
+              </div>
+              <input id="cAddress" type="text" placeholder="Alamat Kantor Hukum" class="w-full rounded-lg border border-amber-200 bg-white px-2.5 py-1.5 text-xs">
+            </div>
+          </div>
+        </div>
+
+        <!-- C. Penambahan Perkara / Posita / Petitum / Alat Bukti -->
+        <div class="bg-white rounded-2xl border border-[#d6d3c4] p-4 shadow-sm space-y-3">
+          <h2 class="text-xs sm:text-sm font-bold text-[#1c2419] flex items-center gap-2 border-b border-[#ecebe2] pb-2">
+            <i data-lucide="file-plus-2" class="w-4 h-4 text-[#2f3e24]"></i>
+            3. Penambahan Perkara, Tuntutan &amp; Alat Bukti
+          </h2>
+
+          <div>
+            <label for="legFacts" class="block text-[11px] font-semibold text-slate-600 mb-1">Duduk Perkara / Kronologi / Pokok Kesepakatan (Posita):</label>
+            <textarea id="legFacts" rows="5" placeholder="Tulis kronologi kejadian, tanggal penting, perjanjian yang dilanggar, atau klausul pokok. Setiap baris baru akan menjadi poin bernomor rapi..." class="w-full rounded-xl border border-[#d6d3c4] p-2.5 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#435733]/40 custom-scroll"></textarea>
+          </div>
+
+          <div>
+            <label for="legPetitum" class="block text-[11px] font-semibold text-slate-600 mb-1">Tuntutan / Petitum / Klausul Tambahan (1 poin per baris):</label>
+            <textarea id="legPetitum" rows="4" placeholder="Contoh:&#10;Mengabulkan gugatan Penggugat untuk seluruhnya;&#10;Menghukum Tergugat membayar ganti rugi materiil..." class="w-full rounded-xl border border-[#d6d3c4] p-2.5 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#435733]/40 custom-scroll"></textarea>
+          </div>
+
+          <div>
+            <label for="legExtra" class="block text-[11px] font-semibold text-slate-600 mb-1">Catatan Hukum / Pasal Khusus / Permintaan Tambahan (Opsional):</label>
+            <input id="legExtra" type="text" placeholder="Contoh: Mohon sita jaminan (conservatoir beslag) atas objek tanah SHM No. ..." class="w-full rounded-xl border border-[#d6d3c4] px-2.5 py-2 text-xs">
+          </div>
+
+          <!-- Dedicated Multi-File Reference Document Uploader (Perjanjian / Akta / Somasi) -->
+          <div class="rounded-xl border-2 border-dashed border-[#435733]/50 bg-[#f4f6ef] p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-extrabold text-[#1c2419] flex items-center gap-1.5">
+                <i data-lucide="paperclip" class="w-3.5 h-3.5 text-[#2f3e24]"></i>
+                Lampirkan Dokumen Sumber (Perjanjian, Akta, Somasi, Putusan)
+              </span>
+              <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-[#27351e] hover:bg-[#384b2c] text-[#f6e27a] text-[10px] font-bold shrink-0">
+                + Pilih File
+                <input id="legalRefFileInput" type="file" multiple accept=".pdf,.docx,.doc,.jpg,.jpeg,.png,.txt,.md" class="hidden" onchange="handleLegalRefFiles(this.files); this.value='';">
+              </label>
+            </div>
+            <p class="text-[10px] text-slate-600 leading-snug">Bisa unggah lebih dari 1 file (PDF, Word .docx, JPG/PNG OCR, TXT). Seluruh isi dokumen otomatis dibaca &amp; diolah bersama oleh AI Gemini saat penyusunan.</p>
+            <div id="legalRefList" class="space-y-1.5 max-h-36 overflow-y-auto custom-scroll"></div>
+          </div>
+
+          <!-- Dynamic Evidence Table -->
+          <div class="rounded-xl border border-[#d6d3c4] bg-[#f8f7f2] p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold text-[#27351e]">Daftar Alat Bukti / Lampiran</span>
+              <button type="button" onclick="addEvidenceRow()" class="px-2 py-1 rounded-lg bg-[#27351e] text-[#f6e27a] text-[10px] font-bold">+ Tambah Bukti</button>
+            </div>
+            <div id="evidenceRows" class="space-y-1.5 max-h-48 overflow-y-auto custom-scroll"></div>
+          </div>
+
+          <!-- Typography quick selectors for Legal -->
+          <div class="grid grid-cols-3 gap-2 pt-1">
+            <div>
+              <label for="legFont" class="block text-[10px] font-semibold text-slate-600 mb-0.5">Font</label>
+              <select id="legFont" onchange="applyLegalTypography()" class="w-full rounded-lg border border-[#d6d3c4] bg-[#f8f7f2] px-2 py-1.5 text-[11px]">
+                <option value="'Times New Roman', Times, serif" selected>Times New Roman</option>
+                <option value="Georgia, serif">Georgia</option>
+                <option value="Calibri, Arial, sans-serif">Calibri</option>
+                <option value="Arial, sans-serif">Arial</option>
+              </select>
+            </div>
+            <div>
+              <label for="legSize" class="block text-[10px] font-semibold text-slate-600 mb-0.5">Ukuran</label>
+              <select id="legSize" onchange="applyLegalTypography()" class="w-full rounded-lg border border-[#d6d3c4] bg-[#f8f7f2] px-2 py-1.5 text-[11px]">
+                <option value="11">11 pt</option>
+                <option value="12" selected>12 pt</option>
+                <option value="13">13 pt</option>
+              </select>
+            </div>
+            <div>
+              <label for="legSpacing" class="block text-[10px] font-semibold text-slate-600 mb-0.5">Spasi</label>
+              <select id="legSpacing" onchange="applyLegalTypography()" class="w-full rounded-lg border border-[#d6d3c4] bg-[#f8f7f2] px-2 py-1.5 text-[11px]">
+                <option value="1.15">1.15</option>
+                <option value="1.5" selected>1.5</option>
+                <option value="2">2.0</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Dual Action Buttons -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+            <button type="button" onclick="generateLegalDoc()" class="py-3 rounded-xl tni-camo-bar hover:opacity-95 text-[#f6e27a] border border-[#d4af37]/60 font-extrabold text-xs shadow-md flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="zap" class="w-4 h-4"></i>
+              Susun Instan (Template)
+            </button>
+            <button type="button" onclick="enhanceLegalWithAI()" class="py-3 rounded-xl bg-gradient-to-r from-[#d4af37] to-[#b89226] hover:opacity-95 text-[#161f12] font-extrabold text-xs shadow-md flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              Sempurnakan AI Gemini
+            </button>
+          </div>
+          <div id="legalStatusNote" class="hidden text-[11px] text-[#27351e] bg-[#ecebe2] border border-[#d6d3c4] rounded-xl px-3 py-2 font-medium"></div>
+        </div>
+
+      </div>
+
+      <!-- Right Legal Preview Panel -->
+      <div class="xl:col-span-7 space-y-4">
+        <div class="bg-white rounded-2xl border border-[#d6d3c4] p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="px-2.5 py-1 rounded-lg bg-[#ecebe2] text-[#1c2419] font-semibold">Kata: <strong id="legStatWords">0</strong></span>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 font-semibold">Bukti: <strong id="legStatEvidence">0</strong></span>
+            <span id="legModeBadge" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 font-bold">Template Siap</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="exportLegalWord()" class="px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold flex items-center gap-1"><i data-lucide="file-down" class="w-3.5 h-3.5"></i> Word</button>
+            <button type="button" onclick="exportLegalPDF()" class="px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold flex items-center gap-1"><i data-lucide="printer" class="w-3.5 h-3.5"></i> PDF</button>
+            <button type="button" onclick="openPptModal('legal')" class="px-3 py-1.5 rounded-lg bg-[#d4af37] hover:bg-[#c29e2f] text-[#161f12] text-xs font-black flex items-center gap-1"><i data-lucide="presentation" class="w-3.5 h-3.5"></i> PPT</button>
+            <button type="button" onclick="copyLegalDoc()" class="px-2.5 py-1.5 rounded-lg bg-[#ecebe2] hover:bg-[#dfddd0] text-[#1c2419] text-xs font-bold" title="Salin Teks"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+          </div>
+        </div>
+
+        <div class="bg-[#e3e2d8] rounded-2xl p-3 sm:p-5 overflow-x-auto border border-[#cbc8b8]">
+          <div id="legalPrintArea" class="paper-sheet rounded-sm p-7 sm:p-11" contenteditable="true" spellcheck="false" style="font-family:'Times New Roman',Times,serif;font-size:12pt;line-height:1.5;"></div>
+        </div>
+
+        <p class="text-[11px] text-slate-600 bg-white/80 border border-[#d6d3c4] rounded-xl px-3.5 py-2.5 leading-relaxed">
+          <strong>Catatan Praktik:</strong> Seluruh draf disusun sebagai referensi kerja berdasarkan struktur umum repositori <em>Surat Praktek Persidangan Lengkap</em>. Harap periksa kembali pasal, tenggat waktu, yurisdiksi, dan fakta perkara bersama advokat/penasihat hukum sebelum pengajuan resmi ke pengadilan atau penandatanganan.
+        </p>
+      </div>
+    </section>
+
+    <!-- ======================= VIEW: DOKUMEN UMUM ======================= -->
+    <section id="viewProcessor" class="hidden grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+      <div class="xl:col-span-5 space-y-4">
+        <div class="rounded-2xl p-4 tni-camo-bar text-white shadow-md border-l-4 border-[#d4af37] flex items-start justify-between gap-3">
           <div>
             <div class="flex items-center gap-2">
               <i data-lucide="shield-check" class="w-4 h-4 text-[#d4af37]"></i>
-              <span id="modeBannerTitle" class="text-sm font-bold">Mode Dokumen Umum</span>
+              <span class="text-sm font-bold">Mode Dokumen Umum (SLI-2023)</span>
             </div>
-            <p id="modeBannerDesc" class="text-xs text-[#e2e7d5] mt-1 leading-relaxed">
-              Unggah PDF, Word (.docx), atau JPG/PNG. Disusun ulang rapi seperti Proposal sesuai Pedoman SLI-2023 Badan Bahasa &amp; KBBI VI.
+            <p class="text-xs text-[#e2e7d5] mt-1 leading-relaxed">
+              Unggah PDF, Word (.docx), atau JPG/PNG. Disusun ulang rapi sesuai Pedoman SLI-2023 Badan Bahasa &amp; KBBI VI atau diterjemahkan oleh AI Gemini.
             </p>
           </div>
-          <span id="modeBadge" class="px-2.5 py-1 rounded-full text-[10px] font-black bg-[#d4af37] text-[#161f12] shrink-0">UMUM</span>
+          <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-[#d4af37] text-[#161f12] shrink-0">UMUM</span>
         </div>
 
-        <!-- Upload Card -->
         <div class="bg-white rounded-2xl border border-[#d6d3c4] p-4 shadow-sm space-y-3">
           <div class="flex items-center justify-between">
             <h2 class="text-sm font-bold text-[#1c2419] flex items-center gap-2">
               <i data-lucide="upload-cloud" class="w-4 h-4 text-[#2f3e24]"></i>
               1. Lampirkan Dokumen
             </h2>
-            <div class="flex items-center gap-1.5">
-              <button onclick="loadSample('general')" class="text-[11px] font-bold px-2 py-1 rounded-md bg-[#ecebe2] text-[#27351e] hover:bg-[#dfddd0]">Contoh Umum</button>
-              <button onclick="loadSample('legal')" class="text-[11px] font-bold px-2 py-1 rounded-md bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100">Contoh Hukum</button>
-            </div>
+            <button type="button" onclick="loadSample('general')" class="text-[11px] font-bold px-2 py-1 rounded-md bg-[#ecebe2] text-[#27351e] hover:bg-[#dfddd0]">Contoh Umum</button>
           </div>
 
           <div id="dropZone" class="border-2 border-dashed border-[#a3ab95] hover:border-[#2f3e24] rounded-xl p-4 text-center cursor-pointer bg-[#f8f7f2] transition">
@@ -208,7 +484,7 @@
               <p id="fileName" class="text-xs font-bold text-slate-900 truncate"></p>
               <p id="fileMeta" class="text-[10px] text-emerald-800"></p>
             </div>
-            <button onclick="clearFile()" class="p-1 rounded hover:bg-emerald-100 text-emerald-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+            <button type="button" onclick="clearFile()" class="p-1 rounded hover:bg-emerald-100 text-emerald-800"><i data-lucide="x" class="w-4 h-4"></i></button>
           </div>
 
           <div>
@@ -220,7 +496,6 @@
           </div>
         </div>
 
-        <!-- Settings Card -->
         <div class="bg-white rounded-2xl border border-[#d6d3c4] p-4 shadow-sm space-y-3.5">
           <h2 class="text-sm font-bold text-[#1c2419] flex items-center gap-2">
             <i data-lucide="sliders-horizontal" class="w-4 h-4 text-[#2f3e24]"></i>
@@ -250,14 +525,14 @@
             <div>
               <label for="targetLang" class="block text-[11px] font-semibold text-slate-600 mb-1">Bahasa Hasil</label>
               <select id="targetLang" class="w-full rounded-xl border border-[#d6d3c4] bg-[#f8f7f2] px-2.5 py-2 text-xs font-medium">
-                <option value="id">🇮🇩 Bahasa Indonesia (KBBI)</option>
-                <option value="en">🇬🇧 English (International)</option>
-                <option value="ar">🇸🇦 Bahasa Arab (العربية)</option>
-                <option value="ja">🇯🇵 Bahasa Jepang (日本語)</option>
-                <option value="zh">🇨🇳 Bahasa Mandarin (中文)</option>
-                <option value="fr">🇫🇷 Bahasa Prancis</option>
-                <option value="de">🇩🇪 Bahasa Jerman</option>
-                <option value="es">🇪🇸 Bahasa Spanyol</option>
+                <option value="id">Bahasa Indonesia (KBBI)</option>
+                <option value="en">English (International)</option>
+                <option value="ar">Bahasa Arab (العربية)</option>
+                <option value="ja">Bahasa Jepang (日本語)</option>
+                <option value="zh">Bahasa Mandarin (中文)</option>
+                <option value="fr">Bahasa Prancis</option>
+                <option value="de">Bahasa Jerman</option>
+                <option value="es">Bahasa Spanyol</option>
               </select>
             </div>
           </div>
@@ -293,7 +568,7 @@
             </div>
           </div>
 
-          <button id="processBtn" onclick="processDocument()" class="w-full py-3 rounded-xl tni-camo-bar hover:opacity-95 text-[#f6e27a] border border-[#d4af37]/60 font-extrabold text-sm shadow-md flex items-center justify-center gap-2 transition">
+          <button id="processBtn" type="button" onclick="processDocument()" class="w-full py-3 rounded-xl tni-camo-bar hover:opacity-95 text-[#f6e27a] border border-[#d4af37]/60 font-extrabold text-sm shadow-md flex items-center justify-center gap-2 transition">
             <i data-lucide="wand-2" class="w-4 h-4"></i>
             <span id="processBtnLabel">Proses &amp; Susun Ulang Rapi</span>
           </button>
@@ -301,7 +576,6 @@
           <div id="processNote" class="hidden text-[11px] text-[#27351e] bg-[#ecebe2] border border-[#d6d3c4] rounded-xl px-3 py-2 font-medium"></div>
         </div>
 
-        <!-- Audit Log -->
         <div class="bg-white rounded-2xl border border-[#d6d3c4] p-4 shadow-sm space-y-2">
           <div class="flex items-center justify-between">
             <h3 class="text-xs font-bold uppercase tracking-wider text-[#27351e]">Log Audit KBBI &amp; SLI-2023</h3>
@@ -313,7 +587,6 @@
         </div>
       </div>
 
-      <!-- Right: Live A4 Paper Preview -->
       <div class="xl:col-span-7 space-y-4">
         <div class="bg-white rounded-2xl border border-[#d6d3c4] p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -322,22 +595,22 @@
             <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 font-semibold">Miring: <strong id="statItalics">0</strong></span>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
-            <button onclick="exportWord()" class="px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold flex items-center gap-1"><i data-lucide="file-down" class="w-3.5 h-3.5"></i> Word</button>
-            <button onclick="exportPDF()" class="px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold flex items-center gap-1"><i data-lucide="printer" class="w-3.5 h-3.5"></i> PDF</button>
-            <button onclick="openPptModal()" class="px-3 py-1.5 rounded-lg bg-[#d4af37] hover:bg-[#c29e2f] text-[#161f12] text-xs font-black flex items-center gap-1"><i data-lucide="presentation" class="w-3.5 h-3.5"></i> PPT</button>
-            <button onclick="copyDoc()" class="px-2.5 py-1.5 rounded-lg bg-[#ecebe2] hover:bg-[#dfddd0] text-[#1c2419] text-xs font-bold"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+            <button type="button" onclick="exportWord()" class="px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold flex items-center gap-1"><i data-lucide="file-down" class="w-3.5 h-3.5"></i> Word</button>
+            <button type="button" onclick="exportPDF()" class="px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold flex items-center gap-1"><i data-lucide="printer" class="w-3.5 h-3.5"></i> PDF</button>
+            <button type="button" onclick="openPptModal('general')" class="px-3 py-1.5 rounded-lg bg-[#d4af37] hover:bg-[#c29e2f] text-[#161f12] text-xs font-black flex items-center gap-1"><i data-lucide="presentation" class="w-3.5 h-3.5"></i> PPT</button>
+            <button type="button" onclick="copyDoc()" class="px-2.5 py-1.5 rounded-lg bg-[#ecebe2] hover:bg-[#dfddd0] text-[#1c2419] text-xs font-bold"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
           </div>
         </div>
 
         <div class="bg-[#e3e2d8] rounded-2xl p-3 sm:p-5 overflow-x-auto border border-[#cbc8b8]">
           <div id="printArea" class="paper-sheet rounded-sm p-8 sm:p-12" contenteditable="true" spellcheck="false" style="font-family:'Times New Roman',Times,serif;font-size:12pt;line-height:1.5;">
             <div style="text-align:center;border-bottom:2.5px double #182214;padding-bottom:12px;margin-bottom:16px;">
-              <p style="text-align:center;font-size:0.78em;letter-spacing:0.16em;text-transform:uppercase;color:#435733;margin-bottom:4px;">@DOELPRO STUDIO v4.0 · TNI EDITION</p>
-              <h1>SELAMAT DATANG DI DOKUMEN RESMI</h1>
-              <p style="text-align:center;font-size:10pt;color:#475569;margin-top:4px;">Standar: <strong>Pedoman Makalah SLI-2023 (Badan Bahasa)</strong> · TNR 12 pt · Spasi 1,5 · A4 (3,5–3–3–3 cm)</p>
+              <p style="text-align:center;font-size:0.78em;letter-spacing:0.16em;text-transform:uppercase;color:#435733;margin-bottom:4px;">@DOELPRO STUDIO v5.1 · MASTER DRIVE EDITION</p>
+              <h1>DOKUMEN UMUM &amp; TERJEMAHAN RESMI</h1>
+              <p style="text-align:center;font-size:10pt;color:#475569;margin-top:4px;">Standar: <strong>Pedoman Makalah SLI-2023 (Badan Bahasa)</strong> · TNR 12 pt · Spasi 1,5 · A4</p>
             </div>
             <h2>I. PENDAHULUAN</h2>
-            <p>Unggah file PDF, Word (.docx), atau JPG/PNG di panel kiri lalu tekan <strong>Proses &amp; Susun Ulang Rapi</strong>. Untuk kualitas penulisan ulang AI penuh (setara editor profesional), masukkan kunci API Gemini gratis pada tombol <strong>AI Engine</strong> di pojok kanan atas.</p>
+            <p>Unggah file PDF, Word (.docx), atau JPG/PNG di panel kiri lalu tekan <strong>Proses &amp; Susun Ulang Rapi</strong>. Untuk penulisan ulang atau terjemahan penuh oleh AI, aktifkan kunci Gemini gratis pada tombol <strong>AI Engine</strong>.</p>
           </div>
         </div>
       </div>
@@ -352,12 +625,12 @@
             Generator Proposal Lengkap &amp; RAB
           </h2>
           <div>
-            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Judul Proposal</label>
+            <label for="propTitle" class="block text-[11px] font-semibold text-slate-600 mb-1">Judul Proposal</label>
             <input id="propTitle" type="text" value="Pengembangan Sistem Informasi & Digitalisasi Layanan Terpadu" class="w-full rounded-xl border border-[#d6d3c4] px-3 py-2 text-xs">
           </div>
           <div class="grid grid-cols-2 gap-2">
             <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Kategori</label>
+              <label for="propCategory" class="block text-[11px] font-semibold text-slate-600 mb-1">Kategori</label>
               <select id="propCategory" class="w-full rounded-xl border border-[#d6d3c4] bg-[#f8f7f2] px-2 py-2 text-xs">
                 <option value="teknologi">Teknologi</option>
                 <option value="bisnis">Bisnis</option>
@@ -367,7 +640,7 @@
               </select>
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Durasi</label>
+              <label for="propDuration" class="block text-[11px] font-semibold text-slate-600 mb-1">Durasi</label>
               <input id="propDuration" type="text" value="4 Bulan (16 Minggu)" class="w-full rounded-xl border border-[#d6d3c4] px-2.5 py-2 text-xs">
             </div>
           </div>
@@ -384,7 +657,7 @@
             <span>Hitung PPN 11%</span>
             <input id="propPpn" type="checkbox" checked onchange="renderRabTable()">
           </label>
-          <button onclick="generateProposal()" class="w-full py-2.5 rounded-xl tni-camo-bar text-[#f6e27a] font-extrabold text-sm border border-[#d4af37]/60 shadow">
+          <button type="button" onclick="generateProposal()" class="w-full py-2.5 rounded-xl tni-camo-bar text-[#f6e27a] font-extrabold text-sm border border-[#d4af37]/60 shadow">
             Buat Proposal Lengkap &amp; RAB
           </button>
         </div>
@@ -399,16 +672,16 @@
         <div class="bg-white rounded-2xl border border-[#d6d3c4] p-3 shadow-sm flex flex-wrap items-center justify-between gap-2">
           <span class="px-3 py-1 rounded-lg bg-[#ecebe2] text-[#1c2419] text-xs font-extrabold">Grand Total: <span id="propGrandTotalBadge">Rp 0</span></span>
           <div class="flex flex-wrap gap-1.5">
-            <button onclick="exportProposalWord()" class="px-3 py-1.5 rounded-lg bg-blue-700 text-white text-xs font-bold">Word</button>
-            <button onclick="exportProposalPDF()" class="px-3 py-1.5 rounded-lg bg-rose-700 text-white text-xs font-bold">PDF</button>
-            <button onclick="openPptModal(true)" class="px-3 py-1.5 rounded-lg bg-[#d4af37] text-[#161f12] text-xs font-black">PPT</button>
+            <button type="button" onclick="exportProposalWord()" class="px-3 py-1.5 rounded-lg bg-blue-700 text-white text-xs font-bold">Word</button>
+            <button type="button" onclick="exportProposalPDF()" class="px-3 py-1.5 rounded-lg bg-rose-700 text-white text-xs font-bold">PDF</button>
+            <button type="button" onclick="openPptModal('proposal')" class="px-3 py-1.5 rounded-lg bg-[#d4af37] text-[#161f12] text-xs font-black">PPT</button>
           </div>
         </div>
 
         <div class="bg-white rounded-2xl border border-[#d6d3c4] p-4 shadow-sm">
           <div class="flex items-center justify-between mb-2">
             <h3 class="text-sm font-bold text-[#1c2419]">Tabel RAB Interaktif</h3>
-            <button onclick="addRabRow()" class="px-2.5 py-1 rounded-lg bg-[#ecebe2] text-[#27351e] text-xs font-bold">+ Item</button>
+            <button type="button" onclick="addRabRow()" class="px-2.5 py-1 rounded-lg bg-[#ecebe2] text-[#27351e] text-xs font-bold">+ Item</button>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-xs border-collapse">
@@ -432,11 +705,11 @@
       <div class="flex items-center gap-2">
         <img src="icon.png" alt="@doelPro" class="w-7 h-7 rounded-lg object-cover border border-[#d4af37]/70">
         <div>
-          <p class="font-extrabold text-white">@doelPro Studio <span class="text-[#f6e27a]">v4.3 — TNI Edition</span></p>
-          <p class="text-[10px] text-[#dce2ce]">Live Auto-Update · Pedoman SLI-2023 · KBBI VI</p>
+          <p class="font-extrabold text-white">@doelPro Studio <span class="text-[#f6e27a]">v5.2 — Master Drive & Multi-Lampiran</span></p>
+          <p class="text-[10px] text-[#dce2ce]">8 Kategori Hukum · Drive Template Library · AI Gemini · Ekspor .docx Asli</p>
         </div>
       </div>
-      <p class="text-[11px] text-[#dce2ce]">© 2026 @doelPro Studio v4.3 — Siap Ekspor Word, PDF &amp; PPT</p>
+      <p class="text-[11px] text-[#dce2ce]">© 2026 @doelPro Studio v5.0 — Live Auto-Update</p>
     </div>
   </footer>
 
@@ -445,14 +718,14 @@
     <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-[#d4af37]/50">
       <div class="tni-camo-bar px-5 py-3.5 text-white flex items-center justify-between">
         <h3 class="text-sm font-bold flex items-center gap-2"><i data-lucide="key-round" class="w-4 h-4 text-[#f6e27a]"></i> Pengaturan AI Engine (Gemini)</h3>
-        <button onclick="closeAiModal()" class="text-white/80 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button type="button" onclick="closeAiModal()" class="text-white/80 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div class="p-5 space-y-3 text-xs text-slate-700">
-        <p class="leading-relaxed">Masukkan <strong>Google Gemini API Key</strong> (gratis dari Google AI Studio) agar penyusunan ulang PDF, terjemahan, &amp; analisis hukum menggunakan <strong>AI sungguhan</strong> — bukan sekadar aturan teks. Kunci disimpan <em>hanya</em> di perangkat Anda sendiri.</p>
-        <input id="geminiKeyInput" type="password" placeholder="AIzaSy..." class="w-full rounded-xl border border-[#d6d3c4] px-3 py-2.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#435733]">
+        <p class="leading-relaxed">Masukkan <strong>Google Gemini API Key</strong> (gratis dari Google AI Studio) agar penyempurnaan dokumen hukum, terjemahan, &amp; penyusunan ulang PDF berjalan dengan <strong>AI Gemini live</strong>. Kunci disimpan <em>hanya</em> di perangkat Anda sendiri.</p>
+        <input id="geminiKeyInput" type="password" placeholder="Tempel API Key Gemini Anda..." class="w-full rounded-xl border border-[#d6d3c4] px-3 py-2.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#435733]">
         <div class="flex items-center justify-end gap-2 pt-1">
-          <button onclick="clearAiKey()" class="px-3 py-2 rounded-lg bg-slate-100 text-slate-700 font-semibold">Hapus Key</button>
-          <button onclick="saveAiKey()" class="px-4 py-2 rounded-lg tni-camo-bar text-[#f6e27a] font-bold border border-[#d4af37]/60">Simpan &amp; Aktifkan</button>
+          <button type="button" onclick="clearAiKey()" class="px-3 py-2 rounded-lg bg-slate-100 text-slate-700 font-semibold">Hapus Key</button>
+          <button type="button" onclick="saveAiKey()" class="px-4 py-2 rounded-lg tni-camo-bar text-[#f6e27a] font-bold border border-[#d4af37]/60">Simpan &amp; Aktifkan</button>
         </div>
       </div>
     </div>
@@ -464,15 +737,15 @@
       <div class="px-5 py-3 border-b border-slate-200 flex items-center justify-between">
         <h3 class="text-sm font-bold">Ringkasan Presentasi (PPT Deck)</h3>
         <div class="flex gap-2">
-          <button onclick="downloadPptDeck()" class="px-3 py-1.5 rounded-lg bg-[#d4af37] text-[#161f12] text-xs font-black">Unduh Deck</button>
-          <button onclick="closePptModal()" class="p-1 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+          <button type="button" onclick="downloadPptDeck()" class="px-3 py-1.5 rounded-lg bg-[#d4af37] text-[#161f12] text-xs font-black">Unduh Deck</button>
+          <button type="button" onclick="closePptModal()" class="p-1 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
         </div>
       </div>
       <div class="p-5 bg-[#e3e2d8] flex-1 overflow-y-auto"><div id="slideStage" class="slide-canvas max-w-3xl mx-auto p-8 flex flex-col justify-between"></div></div>
       <div class="px-5 py-3 border-t flex items-center justify-between text-xs">
-        <button onclick="prevSlide()" class="px-3 py-1.5 rounded-lg border font-semibold">Sebelumnya</button>
-        <span id="slideCounter" class="font-bold">1 / 5</span>
-        <button onclick="nextSlide()" class="px-3 py-1.5 rounded-lg tni-camo-bar text-[#f6e27a] font-bold">Selanjutnya</button>
+        <button type="button" onclick="prevSlide()" class="px-3 py-1.5 rounded-lg border font-semibold">Sebelumnya</button>
+        <span id="slideCounter" class="font-bold">1 / 4</span>
+        <button type="button" onclick="nextSlide()" class="px-3 py-1.5 rounded-lg tni-camo-bar text-[#f6e27a] font-bold">Selanjutnya</button>
       </div>
     </div>
   </div>
@@ -480,6 +753,251 @@
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
 
   <script>
+    /* =====================================================================
+       LEGAL PRACTICE TEMPLATE LIBRARY (Grounded in Google Drive Folder:
+       1aINoThTXGNRXHASZ2hU0ji2qo1oeQz2Y — SURAT PRAKTEK PERSIDANGAN LENGKAP)
+       ===================================================================== */
+    const LEGAL_LIBRARY = {
+      pn_perdata: {
+        name: 'Pengadilan Negeri — Perdata',
+        driveUrl: 'https://drive.google.com/drive/folders/1CZQKH_TNhBV-FVM5Owz6tJIUcWJYC53f',
+        defaultCourt: 'Pengadilan Negeri Jakarta Selatan',
+        p1Role: 'Penggugat', p2Role: 'Tergugat',
+        sample: {
+          subject: 'Gugatan Perbuatan Melawan Hukum (PMH)',
+          number: '042/PDT.G/2026/PN.Jkt.Sel',
+          value: 450000000,
+          p1Name: 'Hendra Wijaya', p1Id: '3174011205820004', p1Birth: 'Jakarta, 12 Mei 1982', p1Religion: 'Islam', p1Job: 'Wiraswasta', p1Edu: 'S1 Ekonomi', p1Address: 'Jl. Fatmawati Raya No. 28, Cilandak, Jakarta Selatan', p1Contact: '0812-8800-1122',
+          p2Name: 'PT Karya Mandiri Sentosa', p2Id: 'AHU-0049218.AH.01.01', p2Job: 'Perseroan Terbatas / Developer', p2Address: 'Jl. TB Simatupang Kav. 14, Pasar Minggu, Jakarta Selatan',
+          cName: 'R. Arif Pratama, S.H., M.H.', cKta: '18.04291/PERADI', cFirm: 'Kantor Hukum Pratama & Rekan', cAddress: 'Gedung Graha Kirana Lt. 5, Jakarta Selatan',
+          facts: 'Bahwa pada tanggal 10 Januari 2025, Penggugat telah melakukan pembayaran uang muka sebesar Rp 350.000.000,- kepada Tergugat untuk pembelian 1 (satu) unit ruko sesuai kuitansi dan Surat Pesanan Unit.\nBahwa Tergugat menjanjikan serah terima unit paling lambat 12 (dua belas) bulan sejak tanggal pemesanan, namun hingga gugatan ini diajukan tidak ada pembangunan maupun pengembalian dana.\nBahwa Penggugat telah melayangkan Somasi I dan Somasi II tertanggal 15 September 2026 dan 5 Oktober 2026, namun Tergugat tidak menunjukkan itikad baik.\nBahwa perbuatan Tergugat tersebut memenuhi unsur Perbuatan Melawan Hukum sebagaimana diatur dalam Pasal 1365 KUHPerdata dan menimbulkan kerugian materiil serta immateriil bagi Penggugat.',
+          petitum: 'Mengabulkan gugatan Penggugat untuk seluruhnya;\nMenyatakan Tergugat telah melakukan Perbuatan Melawan Hukum (PMH);\nMenghukum Tergugat untuk mengembalikan uang muka dan ganti rugi materiil sebesar Rp 450.000.000,- (empat ratus lima puluh juta rupiah) secara tunai dan seketika;\nMenghukum Tergugat membayar uang paksa (dwangsom) sebesar Rp 1.000.000,- per hari keterlambatan pelaksanaan putusan sejak berkekuatan hukum tetap;\nMembebankan seluruh biaya perkara kepada Tergugat.',
+          extra: 'Mohon agar diletakkan sita jaminan (conservatoir beslag) atas aset objek sengketa guna menjamin terpenuhinya gugatan.',
+          evidence: [
+            { code: 'P-1', title: 'Fotokopi KTP Penggugat', desc: 'Membuktikan kedudukan hukum (legal standing) Penggugat', stamp: 'Ya' },
+            { code: 'P-2', title: 'Surat Pesanan & Kuitansi Pembayaran Rp 350.000.000', desc: 'Membuktikan hubungan hukum dan setoran dana', stamp: 'Ya' },
+            { code: 'P-3', title: 'Salinan Somasi I & II beserta Bukti Kirim', desc: 'Membuktikan Penggugat telah memberi teguran resmi', stamp: 'Ya' }
+          ]
+        },
+        templates: [
+          { id: 'pmh', name: '1. Gugatan Perbuatan Melawan Hukum (PMH)', ref: '1. Gugatan Perbuatan Melawan Hukum.docx', basis: 'Pasal 1365 KUHPerdata, Pasal 118 HIR', mode: 'court_gugatan', sec1: 'A. DUDUK PERKARA / POSITA', sec2: 'B. PETITUM / TUNTUTAN', anatomy: 'Perihal & Alamat Pengadilan → Identitas Para Pihak & Kuasa → Posita (Fakta & Unsur PMH) → Daftar Bukti → Petitum Primair & Subsidair (ex aequo et bono).' },
+          { id: 'wanprestasi', name: '2. Gugatan Wanprestasi (Ingkar Janji)', ref: '2. Gugatan Inkar Janji.docx', basis: 'Pasal 1243 & 1267 KUHPerdata, Pasal 118 HIR', mode: 'court_gugatan', sec1: 'A. DUDUK PERKARA / POSITA', sec2: 'B. PETITUM / TUNTUTAN', anatomy: 'Dasar Perjanjian → Bukti Cidera Janji & Somasi → Perhitungan Kerugian → Petitum Primair & Subsidair.' },
+          { id: 'hutang', name: '3. Gugatan Hutang Piutang', ref: '9. Contoh gugatan Hutang Piutang.docx', basis: 'Pasal 1754 & 1243 KUHPerdata', mode: 'court_gugatan', sec1: 'A. URAIAN HUTANG PIUTANG (POSITA)', sec2: 'B. PETITUM / TUNTUTAN', anatomy: 'Kronologi Pinjaman & Jatuh Tempo → Teguran Pembayaran → Total Pokok & Bunga → Petitum Pelunasan.' },
+          { id: 'tanah_pn', name: '4. Gugatan Kepemilikan Tanah (PN)', ref: '10. Contoh Gugatan Kepemilikan Tanah.docx', basis: 'UUPA No. 5/1960 & Pasal 1365 KUHPerdata', mode: 'court_gugatan', sec1: 'A. OBJEK SENGKETA & POSITA', sec2: 'B. PETITUM / TUNTUTAN', anatomy: 'Batas-batas Tanah → Riwayat Perolehan Hak → Penguasaan Tanpa Hak → Petitum Pengosongan & Sita.' },
+          { id: 'jawaban_rek', name: '5. Jawaban, Eksepsi & Rekonvensi', ref: '4. Jawaban Disertai Gugat Balas& eksepsi.docx', basis: 'Pasal 118 ayat (1) HIR (actor sequitur forum rei)', mode: 'court_jawaban', sec1: 'I. DALAM KONVENSI (EKSEPSI & POKOK PERKARA)', sec2: 'II. PETITUM KONVENSI & REKONVENSI', anatomy: 'Dalam Konvensi: Eksepsi Kewenangan/Obscuur Libel & Pokok Perkara → Dalam Rekonvensi → Petitum.' },
+          { id: 'replik_pn', name: '6. Replik Perdata', ref: '5. Replik.docx', basis: 'Hukum Acara Perdata (HIR/RBg)', mode: 'court_gugatan', sec1: 'I. TANGGAPAN ATAS EKSEPSI & JAWABAN TERGUGAT', sec2: 'II. PERMOHONAN / PETITUM REPLIK', anatomy: 'Menangkis Eksepsi → Mempertahankan Dalil Posita → Meneguhkan Petitum Gugatan Awal.' },
+          { id: 'duplik_pn', name: '7. Duplik Perdata', ref: '6. Duplik.docx', basis: 'Hukum Acara Perdata (HIR/RBg)', mode: 'court_jawaban', sec1: 'I. TANGGAPAN ATAS REPLIK PENGGUGAT', sec2: 'II. PERMOHONAN / PETITUM DUPLIK', anatomy: 'Menegaskan Kembali Eksepsi & Jawaban → Menolak Dalil Replik → Memohon Penolakan Gugatan.' },
+          { id: 'alat_bukti', name: '8. Daftar Inventaris Alat Bukti (P-1..P-n)', ref: '7. Inventaris Alat Bukti.docx', basis: 'Pasal 164 HIR / Pasal 1866 KUHPerdata & UU Bea Meterai', mode: 'evidence_only', sec1: 'PENGANTAR PENYERAHAN ALAT BUKTI', sec2: 'CATATAN PEMBUKTIAN', anatomy: 'Header Nomor Perkara → Tabel Kode Bukti (P-1..P-n), Jenis Dokumen, Keterangan Pembuktian & Status Meterai.' },
+          { id: 'penipuan_pn', name: '9. Gugatan Perbuatan Melawan Hukum / Penipuan', ref: '11. Contoh Gugatan Penipuan.docx', basis: 'Pasal 1365 KUHPerdata & Pasal 378 KUHP', mode: 'court_gugatan', sec1: 'A. DUDUK PERKARA / POSITA', sec2: 'B. PETITUM / TUNTUTAN', anatomy: 'Kronologi Tipu Muslihat → Bukti Kerugian → Tuntutan Ganti Rugi.' },
+          { id: 'jawaban_biasa', name: '10. Jawaban Gugatan Perdata', ref: '3. Contoh Jawaban.docx', basis: 'HIR/RBg & Pasal 118 ayat (1) HIR', mode: 'court_jawaban', sec1: 'I. DALAM EKSEPSI & POKOK PERKARA', sec2: 'II. PETITUM JAWABAN', anatomy: 'Eksepsi → Tanggapan Dalil Posita → Petitum Tolak Gugatan.' },
+          { id: 'kesimpulan_pn', name: '11. Kesimpulan Perdata', ref: '8. Kesimpulan.docx', basis: 'Tahap Akhir Pembuktian (HIR/RBg)', mode: 'court_gugatan', sec1: 'I. RANGKUMAN FAKTA & PEMBUKTIAN PERSIDANGAN', sec2: 'II. KESIMPULAN & PERMOHONAN PUTUSAN', anatomy: 'Ringkasan Gugatan-Jawaban → Analisis Bukti Surat & Saksi → Kesimpulan Akhir → Petitum.' }
+        ]
+      },
+      pn_pidana: {
+        name: 'Pengadilan Negeri — Pidana',
+        driveUrl: 'https://drive.google.com/drive/folders/1wgqyc4aDJ_ZPRpRXQLcZl6VycphuKeM7',
+        defaultCourt: 'Pengadilan Negeri Jakarta Pusat',
+        p1Role: 'Penasihat Hukum / Pemberi Kuasa', p2Role: 'Terdakwa / Penerima Kuasa',
+        sample: {
+          subject: 'Nota Keberatan (Eksepsi) atas Surat Dakwaan',
+          number: 'Reg. Perkara: 215/Pid.B/2026/PN.Jkt.Pst',
+          value: 0,
+          p1Name: 'Dian Kurniawan, S.H., M.H.', p1Id: '17.01182/PERADI', p1Birth: 'Bandung, 3 Maret 1985', p1Religion: 'Islam', p1Job: 'Advokat / Penasihat Hukum', p1Edu: 'S2 Ilmu Hukum', p1Address: 'Jl. Cikini Raya No. 88, Menteng, Jakarta Pusat', p1Contact: '0811-2233-4455',
+          p2Name: 'Budi Santoso bin Slamet', p2Id: '3171021409880002', p2Job: 'Karyawan Swasta', p2Address: 'Jl. Tanah Abang II No. 19, Jakarta Pusat',
+          cName: 'Dian Kurniawan, S.H., M.H.', cKta: '17.01182/PERADI', cFirm: 'LBH & Kantor Hukum Kurniawan', cAddress: 'Jl. Cikini Raya No. 88, Jakarta Pusat',
+          facts: 'Bahwa Surat Dakwaan Penuntut Umum tidak menguraikan secara cermat, jelas, dan lengkap (obscuur libel) waktu kejadian (tempus delicti) serta lokasi kejadian (locus delicti) sebagaimana diwajibkan Pasal 143 ayat (2) huruf b KUHAP.\nBahwa uraian perbuatan dalam dakwaan primair bertentangan dengan Berita Acara Pemeriksaan (BAP) saksi di tingkat penyidikan sehingga merugikan hak pembelaan Terdakwa.',
+          petitum: 'Menerima dan mengabulkan Nota Keberatan (Eksepsi) Penasihat Hukum Terdakwa untuk seluruhnya;\nMenyatakan Surat Dakwaan Penuntut Umum batal demi hukum (nietig van rechtswege) atau setidak-tidaknya tidak dapat diterima;\nMemerintahkan agar Terdakwa dibebaskan dari tahanan dan memulihkan hak-hak Terdakwa dalam kemampuan, kedudukan, harkat, serta martabatnya.',
+          extra: 'Mengacu pada Pasal 143 ayat (2) & (3) serta Pasal 156 ayat (1) KUHAP.',
+          evidence: [
+            { code: 'T-1', title: 'Salinan Surat Kuasa Khusus Pidana', desc: 'Dasar kewenangan Penasihat Hukum mendampingi Terdakwa', stamp: 'Ya' },
+            { code: 'T-2', title: 'Salinan Surat Dakwaan Penuntut Umum', desc: 'Objek keberatan / eksepsi', stamp: 'Tidak' }
+          ]
+        },
+        templates: [
+          { id: 'sk_pidana', name: '1. Surat Kuasa Khusus Pidana', ref: '1. SURAT KUASA HUKUM.docx', basis: 'Pasal 1792–1795 KUHPerdata & Pasal 54–56 KUHAP', mode: 'poa', sec1: 'RUANG LINGKUP PEMBERIAN KUASA (KHUSUS)', sec2: 'HAK SUBSTITUSI & KETENTUAN', anatomy: 'Identitas Pemberi Kuasa → Identitas Penerima Kuasa (Advokat) → Klausul KHUSUS Pendampingan/Pembelaan → Hak Substitusi.' },
+          { id: 'dakwaan', name: '2. Surat Dakwaan (Tunggal/Subsidair/Alternatif)', ref: '3. DAKWAAN..docx', basis: 'Pasal 143 ayat (2) KUHAP', mode: 'court_gugatan', sec1: 'I. IDENTITAS, PENAHANAN & URAIAN PERISTIWA', sec2: 'II. PERUMUSAN DAKWAAN (PRIMAIR / SUBSIDAIR)', anatomy: 'Identitas Lengkap Terdakwa → Status Penahanan → Locus & Tempus Delicti → Rumusan Pasal Primair/Subsidair.' },
+          { id: 'eksepsi_pid', name: '3. Eksepsi / Nota Keberatan Terdakwa', ref: '4. EKSEPSI TERDAKWA.docx', basis: 'Pasal 137–140, 143 & 156 KUHAP', mode: 'court_jawaban', sec1: 'I. KEBERATAN ATAS SURAT DAKWAAN (OBSCUUR LIBEL)', sec2: 'II. PETITUM PUTUSAN SELA', anatomy: 'Pendahuluan → Dasar Hukum Keberatan → Analisis Cacat Formil/Materiil Dakwaan → Permohonan Batal Demi Hukum.' },
+          { id: 'pledoi', name: '4. Pledoi / Nota Pembelaan Penasihat Hukum', ref: '10. PLEDOOI PENASEHAT HUKUM.docx', basis: 'Pasal 182 ayat (1) huruf b & Pasal 184 KUHAP', mode: 'court_gugatan', sec1: 'I. FAKTA PERSIDANGAN & ANALISIS YURIDIS', sec2: 'II. PERMOHONAN / PETITUM PEMBELAAN', anatomy: 'Tanggapan atas Surat Tuntutan (P-42) → Evaluasi Alat Bukti Sah → Pembelaan Unsur Pasal → Permohonan Bebas/Keringanan.' },
+          { id: 'dakwaan_sub', name: '5. Surat Dakwaan Subsidair', ref: 'DAKWAAN SUBSIDAIR.docx', basis: 'Pasal 143 ayat (2) KUHAP', mode: 'court_gugatan', sec1: 'I. IDENTITAS & DAKWAAN PRIMAIR', sec2: 'II. DAKWAAN SUBSIDAIR', anatomy: 'Lapisan Primair (Berat) → Subsidair (Ringan) sesuai KUHAP.' },
+          { id: 'dakwaan_alt', name: '6. Surat Dakwaan Alternatif', ref: 'DAKWAAN ALTERNATIF.docx', basis: 'Pasal 143 ayat (2) KUHAP', mode: 'court_gugatan', sec1: 'I. DAKWAAN PERTAMA (ATAU)', sec2: 'II. DAKWAAN KEDUA', anatomy: 'Alternatif Pertama / Kedua sesuai fakta persidangan.' },
+          { id: 'replik_pid', name: '7. Replik / Duplik Perkara Pidana', ref: '12. R E P L I K PENUNTUT UMUM.docx', basis: 'Pasal 182 ayat (1) huruf c KUHAP', mode: 'court_gugatan', sec1: 'I. TANGGAPAN YURIDIS ATAS PEMBELAAN / TUNTUTAN', sec2: 'II. PERMOHONAN AKHIR', anatomy: 'Tanggapan Poin demi Poin → Penegasan Alat Bukti → Permohonan Putusan Majelis Hakim.' }
+        ]
+      },
+      contract: {
+        name: 'Perjanjian / Contract Drafting',
+        driveUrl: 'https://drive.google.com/drive/folders/19bOTFvjOFMdkyGYHubSD9UXDwQRkyLJh',
+        defaultCourt: 'Pengadilan Negeri Jakarta Selatan',
+        p1Role: 'Pihak Pertama', p2Role: 'Pihak Kedua',
+        sample: {
+          subject: 'Perjanjian Kerja Sama (PKS) Penyediaan Layanan Digital',
+          number: '018/PKS-LGL/XII/2026',
+          value: 180000000,
+          p1Name: 'PT Nusantara Solusi Terpadu', p1Id: 'NIB: 9120004821931', p1Birth: 'Akta No. 12 Tahun 2020', p1Religion: '-', p1Job: 'Direktur Utama (Andi Saputra)', p1Edu: '-', p1Address: 'Jl. Gatot Subroto Kav. 52, Kuningan, Jakarta Selatan', p1Contact: 'legal@nusantarasolusi.co.id',
+          p2Name: 'CV Mitra Kreatif Digital', p2Id: 'NIB: 8120309921044', p2Job: 'Direktur (Siti Aminah)', p2Address: 'Jl. Diponegoro No. 45, Bandung',
+          cName: '', cKta: '', cFirm: '', cAddress: '',
+          facts: 'Pihak Pertama menunjuk Pihak Kedua untuk merancang, membangun, dan memelihara sistem aplikasi manajemen dokumen berbasis web selama 12 (dua belas) bulan kalender.\nNilai total pekerjaan disepakati sebesar Rp 180.000.000,- dengan skema pembayaran 3 (tiga) termin: 30% saat penandatanganan, 40% saat uji coba (UAT), dan 30% setelah serah terima akhir.\nSeluruh hak kekayaan intelektual hasil pekerjaan beralih penuh kepada Pihak Pertama setelah pelunasan termin ketiga.',
+          petitum: 'Masing-masing pihak wajib menjaga kerahasiaan data dan informasi bisnis selama masa perjanjian dan 2 (dua) tahun setelah berakhir;\nApabila terjadi keadaan kahar (force majeure), pihak yang terdampak wajib memberitahukan secara tertulis paling lambat 7x24 jam;\nSegala perselisihan diselesaikan secara musyawarah mufakat dalam 30 hari, atau melalui Pengadilan Negeri Jakarta Selatan.',
+          extra: 'Perjanjian dibuat rangkap 2 (dua) asli bermeterai cukup yang memiliki kekuatan hukum sama.',
+          evidence: [
+            { code: 'L-1', title: 'Lampiran I: Ruang Lingkup Pekerjaan (SoW)', desc: 'Rincian fitur, SLA, dan jadwal serah terima', stamp: 'Tidak' },
+            { code: 'L-2', title: 'Lampiran II: Skema Termin Pembayaran', desc: 'Jadwal tagihan dan rekening resmi Pihak Kedua', stamp: 'Tidak' }
+          ]
+        },
+        templates: [
+          { id: 'pks', name: '1. Perjanjian Kerja Sama (PKS / MoA)', ref: 'Salinan PERJANJIAN KERJASAMA (PKS).docx', basis: 'Pasal 1320 & 1338 KUHPerdata', mode: 'contract', sec1: 'PASAL 1 — RUANG LINGKUP & KESEPAKATAN', sec2: 'PASAL 2 — KETENTUAN TAMBAHAN, FORCE MAJEURE & SENGKETA', anatomy: 'Komparisi Para Pihak → Latar Belakang (Recitals) → Ruang Lingkup, Nilai & Termin → Kerahasiaan & Force Majeure → Tanda Tangan & Meterai.' },
+          { id: 'mou', name: '2. Nota Kesepahaman (MoU)', ref: 'Salinan NOTA KESEPAHAMAN (MOU).docx', basis: 'Pasal 1320 & 1338 KUHPerdata (Asas Kebebasan Berkontrak)', mode: 'contract', sec1: 'PASAL 1 — MAKSUD, TUJUAN & RUANG LINGKUP', sec2: 'PASAL 2 — JANGKA WAKTU & TINDAK LANJUT PKS', anatomy: 'Para Pihak → Maksud & Tujuan → Komitmen Awal → Masa Berlaku → Klausul Non-Binding / Tindak Lanjut.' },
+          { id: 'jual_beli', name: '3. Perjanjian Jual Beli', ref: 'Salinan PERJANJIAN JUAL BELI.docx', basis: 'Pasal 1457–1540 KUHPerdata', mode: 'contract', sec1: 'PASAL 1 — OBJEK, HARGA & TATA CARA PEMBAYARAN', sec2: 'PASAL 2 — SERAH TERIMA, JAMINAN & SENGKETA', anatomy: 'Identitas Penjual & Pembeli → Spesifikasi Objek → Harga & Cara Bayar → Jaminan Bebas Sengketa → Force Majeure.' },
+          { id: 'sewa', name: '4. Perjanjian Sewa Menyewa', ref: 'Salinan PERJANJIAN SEWA MENYEWA.docx', basis: 'Pasal 1548–1600 KUHPerdata', mode: 'contract', sec1: 'PASAL 1 — OBJEK SEWA, MASA & NILAI SEWA', sec2: 'PASAL 2 — KEWAJIBAN, PEMELIHARAAN & PENGAKHIRAN', anatomy: 'Para Pihak → Deskripsi Objek Sewa → Deposit & Jadwal Sewa → Larangan Alih Sewa → Penyelesaian Sengketa.' },
+          { id: 'pkwt', name: '5. Perjanjian Kerja Waktu Tertentu (PKWT)', ref: 'Salinan PERJANJIAN KERJA WAKTU TERTENTU.docx', basis: 'UU Ketenagakerjaan jo. UU Cipta Kerja & PP 35/2021', mode: 'contract', sec1: 'PASAL 1 — JABATAN, MASA KERJA & UPAH', sec2: 'PASAL 2 — HAK, TATA TERTIB & KOMPENSASI PKWT', anatomy: 'Identitas Perusahaan & Pekerja → Posisi & Durasi → Komponen Upah → Tata Tertib, PHK & Uang Kompensasi.' },
+          { id: 'retainer', name: '6. Perjanjian Retainer Hukum (Advokat)', ref: 'Salinan PERJANJIAN RETAINER HUKUM.docx', basis: 'UU Advokat No. 18/2003 & Pasal 1338 KUHPerdata', mode: 'contract', sec1: 'PASAL 1 — RUANG LINGKUP JASA HUKUM & HONORARIUM', sec2: 'PASAL 2 — KERAHASIAAN, BATASAN & PENGAKHIRAN', anatomy: 'Klien & Kantor Hukum → Lingkup Nasihat/Litigasi → Retainer Fee & Out-of-Pocket → Kerahasiaan Advokat.' },
+          { id: 'pkwtt', name: '7. Perjanjian Kerja Waktu Tidak Tertentu (PKWTT)', ref: 'Salinan PERJANJIAN KERJA WAKTU TIDAK TERTENTU.docx', basis: 'UU Ketenagakerjaan jo. UU Cipta Kerja', mode: 'contract', sec1: 'PASAL 1 — STATUS TETAP, JABATAN & UPAH', sec2: 'PASAL 2 — HAK, KEWAJIBAN & PENGAKHIRAN', anatomy: 'Identitas Perusahaan & Karyawan Tetap → Masa Percobaan → Upah & Tunjangan.' },
+          { id: 'gadai', name: '8. Perjanjian Gadai Menggadai', ref: 'Salinan PERJANJIAN GADAI MENGGADAI.docx', basis: 'Pasal 1150–1160 KUHPerdata', mode: 'contract', sec1: 'PASAL 1 — OBJEK GADAI & NILAI PINJAMAN', sec2: 'PASAL 2 — JANGKA WAKTU, PELUNASAN & EKSEKUSI', anatomy: 'Pemberi & Penerima Gadai → Spesifikasi Jaminan → Skema Tebus/Lelang.' },
+          { id: 'sp', name: '9. Surat Peringatan (SP I / II / III)', ref: 'Salinan SURAT PERINGATAN 1.docx', basis: 'UU No. 13/2003 jo. UU Cipta Kerja & Peraturan Perusahaan', mode: 'notice', sec1: 'I. URAIAN PELANGGARAN / DASAR PERINGATAN', sec2: 'II. PERINTAH PERBAIKAN & KONSEKUENSI', anatomy: 'Kop & Nomor Surat → Identitas Pekerja → Rincian Pelanggaran & Pasal PP → Tenggat Evaluasi → Tanda Terima.' }
+        ]
+      },
+      pa: {
+        name: 'Pengadilan Agama (PA)',
+        driveUrl: 'https://drive.google.com/drive/folders/1dC651TMRw0QF0I0lB9-dnQu02s9ohab9',
+        defaultCourt: 'Pengadilan Agama Jakarta Selatan',
+        p1Role: 'Penggugat / Pemohon', p2Role: 'Tergugat / Termohon',
+        sample: {
+          subject: 'Cerai Gugat & Hak Asuh Anak (Hadhanah)',
+          number: 'Permohonan Gugatan Cerai',
+          value: 0,
+          p1Name: 'Siti Nurhaliza binti Ahmad', p1Id: '3174054802900001', p1Birth: 'Depok, 8 Februari 1990', p1Religion: 'Islam', p1Job: 'Karyawan Swasta', p1Edu: 'S1 Manajemen', p1Address: 'Jl. Kebagusan Raya No. 12, Pasar Minggu, Jakarta Selatan', p1Contact: '0813-4455-6677',
+          p2Name: 'Rizky Hidayat bin Hasan', p2Id: '3174051004880003', p2Job: 'Wiraswasta', p2Address: 'Jl. Raya Lenteng Agung No. 54, Jagakarsa, Jakarta Selatan',
+          cName: '', cKta: '', cFirm: '', cAddress: '',
+          facts: 'Bahwa Penggugat dan Tergugat adalah suami istri sah yang menikah pada tanggal 14 Juni 2018 sesuai Kutipan Akta Nikah KUA Pasar Minggu.\nBahwa dari perkawinan tersebut telah dikaruniai 1 (satu) orang anak berusia 6 (enam) tahun yang saat ini tinggal bersama Penggugat.\nBahwa sejak awal tahun 2024 ketenteraman rumah tangga mulai goyah karena terjadi perselisihan dan pertengkaran terus-menerus serta Tergugat tidak lagi memberikan nafkah lahir yang layak.\nBahwa sejak Januari 2026 antara Penggugat dan Tergugat telah pisah tempat tinggal selama lebih dari 10 bulan dan upaya mediasi keluarga tidak berhasil.',
+          petitum: 'Mengabulkan gugatan Penggugat untuk seluruhnya;\nMenjatuhkan talak satu ba’in sughra Tergugat terhadap Penggugat;\nMenetapkan anak hasil perkawinan berada di bawah pengasuhan (hadhanah) Penggugat dengan tetap memberi akses Tergugat untuk bertemu anak;\nMembebankan biaya perkara sesuai ketentuan hukum yang berlaku.',
+          extra: 'Mengacu pada Pasal 19 huruf f PP No. 9/1975 jo. Pasal 116 huruf f Kompilasi Hukum Islam (KHI).',
+          evidence: [
+            { code: 'P-1', title: 'Fotokopi KTP Penggugat', desc: 'Membuktikan domisili & kewenangan relatif Pengadilan Agama', stamp: 'Ya' },
+            { code: 'P-2', title: 'Kutipan Akta Nikah Asli', desc: 'Membuktikan perkawinan sah secara hukum & agama', stamp: 'Ya' },
+            { code: 'P-3', title: 'Fotokopi Kutipan Akta Kelahiran Anak', desc: 'Membuktikan status anak untuk permohonan hadhanah', stamp: 'Ya' }
+          ]
+        },
+        templates: [
+          { id: 'cerai_gugat', name: '1. Cerai Gugat (Biasa / Hadhanah / Prodeo)', ref: '06. Cerai Gugat.docx', basis: 'UU No. 1/1974 jo. UU 16/2019, PP 9/1975 & KHI', mode: 'court_gugatan', sec1: 'A. DUDUK PERKARA (POSITA)', sec2: 'B. PETITUM / TUNTUTAN', anatomy: 'Identitas Istri & Suami → Riwayat Nikah & Anak → Kronologi Perselisihan → Petitum Talak Ba’in Sughra & Hadhanah.' },
+          { id: 'cerai_talak', name: '2. Permohonan Cerai Talak', ref: '13. Cerai Talak.docx', basis: 'Pasal 66 UU Peradilan Agama & Pasal 116 KHI', mode: 'court_gugatan', sec1: 'A. DUDUK PERKARA (POSITA)', sec2: 'B. PETITUM PERMOHONAN', anatomy: 'Identitas Pemohon (Suami) & Termohon (Istri) → Alasan Syar’i/Hukum → Petitum Izin Ikrar Talak.' },
+          { id: 'harta_bersama', name: '3. Gugatan Harta Bersama (Gono-Gini)', ref: '01 . Gugat Harta Bersama.docx', basis: 'Pasal 35–37 UU 1/1974 & Pasal 85–97 KHI', mode: 'court_gugatan', sec1: 'A. DAFTAR OBJEK HARTA BERSAMA & POSITA', sec2: 'B. PETITUM PEMBAGIAN HARTA', anatomy: 'Bukti Putusnya Perkawinan → Rincian Aset Bergerak/Tidak Bergerak → Tuntutan Pembagian 1/2 Bagian.' },
+          { id: 'waris', name: '4. Gugatan Waris / Penetapan Ahli Waris', ref: '02. Gugat Harta Waris.docx', basis: 'Pasal 171–193 KHI & UU Peradilan Agama', mode: 'court_gugatan', sec1: 'A. SILSILAH PEWARIS, AHLI WARIS & OBJEK WARIS', sec2: 'B. PETITUM PENETAPAN / PEMBAGIAN WARIS', anatomy: 'Status Wafat Pewaris → Daftar Ahli Waris Sah → Rincian Harta Peninggalan → Petitum Porsi Faraidh.' },
+          { id: 'itsbat', name: '5. Permohonan Itsbat Nikah', ref: '19. Itsbat Nikah.docx', basis: 'Pasal 7 ayat (2)-(3) KHI', mode: 'court_gugatan', sec1: 'A. URAIAN PERNIKAHAN & ALASAN ITSBAT', sec2: 'B. PETITUM PENGESAHAN NIKAH', anatomy: 'Identitas Suami-Istri → Kronologi Akad, Wali & Saksi → Alasan Belum Tercatat → Petitum Sah Menurut Hukum.' },
+          { id: 'penetapan_waris', name: '6. Permohonan Penetapan Ahli Waris', ref: '03. Penetapan Ahli Waris.docx', basis: 'Pasal 171–193 KHI & UU Peradilan Agama', mode: 'court_gugatan', sec1: 'A. SILSILAH PEWARIS & AHLI WARIS', sec2: 'B. PETITUM PENETAPAN', anatomy: 'Akta Kematian Pewaris → Susunan Ahli Waris → Petitum Penetapan PA.' },
+          { id: 'dispensasi', name: '7. Permohonan Dispensasi Nikah / Perwalian', ref: '24. Dispensasi Nikah.docx', basis: 'UU No. 16/2019 & Perma No. 5/2019', mode: 'court_gugatan', sec1: 'A. ALASAN MENDESAK & KESIAPAN CALON', sec2: 'B. PETITUM PENETAPAN', anatomy: 'Identitas Pemohon & Anak → Alasan Sangat Mendesak → Bukti Pendukung → Petitum Penetapan.' }
+        ]
+      },
+      ptun: {
+        name: 'Pengadilan TUN (PTUN)',
+        driveUrl: 'https://drive.google.com/drive/folders/1-rdMZF6afByO8EcDDPb9dObhy9heCnXJ',
+        defaultCourt: 'Pengadilan Tata Usaha Negara Jakarta',
+        p1Role: 'Penggugat', p2Role: 'Tergugat (Pejabat TUN)',
+        sample: {
+          subject: 'Gugatan Pembatalan Keputusan Tata Usaha Negara (KTUN)',
+          number: 'Permohonan Gugatan TUN',
+          value: 0,
+          p1Name: 'Ir. Bambang Suryono', p1Id: '3175041103700008', p1Birth: 'Surabaya, 11 Maret 1970', p1Religion: 'Islam', p1Job: 'Konsultan Teknik', p1Edu: 'S1 Teknik Sipil', p1Address: 'Jl. Rawamangun Muka No. 15, Jakarta Timur', p1Contact: '0816-7788-9900',
+          p2Name: 'Kepala Kantor Pertanahan Kota Administrasi', p2Id: 'Pejabat Tata Usaha Negara', p2Job: 'Pejabat TUN', p2Address: 'Jl. Dr. Sumarno No. 1, Cakung, Jakarta Timur',
+          cName: 'R. Arif Pratama, S.H., M.H.', cKta: '18.04291/PERADI', cFirm: 'Kantor Hukum Pratama & Rekan', cAddress: 'Gedung Graha Kirana Lt. 5, Jakarta Selatan',
+          facts: 'Bahwa objek sengketa adalah Surat Keputusan (KTUN) yang bersifat konkret, individual, dan final sebagaimana dimaksud Pasal 1 angka 9 UU No. 51/2009.\nBahwa Penggugat telah menempuh upaya administratif berupa keberatan dan banding administratif sesuai Perma No. 6/2018 jo. UU No. 30/2014 tentang Administrasi Pemerintahan.\nBahwa gugatan diajukan masih dalam tenggang waktu 90 (sembilan puluh) hari sebagaimana diatur Pasal 55 UU No. 5/1986.\nBahwa penerbitan objek sengketa bertentangan dengan peraturan perundang-undangan dan Asas-Asas Umum Pemerintahan yang Baik (AUPB).',
+          petitum: 'Mengabulkan gugatan Penggugat untuk seluruhnya;\nMenyatakan batal atau tidak sah Keputusan Tata Usaha Negara (KTUN) objek sengketa;\nMewajibkan Tergugat untuk mencabut objek sengketa tersebut;\nMenghukum Tergugat membayar biaya perkara.',
+          extra: 'Mohon penundaan pelaksanaan KTUN selama pemeriksaan perkara sesuai Pasal 67 UU No. 5/1986.',
+          evidence: [
+            { code: 'P-1', title: 'Salinan KTUN Objek Sengketa', desc: 'Membuktikan objek sengketa konkret, individual & final', stamp: 'Ya' },
+            { code: 'P-2', title: 'Surat Keberatan / Upaya Administratif', desc: 'Membuktikan syarat formil Perma No. 6/2018 terpenuhi', stamp: 'Ya' }
+          ]
+        },
+        templates: [
+          { id: 'tun_gugatan', name: '1. Gugatan KTUN (Perorangan / Badan Hukum)', ref: '01 Gugatan Tanpa Kuasa Hukum.doc', basis: 'UU 5/1986 jo. UU 9/2004 jo. UU 51/2009 & Perma 6/2018', mode: 'court_gugatan', sec1: 'I. OBJEK SENGKETA, UPAYA ADMINISTRATIF & POSITA', sec2: 'II. PETITUM / TUNTUTAN', anatomy: 'Objek Sengketa KTUN → Tenggang Waktu 90 Hari → Upaya Administratif → Pelanggaran UU & AUPB → Petitum Batal & Cabut.' },
+          { id: 'tun_jawaban', name: '2. Surat Jawaban Tergugat TUN', ref: '09 Surat Jawaban tergugat.doc', basis: 'UU Peradilan Tata Usaha Negara', mode: 'court_jawaban', sec1: 'I. DALAM EKSEPSI & POKOK PERKARA', sec2: 'II. PETITUM TERGUGAT', anatomy: 'Eksepsi Kewenangan/Tenggang Waktu/Legal Standing → Bantahan AUPB → Petitum Tolak Gugatan.' },
+          { id: 'tun_intervensi', name: '3. Permohonan Intervensi / Pencabutan', ref: '11 Permohonan Intervensi.docx', basis: 'Pasal 83 / Pasal 76 UU No. 5/1986', mode: 'court_gugatan', sec1: 'I. ALASAN KEPENTINGAN HUKUM', sec2: 'II. PETITUM PERMOHONAN', anatomy: 'Kepentingan Pihak Ketiga / Alasan Pencabutan → Petitum Ditetapkan sebagai Pihak Intervensi / Dicabut.' },
+          { id: 'tun_sk', name: '4. Surat Kuasa Khusus TUN', ref: '14. Surat Kuasa Khusus.doc', basis: 'Pasal 57 UU No. 5/1986', mode: 'poa', sec1: 'RUANG LINGKUP KUASA KHUSUS PTUN', sec2: 'HAK SUBSTITUSI', anatomy: 'Pemberi Kuasa → Penerima Kuasa (Advokat/ASN) → Kewenangan Beracara di PTUN.' }
+        ]
+      },
+      agraria: {
+        name: 'Pertanahan & Agraria (BPN)',
+        driveUrl: 'https://drive.google.com/drive/folders/1lnN8TBAaz_JuQqO4O7QY0N_676o48XkP',
+        defaultCourt: 'Kepala Kantor Pertanahan setempat',
+        p1Role: 'Pemohon / Penggugat', p2Role: 'Termohon / Pihak Terkait',
+        sample: {
+          subject: 'Surat Keberatan atas Penerbitan Sertifikat Hak Atas Tanah',
+          number: '011/KBR-AGR/XII/2026',
+          value: 0,
+          p1Name: 'H. Ahmad Fauzi', p1Id: '3275011206650004', p1Birth: 'Bekasi, 12 Juni 1965', p1Religion: 'Islam', p1Job: 'Wiraswasta', p1Edu: 'SLTA', p1Address: 'Jl. Cut Mutia No. 9, Bekasi Timur', p1Contact: '0812-3344-5566',
+          p2Name: 'Kepala Kantor Pertanahan Kota Bekasi', p2Id: 'Instansi ATR/BPN', p2Job: 'Pejabat Pertanahan', p2Address: 'Jl. Chairil Anwar No. 25, Bekasi',
+          cName: '', cKta: '', cFirm: '', cAddress: '',
+          facts: 'Bahwa Pemohon adalah pemilik sah sebidang tanah seluas 350 m² berdasarkan bukti kepemilikan dan penguasaan fisik secara terus-menerus sejak tahun 1998 tanpa sengketa.\nBahwa Pemohon menemukan adanya proses/penerbitan sertifikat di atas sebagian bidang tanah milik Pemohon tanpa adanya persetujuan batas (contradictoire delimitatie).\nBahwa tindakan tersebut merugikan hak hukum Pemohon dan melanggar ketentuan PP No. 24/1997 tentang Pendaftaran Tanah.',
+          petitum: 'Menerima dan mencatat keberatan administratif Pemohon atas bidang tanah tersebut;\nMenangguhkan sementara segala peralihan hak atau penerbitan sertifikat hingga dilakukan pengukuran ulang bersama para pihak;\nMelakukan pemeriksaan warkah dan mediasi penyelesaian batas tanah sesuai ketentuan ATR/BPN.',
+          extra: 'Lampirkan fotokopi Girik/SHM, PBB terakhir, dan sketsa batas tanah.',
+          evidence: [
+            { code: 'L-1', title: 'Fotokopi Alas Hak / Girik / SHM', desc: 'Dasar kepemilikan Pemohon', stamp: 'Tidak' },
+            { code: 'L-2', title: 'SPPT PBB 5 Tahun Terakhir', desc: 'Bukti penguasaan & kewajiban pajak', stamp: 'Tidak' }
+          ]
+        },
+        templates: [
+          { id: 'agr_keberatan', name: '1. Surat Keberatan Sertifikat / Pengukuran / Batas', ref: 'SURAT KEBERATAN ATAS PENERBITAN SERTIFIKAT HAK ATAS TANAH.docx', basis: 'UU No. 5/1960 (UUPA) & PP No. 24/1997', mode: 'notice', sec1: 'I. URAIAN TANAH & ALASAN KEBERATAN', sec2: 'II. PERMOHONAN PENYELESAIAN', anatomy: 'Tujuan BPN → Identitas Pemohon → Letak, Luas & Batas Tanah → Keberatan Formil/Fisik → Permohonan Ukur Ulang/Blokir.' },
+          { id: 'agr_ppjb', name: '2. Gugatan Pembatalan PPJB / Pengosongan Tanah', ref: 'SURAT GUGATAN PENGOSONGAN TANAH.docx', basis: 'KUHPerdata & UUPA No. 5/1960', mode: 'court_gugatan', sec1: 'A. OBJEK TANAH & POSITA', sec2: 'B. PETITUM PEMBATALAN / PENGOSONGAN', anatomy: 'Riwayat Tanah & PPJB → Wanprestasi/Penguasaan Tanpa Hak → Petitum Pengosongan.' },
+          { id: 'agr_blokir', name: '3. Permohonan Blokir / Sita / Roya Hak Atas Tanah', ref: 'Permohonan Pencatatan Blokir Hak Atas Tanah.docx', basis: 'Permen ATR/BPN tentang Pencatatan Blokir', mode: 'notice', sec1: 'I. DATA SERTIFIKAT & DASAR HUKUM', sec2: 'II. PERMOHONAN PENCATATAN', anatomy: 'Tujuan Kepala Kantah → Data SHM/HGB & Pemegang → Alasan Mendesak → Lampiran.' },
+          { id: 'agr_jual_beli', name: '4. Surat Perjanjian Jual Beli / Sewa Tanah', ref: 'SURAT PERJANJIAN JUAL BELI TANAH.docx', basis: 'UUPA No. 5/1960 & Pasal 1457 KUHPerdata', mode: 'contract', sec1: 'PASAL 1 — OBJEK TANAH, LUAS, BATAS & HARGA', sec2: 'PASAL 2 — BALIK NAMA & PENYERAHAN', anatomy: 'Identitas Penjual & Pembeli → Alas Hak/SHM/Batas → Pembayaran & PPAT.' },
+          { id: 'agr_lo', name: '5. Legal Opinion Sengketa SHM vs Girik', ref: 'PENDAPAT HUKUM MENGENAI SENGKETA KEPEMILIKAN TANAH ANTARA PEMEGANG GIRIK DAN PEMEGANG SERTIFIKAT HAK MILIK (SHM).docx', basis: 'UUPA No. 5/1960 & PP No. 24/1997', mode: 'opinion', sec1: 'I. POSISI KASUS & ISU HUKUM', sec2: 'II. ANALISIS YURIDIS & REKOMENDASI', anatomy: 'Executive Summary → Fakta & Bukti → Kedudukan SHM vs Girik → Rekomendasi Litigasi/Non-Litigasi.' }
+        ]
+      },
+      phi: {
+        name: 'Hubungan Industrial (PHI / Naker)',
+        driveUrl: 'https://drive.google.com/drive/folders/1799NCIQ4HuRUBYsSNfjxy6XkxKfyZ7Ay',
+        defaultCourt: 'Pengadilan Hubungan Industrial pada PN Jakarta Pusat',
+        p1Role: 'Pekerja / Penggugat', p2Role: 'Perusahaan / Tergugat',
+        sample: {
+          subject: 'Permohonan Perundingan Bipartit Penyelesaian Perselisihan PHK',
+          number: '005/BIP-NKR/XII/2026',
+          value: 65000000,
+          p1Name: 'Eko Prasetyo', p1Id: '3173061508920005', p1Birth: 'Semarang, 15 Agustus 1992', p1Religion: 'Islam', p1Job: 'Supervisor Operasional', p1Edu: 'S1 Teknik', p1Address: 'Jl. Daan Mogot Km. 12, Jakarta Barat', p1Contact: '0857-1122-3344',
+          p2Name: 'PT Maju Logistik Indonesia', p2Id: 'HRD / Manajemen', p2Job: 'Perusahaan Logistik', p2Address: 'Kawasan Industri Pulogadung Blok B-4, Jakarta Timur',
+          cName: '', cKta: '', cFirm: '', cAddress: '',
+          facts: 'Bahwa Pekerja telah bekerja pada Perusahaan sejak 1 Februari 2021 dengan masa kerja lebih dari 5 (lima) tahun dan upah terakhir Rp 8.500.000,- per bulan.\nBahwa pada tanggal 20 November 2026, Perusahaan menyampaikan pemberitahuan Pemutusan Hubungan Kerja (PHK) sepihak tanpa melalui tahapan perundingan dan tanpa alasan yang sah menurut PP No. 35/2021.\nBahwa berdasarkan Pasal 3 ayat (1) UU No. 2/2004, setiap perselisihan hubungan industrial wajib diupayakan penyelesaian terlebih dahulu melalui perundingan bipartit secara musyawarah untuk mufakat.',
+          petitum: 'Menjadwalkan perundingan bipartit secara tertulis dalam waktu paling lambat 7 (tujuh) hari kerja sejak surat ini diterima;\nMenyelesaikan hak-hak Pekerja berupa uang pesangon, uang penghargaan masa kerja, dan uang penggantian hak sebesar Rp 65.000.000,- sesuai PP No. 35/2021;\nMenuangkan hasil perundingan dalam Risalah / Perjanjian Bersama.',
+          extra: 'Mengacu pada UU No. 2 Tahun 2004 tentang PPHI jo. PP No. 35 Tahun 2021.',
+          evidence: [
+            { code: 'P-1', title: 'Perjanjian Kerja & Slip Gaji Terakhir', desc: 'Membuktikan masa kerja & komponen upah', stamp: 'Tidak' },
+            { code: 'P-2', title: 'Surat Pemberitahuan PHK dari Perusahaan', desc: 'Objek perselisihan hubungan industrial', stamp: 'Tidak' }
+          ]
+        },
+        templates: [
+          { id: 'phi_bipartit', name: '1. Permohonan Bipartit / Tripartit', ref: 'Salinan DRAFT PERMOHONAN BIPARTIT.docx', basis: 'UU No. 2/2004 (PPHI) jo. PP No. 35/2021', mode: 'notice', sec1: 'I. DASAR HUBUNGAN KERJA & PERSELISIHAN', sec2: 'II. USULAN PENYELESAIAN & JADWAL PERUNDINGAN', anatomy: 'Identitas Pekerja/SP & Perusahaan → Kronologi Perselisihan → Tuntutan Hak → Usulan Jadwal Bipartit/Mediasi Disnaker.' },
+          { id: 'phi_gugatan', name: '2. Gugatan Ketenagakerjaan (PHI)', ref: 'Salinan GUGATAN KETENAGAKERJAAN.docx', basis: 'UU No. 2/2004 & UU Ketenagakerjaan jo. PP 35/2021', mode: 'court_gugatan', sec1: 'A. DUDUK PERKARA & RINCIAN HAK (POSITA)', sec2: 'B. PETITUM PHI', anatomy: 'Riwayat Bipartit & Anjuran Disnaker → Perhitungan Pesangon/UPMK/UPH → Petitum.' },
+          { id: 'phi_jawaban', name: '3. Jawaban / Replik / Duplik / Kesimpulan PHI', ref: 'Salinan JAWABAN DALAM PERADILAN HUBUNGAN INDUSTRIAL.docx', basis: 'UU No. 2/2004 tentang PPHI', mode: 'court_jawaban', sec1: 'I. TANGGAPAN & EKSEPSI PHI', sec2: 'II. PETITUM', anatomy: 'Tanggapan Dalil → Perhitungan Hak Versi Pihak → Petitum.' },
+          { id: 'phi_tripartit', name: '4. Permohonan Mediasi Tripartit (Disnaker)', ref: 'Salinan DRAFT PERMOHONAN TRIPARTIT.docx', basis: 'Pasal 4 UU No. 2/2004 tentang PPHI', mode: 'notice', sec1: 'I. RINGKASAN GAGALNYA BIPARTIT', sec2: 'II. PERMOHONAN MEDIASI TRIPARTIT', anatomy: 'Risalah Bipartit → Pokok Perselisihan → Permohonan Pencatatan Disnaker.' },
+          { id: 'phi_phk', name: '5. Draft Pemutusan Hubungan Kerja (PHK) & NDA', ref: 'Salinan DRAFT PEMUTUSAN HUBUNGAN KERJA.docx', basis: 'PP No. 35 Tahun 2021', mode: 'notice', sec1: 'I. PEMBERITAHUAN & DASAR PHK', sec2: 'II. HAK KOMPENSASI & KERAHASIAAN', anatomy: 'Identitas Pekerja → Dasar & Tanggal Efektif PHK → Rincian Hak Normatif → Serah Terima Aset.' }
+        ]
+      },
+      opinion_upaya: {
+        name: 'Legal Opinion & Upaya Hukum',
+        driveUrl: 'https://drive.google.com/drive/folders/1H4XZNqYICHvNxeHkhD_TSl9_7nNlvg0s',
+        defaultCourt: 'Pengadilan Tinggi / Mahkamah Agung RI',
+        p1Role: 'Klien / Pemohon / Pengirim Somasi', p2Role: 'Pihak Lawan / Termohon / Tujuan Somasi',
+        sample: {
+          subject: 'Surat Teguran Hukum (Somasi I) & Permintaan Pelunasan',
+          number: '029/SOM-I/LGL/XII/2026',
+          value: 120000000,
+          p1Name: 'Rina Marlina', p1Id: '3174085509870002', p1Birth: 'Yogyakarta, 15 September 1987', p1Religion: 'Islam', p1Job: 'Pengusaha', p1Edu: 'S1 Akuntansi', p1Address: 'Jl. Kemang Utara No. 21, Jakarta Selatan', p1Contact: '0812-9988-7766',
+          p2Name: 'Sdr. Gunawan Wibowo', p2Id: '3172010202850007', p2Job: 'Wiraswasta', p2Address: 'Jl. Boulevard Barat Raya No. 10, Jakarta Utara',
+          cName: 'R. Arif Pratama, S.H., M.H.', cKta: '18.04291/PERADI', cFirm: 'Kantor Hukum Pratama & Rekan', cAddress: 'Gedung Graha Kirana Lt. 5, Jakarta Selatan',
+          facts: 'Bahwa berdasarkan Surat Perjanjian Pinjaman tertanggal 10 Januari 2026, Saudara telah menerima dana sebesar Rp 120.000.000,- dengan janji pelunasan paling lambat 10 Oktober 2026.\nBahwa hingga batas waktu jatuh tempo tersebut berakhir, Saudara belum melaksanakan kewajiban pembayaran meskipun telah diingatkan secara kekeluargaan.',
+          petitum: 'Menyelesaikan seluruh kewajiban pembayaran sebesar Rp 120.000.000,- dalam waktu paling lambat 7 (tujuh) hari kalender sejak tanggal surat ini diterima;\nMenghubungi Kuasa Hukum kami untuk konfirmasi jadwal pelunasan;\nApabila dalam jangka waktu tersebut tidak diindahkan, kami akan menempuh langkah hukum perdata dan/atau pidana yang tersedia.',
+          extra: 'Somasi I ini dikirimkan melalui kurir tercatat dan pesan elektronik resmi.',
+          evidence: [
+            { code: 'L-1', title: 'Salinan Surat Kuasa Khusus', desc: 'Dasar bertindak Kuasa Hukum', stamp: 'Tidak' },
+            { code: 'L-2', title: 'Surat Perjanjian Pinjaman & Bukti Transfer', desc: 'Bukti kewajiban yang telah jatuh tempo', stamp: 'Tidak' }
+          ]
+        },
+        templates: [
+          { id: 'somasi', name: '1. Somasi / Teguran Hukum Resmi', ref: 'Folder 4. Somasi (Upaya Hukum)', basis: 'Pasal 1238 & 1243 KUHPerdata', mode: 'notice', sec1: 'I. FAKTA & DASAR HUKUM TEGURAN', sec2: 'II. PERINGATAN & TENGGAT WAKTU', anatomy: 'Identitas Kuasa/Pengirim → Tujuan Somasi → Kronologi & Kewajiban → Tenggat 7–14 Hari → Konsekuensi Hukum.' },
+          { id: 'lo_umum', name: '2. Legal Opinion (Perdata / Pidana / Naker)', ref: 'LEGAL OPINION PERDATA.docx', basis: 'Metodologi Analisis Yuridis & Yurisprudensi', mode: 'opinion', sec1: 'I. POSISI KASUS & ISU HUKUM', sec2: 'II. ANALISIS HUKUM, KESIMPULAN & REKOMENDASI', anatomy: 'Isu Hukum → Fakta Materiil → Inventarisasi Peraturan → Analisis Risiko → Kesimpulan & Langkah Strategis.' },
+          { id: 'lo_pidana', name: '3. Legal Opinion Pidana / Ketenagakerjaan', ref: 'LEGAL OPINION PIDANA (BESERTA CONTOH).docx', basis: 'KUHP, KUHAP & UU Ketenagakerjaan', mode: 'opinion', sec1: 'I. FAKTA HUKUM & UNSUR PASAL', sec2: 'II. ANALISIS RISIKO & REKOMENDASI', anatomy: 'Posisi Kasus → Unsur Tindak Pidana / Ketenagakerjaan → Rekomendasi.' },
+          { id: 'banding', name: '4. Memori Banding / Kasasi / Verzet', ref: 'Folder 1–3 Upaya Hukum', basis: 'UU Kekuasaan Kehakiman & HIR / KUHAP', mode: 'court_gugatan', sec1: 'I. KEBERATAN ATAS PERTIMBANGAN HUKUM (JUDEX FACTI)', sec2: 'II. PETITUM UPAYA HUKUM', anatomy: 'Tenggang Waktu Upaya Hukum → Poin Keberatan Putusan → Analisis Kekeliruan Hukum → Petitum Membatalkan Putusan.' }
+        ]
+      }
+    };
+
     const KBBI_TYPOS = {
       'aktifitas':'aktivitas','analisa':'analisis','apotik':'apotek','antri':'antre','atlit':'atlet',
       'detil':'detail','diagnosa':'diagnosis','efektifitas':'efektivitas','ekstrim':'ekstrem',
@@ -504,15 +1022,20 @@
       'prima facie','bona fide','mala fide','status quo','due diligence','arbitration','workflow',
       'feedback','stakeholder','dashboard','framework','software','hardware','database','real-time',
       'best practice','key performance indicator','standard operating procedure','milestone','roadmap',
-      'deliverable','invoice','budget','workshop','online','offline','update','review','draft','typo'
+      'deliverable','invoice','budget','workshop','online','offline','update','review','draft','typo',
+      'obscuur libel','conservatoir beslag','dwangsom','ex aequo et bono','legal standing','hadhanah',
+      'tempus delicti','locus delicti','judex facti','actor sequitur forum rei'
     ];
 
-    let currentTab = 'general', currentTone = 'formal', rabItems = [], rabChart = null, pptSlides = [], slideIdx = 0;
+    let currentTab = 'legal', currentTone = 'formal', rabItems = [], rabChart = null, pptSlides = [], slideIdx = 0;
+    let evidenceList = [];
+    let legalRefDocs = [];
 
     window.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
       setupDrop();
       updateAiLabel();
+      initLegalStudio();
       initDefaultRab();
       generateProposal(true);
     });
@@ -524,11 +1047,17 @@
       el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border text-white text-xs font-bold shadow-xl ${bg}`;
       el.textContent = msg;
       c.appendChild(el);
-      setTimeout(() => el.remove(), 3000);
+      setTimeout(() => el.remove(), 3200);
     }
 
-    function escapeHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+    function escapeHtml(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
     function formatRp(n) { return 'Rp ' + Math.round(n || 0).toLocaleString('id-ID'); }
+    function formatDateId(iso) {
+      if (!iso) return '....................';
+      const d = new Date(iso + 'T00:00:00');
+      if (isNaN(d)) return iso;
+      return d.toLocaleDateString('id-ID', { day:'numeric', month:'long', year:'numeric' });
+    }
 
     // AI API Key Management
     function getAiKey() { try { return localStorage.getItem('doelpro_gemini_key') || ''; } catch (e) { return ''; } }
@@ -543,39 +1072,950 @@
       const k = document.getElementById('geminiKeyInput').value.trim();
       try { localStorage.setItem('doelpro_gemini_key', k); } catch (e) {}
       updateAiLabel(); closeAiModal();
-      showToast(k ? 'AI Gemini diaktifkan! Hasil akan ditulis ulang dengan AI penuh.' : 'Mode offline aktif.', 'success');
+      showToast(k ? 'AI Gemini diaktifkan! Siap menyempurnakan dokumen.' : 'Mode offline aktif.', 'success');
     }
     function clearAiKey() {
       try { localStorage.removeItem('doelpro_gemini_key'); } catch (e) {}
       document.getElementById('geminiKeyInput').value = '';
       updateAiLabel(); closeAiModal();
-      showToast('Kunci API dihapus. Kembali ke mode offline.', 'info');
+      showToast('Kunci API dihapus. Kembali ke mode template/lokal.', 'info');
     }
 
+    // Tab Navigation
     function switchTab(tab) {
       currentTab = tab;
-      ['tabBtnGeneral','tabBtnLegal','tabBtnProposal'].forEach(id => {
+      ['tabBtnLegal','tabBtnGeneral','tabBtnProposal'].forEach(id => {
         const b = document.getElementById(id);
         b.classList.remove('active');
         b.classList.add('text-[#e6e9da]');
       });
-      const activeId = tab === 'general' ? 'tabBtnGeneral' : tab === 'legal' ? 'tabBtnLegal' : 'tabBtnProposal';
+      const activeId = tab === 'legal' ? 'tabBtnLegal' : tab === 'general' ? 'tabBtnGeneral' : 'tabBtnProposal';
       document.getElementById(activeId).classList.add('active');
       document.getElementById(activeId).classList.remove('text-[#e6e9da]');
 
-      if (tab === 'proposal') {
-        document.getElementById('viewProcessor').classList.add('hidden');
-        document.getElementById('viewProposal').classList.remove('hidden');
-        setTimeout(renderRabChart, 60);
-      } else {
-        document.getElementById('viewProposal').classList.add('hidden');
-        document.getElementById('viewProcessor').classList.remove('hidden');
-        document.getElementById('modeBannerTitle').textContent = tab === 'legal' ? 'Mode Dokumen Hukum (Legal Drafting)' : 'Mode Dokumen Umum';
-        document.getElementById('modeBadge').textContent = tab === 'legal' ? 'HUKUM' : 'UMUM';
-        if (tab === 'legal') document.getElementById('writingStandard').value = 'Legal Drafting Standard';
+      document.getElementById('viewLegal').classList.toggle('hidden', tab !== 'legal');
+      document.getElementById('viewProcessor').classList.toggle('hidden', tab !== 'general');
+      document.getElementById('viewProposal').classList.toggle('hidden', tab !== 'proposal');
+      if (tab === 'proposal') setTimeout(renderRabChart, 60);
+    }
+
+    /* ==================== STUDIO DOKUMEN HUKUM LENGKAP ==================== */
+    function initLegalStudio() {
+      const today = new Date().toISOString().slice(0, 10);
+      document.getElementById('legDate').value = today;
+      document.getElementById('cPoaDate').value = today;
+
+      const catSel = document.getElementById('legalCat');
+      catSel.innerHTML = Object.entries(LEGAL_LIBRARY).map(([k, v]) => `<option value="${k}">${escapeHtml(v.name)}</option>`).join('');
+      onLegalCategoryChange(true);
+      fillLegalSample(true);
+      generateLegalDoc(true);
+    }
+
+    function onLegalCategoryChange(silent = false) {
+      const catKey = document.getElementById('legalCat').value;
+      const cat = LEGAL_LIBRARY[catKey];
+      const tplSel = document.getElementById('legalTpl');
+      tplSel.innerHTML = cat.templates.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('');
+      document.getElementById('p1Title').textContent = `Pihak I (${cat.p1Role})`;
+      document.getElementById('p2Title').textContent = `Pihak II (${cat.p2Role})`;
+      document.getElementById('legCourt').value = cat.defaultCourt;
+      document.getElementById('driveCategoryLink').href = cat.driveUrl;
+      document.getElementById('driveCategoryLinkText').textContent = `Sumber Drive: ${cat.name}`;
+      onLegalTemplateChange();
+      if (!silent) showToast(`Kategori beralih ke ${cat.name}`, 'info');
+    }
+
+    function onLegalTemplateChange() {
+      const cat = LEGAL_LIBRARY[document.getElementById('legalCat').value];
+      const tplId = document.getElementById('legalTpl').value;
+      const tpl = cat.templates.find(t => t.id === tplId) || cat.templates[0];
+      document.getElementById('tplBasisBadge').textContent = 'Dasar: ' + tpl.basis;
+      document.getElementById('tplDriveRef').textContent = tpl.ref;
+      document.getElementById('tplAnatomyDesc').textContent = 'Anatomi: ' + tpl.anatomy;
+      document.getElementById('legSubject').placeholder = tpl.name.replace(/^\d+\.\s*/, '');
+    }
+
+    function toggleCounselFields() {
+      document.getElementById('counselFields').classList.toggle('hidden', !document.getElementById('useCounsel').checked);
+    }
+
+    function fillLegalSample(silent = false) {
+      const cat = LEGAL_LIBRARY[document.getElementById('legalCat').value];
+      const s = cat.sample;
+      document.getElementById('legSubject').value = s.subject;
+      document.getElementById('legNumber').value = s.number;
+      document.getElementById('legValue').value = s.value || '';
+      document.getElementById('legCourt').value = cat.defaultCourt;
+      document.getElementById('p1Name').value = s.p1Name;
+      document.getElementById('p1Id').value = s.p1Id;
+      document.getElementById('p1Birth').value = s.p1Birth;
+      document.getElementById('p1Religion').value = s.p1Religion;
+      document.getElementById('p1Job').value = s.p1Job;
+      document.getElementById('p1Edu').value = s.p1Edu;
+      document.getElementById('p1Address').value = s.p1Address;
+      document.getElementById('p1Contact').value = s.p1Contact;
+      document.getElementById('p2Name').value = s.p2Name;
+      document.getElementById('p2Id').value = s.p2Id;
+      document.getElementById('p2Job').value = s.p2Job;
+      document.getElementById('p2Address').value = s.p2Address;
+
+      const hasCounsel = !!s.cName;
+      document.getElementById('useCounsel').checked = hasCounsel;
+      toggleCounselFields();
+      document.getElementById('cName').value = s.cName || '';
+      document.getElementById('cKta').value = s.cKta || '';
+      document.getElementById('cFirm').value = s.cFirm || '';
+      document.getElementById('cAddress').value = s.cAddress || '';
+
+      document.getElementById('legFacts').value = s.facts;
+      document.getElementById('legPetitum').value = s.petitum;
+      document.getElementById('legExtra').value = s.extra;
+      evidenceList = (s.evidence || []).map(x => ({ ...x }));
+      renderEvidenceRows();
+      if (!silent) {
+        generateLegalDoc(true);
+        showToast('Contoh kasus berhasil dimuat & disusun!');
       }
     }
 
+    function resetLegalForm() {
+      ['legNumber','legSubject','legValue','p1Name','p1Id','p1Birth','p1Religion','p1Job','p1Edu','p1Address','p1Contact','p2Name','p2Id','p2Job','p2Address','cName','cKta','cFirm','cAddress','legFacts','legPetitum','legExtra'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      legalRefDocs = []; renderLegalRefList();
+      evidenceList = [{ code: 'P-1', title: '', desc: '', stamp: 'Ya' }];
+      renderEvidenceRows();
+      generateLegalDoc(true);
+      showToast('Formulir identitas & perkara dikosongkan.', 'info');
+    }
+
+
+    // Shared real file extractor (PDF.js / Mammoth.js / Tesseract OCR / TXT)
+    async function extractTextFromUploadedFile(file, onProgress) {
+      const ext = (file.name.split('.').pop() || '').toLowerCase();
+      if (['txt','md','csv'].includes(ext)) {
+        return { text: (await file.text()).trim(), meta: 'Teks terbaca' };
+      }
+      if (ext === 'pdf' && typeof pdfjsLib !== 'undefined') {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+        const pages = [];
+        for (let p = 1; p <= pdf.numPages; p++) {
+          if (onProgress) onProgress(`Membaca halaman ${p}/${pdf.numPages}...`);
+          const pg = await pdf.getPage(p);
+          const tc = await pg.getTextContent();
+          let lines = [], cur = '', lastY = null;
+          for (const it of tc.items) {
+            const y = it.transform ? it.transform[5] : null;
+            if (lastY !== null && y !== null && Math.abs(y - lastY) > 6) {
+              if (cur.trim()) lines.push(cur.trim());
+              cur = it.str;
+            } else {
+              cur += (cur && !cur.endsWith(' ') && !it.str.startsWith(' ') ? ' ' : '') + it.str;
+            }
+            if (y !== null) lastY = y;
+          }
+          if (cur.trim()) lines.push(cur.trim());
+          pages.push(lines.join('\n'));
+        }
+        return { text: pages.join('\n\n').trim(), meta: `PDF · ${pdf.numPages} hal` };
+      }
+      if (ext === 'docx' && typeof mammoth !== 'undefined') {
+        const r = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
+        return { text: (r.value || '').trim(), meta: 'Word (.docx)' };
+      }
+      if (['jpg','jpeg','png','webp'].includes(ext) && typeof Tesseract !== 'undefined') {
+        if (onProgress) onProgress('Menjalankan OCR gambar...');
+        const r = await Tesseract.recognize(file, 'ind+eng');
+        return { text: (r.data.text || '').trim(), meta: 'OCR Gambar' };
+      }
+      throw new Error('Format file belum didukung.');
+    }
+
+    async function handleLegalRefFiles(fileList) {
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
+      for (const file of files) {
+        const id = 'ref_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+        legalRefDocs.push({ id, name: file.name, text: '', meta: 'Memproses...', words: 0, loading: true });
+        renderLegalRefList();
+        try {
+          const res = await extractTextFromUploadedFile(file, (msg) => {
+            const item = legalRefDocs.find(x => x.id === id);
+            if (item) { item.meta = msg; renderLegalRefList(); }
+          });
+          const item = legalRefDocs.find(x => x.id === id);
+          if (item) {
+            item.text = res.text;
+            item.meta = res.meta;
+            item.words = res.text ? res.text.split(/\s+/).length : 0;
+            item.loading = false;
+          }
+          showToast(`Dokumen sumber "${file.name}" siap diolah AI!`);
+        } catch (err) {
+          legalRefDocs = legalRefDocs.filter(x => x.id !== id);
+          showToast(`Gagal membaca "${file.name}": ${err.message}`, 'error');
+        }
+        renderLegalRefList();
+      }
+    }
+
+    function removeLegalRefDoc(id) {
+      legalRefDocs = legalRefDocs.filter(x => x.id !== id);
+      renderLegalRefList();
+    }
+
+    function renderLegalRefList() {
+      const box = document.getElementById('legalRefList');
+      if (!box) return;
+      if (!legalRefDocs.length) {
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = legalRefDocs.map(doc => `
+        <div class="flex items-center justify-between gap-2 bg-white border border-[#d6d3c4] rounded-lg px-2.5 py-1.5 text-[11px]">
+          <div class="min-w-0">
+            <p class="font-bold text-[#1c2419] truncate">${escapeHtml(doc.name)}</p>
+            <p class="text-[10px] ${doc.loading ? 'text-amber-700' : 'text-emerald-800'}">${escapeHtml(doc.meta)}${doc.loading ? '' : ` · ${doc.words} kata`}</p>
+          </div>
+          <button type="button" onclick="removeLegalRefDoc('${doc.id}')" class="text-rose-600 font-bold text-sm px-1">×</button>
+        </div>
+      `).join('');
+    }
+
+    async function handleEvidenceFile(idx, inputEl) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file || !evidenceList[idx]) return;
+      evidenceList[idx].fileName = file.name;
+      evidenceList[idx].fileMeta = 'Membaca...';
+      renderEvidenceRows();
+      try {
+        const res = await extractTextFromUploadedFile(file);
+        evidenceList[idx].fileText = res.text;
+        evidenceList[idx].fileWords = res.text ? res.text.split(/\s+/).length : 0;
+        evidenceList[idx].fileMeta = `${res.meta} · ${evidenceList[idx].fileWords} kata`;
+        if (!evidenceList[idx].title.trim()) {
+          evidenceList[idx].title = file.name.replace(/\.[^.]+$/, '');
+        }
+        showToast(`Lampiran bukti "${file.name}" berhasil dibaca!`);
+      } catch (err) {
+        evidenceList[idx].fileName = '';
+        evidenceList[idx].fileMeta = '';
+        showToast(`Gagal membaca lampiran bukti: ${err.message}`, 'error');
+      }
+      renderEvidenceRows();
+    }
+
+    function clearEvidenceFile(idx) {
+      if (!evidenceList[idx]) return;
+      evidenceList[idx].fileName = '';
+      evidenceList[idx].fileText = '';
+      evidenceList[idx].fileMeta = '';
+      evidenceList[idx].fileWords = 0;
+      renderEvidenceRows();
+    }
+
+    function renderEvidenceRows() {
+      const box = document.getElementById('evidenceRows');
+      box.innerHTML = evidenceList.map((ev, i) => `
+        <div class="bg-white p-2 rounded-lg border border-[#d6d3c4] space-y-1.5">
+          <div class="grid grid-cols-12 gap-1.5 items-center">
+            <input value="${escapeHtml(ev.code)}" onchange="updateEvidence(${i},'code',this.value)" placeholder="P-${i+1}" class="col-span-2 rounded border border-[#d6d3c4] px-1.5 py-1 text-[11px] font-bold text-center">
+            <input value="${escapeHtml(ev.title)}" onchange="updateEvidence(${i},'title',this.value)" placeholder="Nama / Jenis Bukti" class="col-span-4 rounded border border-[#d6d3c4] px-1.5 py-1 text-[11px]">
+            <input value="${escapeHtml(ev.desc)}" onchange="updateEvidence(${i},'desc',this.value)" placeholder="Keterangan" class="col-span-3 rounded border border-[#d6d3c4] px-1.5 py-1 text-[11px]">
+            <select onchange="updateEvidence(${i},'stamp',this.value)" class="col-span-2 rounded border border-[#d6d3c4] px-1 py-1 text-[10px] bg-[#f8f7f2]">
+              <option value="Ya" ${ev.stamp==='Ya'?'selected':''}>Meterai</option>
+              <option value="Tidak" ${ev.stamp==='Tidak'?'selected':''}>Non-Mtr</option>
+            </select>
+            <button type="button" onclick="removeEvidenceRow(${i})" class="col-span-1 text-rose-600 font-bold text-xs text-center">×</button>
+          </div>
+          <div class="flex items-center justify-between gap-2 text-[10px] pl-1">
+            <label class="cursor-pointer inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#f4f6ef] hover:bg-[#e5ebd9] border border-[#c5cdb5] text-[#27351e] font-bold">
+              <span>📎 ${ev.fileName ? 'Ganti File' : 'Lampirkan File'}</span>
+              <input type="file" accept=".pdf,.docx,.doc,.jpg,.jpeg,.png,.txt,.md" class="hidden" onchange="handleEvidenceFile(${i}, this)">
+            </label>
+            ${ev.fileName ? `<div class="flex items-center gap-1.5 min-w-0 text-emerald-800 font-semibold"><span class="truncate">✓ ${escapeHtml(ev.fileName)} (${escapeHtml(ev.fileMeta || '')})</span><button type="button" onclick="clearEvidenceFile(${i})" class="text-rose-600 font-bold">×</button></div>` : `<span class="text-slate-400 italic">PDF / DOCX / JPG / TXT (opsional)</span>`}
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('legStatEvidence').textContent = evidenceList.filter(x => x.title.trim()).length;
+    }
+    function addEvidenceRow() {
+      const catKey = document.getElementById('legalCat').value;
+      const prefix = catKey === 'contract' || catKey === 'agraria' || catKey === 'opinion_upaya' ? 'L' : catKey === 'pn_pidana' ? 'T' : 'P';
+      evidenceList.push({ code: `${prefix}-${evidenceList.length + 1}`, title: '', desc: '', stamp: 'Ya' });
+      renderEvidenceRows();
+    }
+    function removeEvidenceRow(i) {
+      evidenceList.splice(i, 1);
+      renderEvidenceRows();
+    }
+    function updateEvidence(i, k, v) {
+      evidenceList[i][k] = v;
+      document.getElementById('legStatEvidence').textContent = evidenceList.filter(x => x.title.trim()).length;
+    }
+
+    function applyLegalTypography() {
+      const el = document.getElementById('legalPrintArea');
+      el.style.fontFamily = document.getElementById('legFont').value;
+      el.style.fontSize = document.getElementById('legSize').value + 'pt';
+      el.style.lineHeight = document.getElementById('legSpacing').value;
+    }
+
+    function gatherLegalData() {
+      const cat = LEGAL_LIBRARY[document.getElementById('legalCat').value];
+      const tpl = cat.templates.find(t => t.id === document.getElementById('legalTpl').value) || cat.templates[0];
+      return {
+        cat, tpl,
+        city: document.getElementById('legCity').value.trim() || 'Jakarta',
+        dateText: formatDateId(document.getElementById('legDate').value),
+        number: document.getElementById('legNumber').value.trim(),
+        court: document.getElementById('legCourt').value.trim() || cat.defaultCourt,
+        subject: document.getElementById('legSubject').value.trim() || tpl.name.replace(/^\d+\.\s*/, ''),
+        value: Number(document.getElementById('legValue').value) || 0,
+        p1: {
+          name: document.getElementById('p1Name').value.trim() || `[Nama ${cat.p1Role}]`,
+          id: document.getElementById('p1Id').value.trim(),
+          birth: document.getElementById('p1Birth').value.trim(),
+          religion: document.getElementById('p1Religion').value.trim(),
+          job: document.getElementById('p1Job').value.trim(),
+          edu: document.getElementById('p1Edu').value.trim(),
+          address: document.getElementById('p1Address').value.trim() || '[Alamat Lengkap]',
+          contact: document.getElementById('p1Contact').value.trim()
+        },
+        p2: {
+          name: document.getElementById('p2Name').value.trim() || `[Nama ${cat.p2Role}]`,
+          id: document.getElementById('p2Id').value.trim(),
+          job: document.getElementById('p2Job').value.trim(),
+          address: document.getElementById('p2Address').value.trim() || '[Alamat Lengkap]'
+        },
+        useCounsel: document.getElementById('useCounsel').checked && !!document.getElementById('cName').value.trim(),
+        counsel: {
+          name: document.getElementById('cName').value.trim(),
+          kta: document.getElementById('cKta').value.trim(),
+          firm: document.getElementById('cFirm').value.trim(),
+          poaDate: formatDateId(document.getElementById('cPoaDate').value),
+          address: document.getElementById('cAddress').value.trim()
+        },
+        facts: document.getElementById('legFacts').value.trim().split(/\r?\n/).map(s => s.trim()).filter(Boolean),
+        petitum: document.getElementById('legPetitum').value.trim().split(/\r?\n/).map(s => s.trim()).filter(Boolean),
+        extra: document.getElementById('legExtra').value.trim(),
+        evidence: evidenceList.filter(x => x.title.trim())
+      };
+    }
+
+    function idRow(label, val) {
+      if (!val) return '';
+      return `<tr><td style="width:28%;"><strong>${escapeHtml(label)}</strong></td><td style="width:3%;">:</td><td>${escapeHtml(val)}</td></tr>`;
+    }
+
+
+    /* ==================== REAL MASTER DRIVE TEMPLATE BUILDERS (v5.1) ====================
+       Wording, sections, clauses, legal articles, checklists & signature blocks are pulled
+       directly from the actual .docx/.doc master files in Google Drive folder:
+       1aINoThTXGNRXHASZ2hU0ji2qo1oeQz2Y (SURAT PRAKTEK PERSIDANGAN LENGKAP)
+    ===================================================================================== */
+    function renderLinesAsOl(arr, fallback) {
+      if (!arr || !arr.length) return `<p><em>${fallback}</em></p>`;
+      return `<ol>${arr.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ol>`;
+    }
+
+    function renderMasterDocumentHtml(d) {
+      const e = escapeHtml;
+      const valRp = d.value > 0 ? formatRp(d.value) : 'Rp ....................';
+      const counselIntro = d.useCounsel
+        ? `<p>${e(d.counsel.name)}${d.counsel.kta ? ` (KTA/NIA: ${e(d.counsel.kta)})` : ''}, Pengacara/Advokat/Penasehat Hukum pada <strong>${e(d.counsel.firm || 'Kantor Hukum')}</strong>, berkantor di ${e(d.counsel.address || d.city)}, berdasarkan Surat Kuasa Khusus tertanggal ${e(d.counsel.poaDate)}, bertindak untuk dan atas nama serta mewakili:</p>`
+        : `<p>Yang bertanda tangan di bawah ini:</p>`;
+
+      const p1Tbl = `<table class="no-border">${idRow('Nama Lengkap', d.p1.name)}${idRow('NIK / Identitas', d.p1.id)}${idRow('Tempat / Tgl Lahir', d.p1.birth)}${idRow('Agama', d.p1.religion)}${idRow('Pekerjaan / Jabatan', d.p1.job)}${idRow('Pendidikan', d.p1.edu)}${idRow('Alamat Lengkap', d.p1.address)}${idRow('No. Telepon / Email', d.p1.contact)}</table>`;
+      const p2Tbl = `<table class="no-border">${idRow('Nama / Badan Hukum', d.p2.name)}${idRow('NIK / Identitas', d.p2.id)}${idRow('Pekerjaan / Kedudukan', d.p2.job)}${idRow('Alamat Lengkap', d.p2.address)}</table>`;
+      const evTbl = d.evidence.length
+        ? `<table><thead><tr><th style="width:10%;text-align:center;">Nomor</th><th style="width:45%;">Alat Bukti / Dokumen</th><th style="width:20%;text-align:center;">Kode Bukti</th><th style="width:25%;">Keterangan / Meterai</th></tr></thead><tbody>${d.evidence.map((ev,i) => `<tr><td style="text-align:center;">${i+1}</td><td>${e(ev.title)}</td><td style="text-align:center;"><strong>${e(ev.code)}</strong></td><td>${e(ev.desc || '-')} (${e(ev.stamp === 'Ya' ? 'Bermeterai' : 'Non-Meterai')})</td></tr>`).join('')}</tbody></table>`
+        : '';
+
+      const tid = d.tpl.id;
+
+      // 1. PN PERDATA — GUGATAN PMH (Master: 1. Gugatan Perbuatan Melawan Hukum.docx)
+      if (tid === 'pmh') {
+        return `
+          <p style="text-align:right;">${e(d.city)}, ${e(d.dateText)}</p>
+          <table class="no-border">
+            ${d.number ? idRow('Nomor', d.number) : ''}
+            ${idRow('Perihal', d.subject || 'Gugatan Perbuatan Melawan Hukum')}
+            ${idRow('Lampiran', d.useCounsel ? 'Surat Kuasa Khusus' : (d.evidence.length ? `${d.evidence.length} berkas` : '-'))}
+          </table>
+          <p>Kepada Yang Terhormat:<br><strong>Ketua ${e(d.court)}</strong><br>di ${e(d.city)}</p>
+          <p>Dengan Hormat,</p>
+          ${counselIntro}
+          ${p1Tbl}
+          <p>Yang selanjutnya mohon disebut sebagai <strong>PENGGUGAT</strong>.</p>
+          <p>Dengan ini mengajukan gugatan melawan:</p>
+          ${p2Tbl}
+          <p>Yang selanjutnya disebut sebagai <strong>TERGUGAT</strong>.</p>
+          <p>Adapun mengenai duduk perkaranya adalah sebagai berikut:</p>
+          ${renderLinesAsOl(d.facts, 'Isi kronologi fakta & unsur Perbuatan Melawan Hukum (Pasal 1365 KUHPerdata)...')}
+          <p>Bahwa akibat perbuatan Tergugat tersebut di atas yang mengakibatkan Penggugat menderita kerugian karena tidak dapat menikmati apa yang menjadi haknya, maka berdasarkan ketentuan <strong>Pasal 1365 KUHPerdata</strong>, Tergugat wajib membayar ganti rugi${d.value > 0 ? ` sebesar <strong>${valRp}</strong>` : ''}.</p>
+          ${d.extra ? `<p>Bahwa ${e(d.extra)}</p>` : `<p>Bahwa mengingat adanya kekhawatiran Tergugat akan mengalihkan objek sengketa, maka dapat kiranya Pengadilan meletakkan sita jaminan (<em>conservatoir beslag / revindikatoir beslag</em>) atas objek sengketa tersebut.</p>`}
+          <p>Bahwa karena gugatan Penggugat ini didasarkan pada bukti-bukti yang autentik sebagaimana disyaratkan oleh <strong>Pasal 180 HIR</strong>, maka dapat kiranya dijatuhkan putusan yang dapat dijalankan terlebih dahulu (<em>uitvoerbaar bij voorraad</em>) walaupun ada bantahan, banding, ataupun kasasi.</p>
+          ${evTbl ? `<h3>Bukti Awal / Lampiran:</h3>${evTbl}` : ''}
+          <p>Maka, berdasarkan hal-hal yang terurai pada posita di atas, dapat kiranya Pengadilan menjatuhkan putusan sebagai berikut:</p>
+          <h3>PRIMAIR</h3>
+          ${renderLinesAsOl(d.petitum, 'Menerima dan mengabulkan gugatan Penggugat seluruhnya;')}
+          <h3>SUBSIDAIR</h3>
+          <p>Seandainya Pengadilan berpendapat lain, mohon putusan yang seadil-adilnya (<em>ex aequo et bono</em>).</p>
+          <p style="text-align:right;margin-top:20px;">Hormat Kami,<br>${e(d.useCounsel ? 'Kuasa Hukum Penggugat' : 'Penggugat')},<br><br><br><strong><u>${e(d.useCounsel ? d.counsel.name : d.p1.name)}</u></strong></p>`;
+      }
+
+      // 2. PN PERDATA — GUGATAN WANPRESTASI (Master: 2. Gugatan Inkar Janji.docx)
+      if (tid === 'wanprestasi' || tid === 'hutang') {
+        return `
+          <p style="text-align:right;">${e(d.city)}, ${e(d.dateText)}</p>
+          <table class="no-border">${d.number ? idRow('Nomor', d.number) : ''}${idRow('Perihal', d.subject)}</table>
+          <p>Kepada Yang Terhormat:<br><strong>Ketua ${e(d.court)}</strong><br>di ${e(d.city)}</p>
+          <p>Dengan Hormat,</p>
+          ${counselIntro}
+          ${p1Tbl}
+          <p>Dalam hal ini ${d.useCounsel ? 'telah memilih tempat kediaman hukum (domisili) di kantor kuasanya tersebut di atas ' : ''}hendak menandatangani dan memajukan surat gugat ini, selanjutnya akan disebut <strong>PENGGUGAT</strong>.</p>
+          <p>Dengan ini Penggugat hendak mengajukan gugatan terhadap:</p>
+          ${p2Tbl}
+          <p>Selanjutnya akan disebut <strong>TERGUGAT</strong>.</p>
+          <p>Adapun mengenai duduk persoalannya adalah sebagai berikut:</p>
+          ${renderLinesAsOl(d.facts, 'Uraikan perjanjian, nilai kontrak, kewajiban jatuh tempo, dan somasi...')}
+          <p>Bahwa atas kelalaian Tergugat tersebut, oleh Penggugat telah dilakukan teguran-teguran dan memberikan somasi kepada Tergugat, akan tetapi Tergugat tidak mengindahkannya sehingga telah terjadi <strong>wanprestasi (ingkar janji)</strong>${d.value > 0 ? ` dengan nilai kerugian sebesar <strong>${valRp}</strong>` : ''}.</p>
+          ${d.extra ? `<p>Bahwa ${e(d.extra)}</p>` : ''}
+          ${evTbl ? `<h3>Bukti / Rincian Pembayaran:</h3>${evTbl}` : ''}
+          <p>Maka berdasarkan segala apa yang terurai di atas, Penggugat mohon dengan hormat sudilah kiranya ${e(d.court)} berkenan memutuskan:</p>
+          <h3>PRIMAIR :</h3>
+          ${renderLinesAsOl(d.petitum, 'Menerima dan mengabulkan gugatan Penggugat seluruhnya;')}
+          <h3>SUBSIDAIR :</h3>
+          <p>Seandainya Pengadilan berpendapat lain, mohon putusan yang seadil-adilnya (<em>ex aequo et bono</em>).</p>
+          <p style="text-align:right;margin-top:20px;">Hormat Kami,<br>${e(d.useCounsel ? 'Kuasa Hukum Penggugat' : 'Penggugat')},<br><br><br><strong><u>${e(d.useCounsel ? d.counsel.name : d.p1.name)}</u></strong></p>`;
+      }
+
+      // 3. PN PERDATA — INVENTARIS ALAT BUKTI (Master: 7. Inventaris Alat Bukti.docx)
+      if (tid === 'alat_bukti') {
+        return `
+          <h1 style="text-align:center;">INVENTARIS ALAT BUKTI</h1>
+          <p style="text-align:right;">${e(d.city)}, ${e(d.dateText)}</p>
+          <table class="no-border">${idRow('PERIHAL', d.subject || 'Alat Bukti Penggugat dalam Perkara Perdata')}${idRow('Nomor', d.number || '..../Pdt.G/2026/PN....')}</table>
+          <p>Kepada Yth.<br><strong>Majelis Hakim ${e(d.court)}</strong><br>di ${e(d.city)}</p>
+          <p>Dengan hormat,</p>
+          <p>Perkenankanlah bersama ini <strong>${e(d.p1.name)}</strong> (${e(d.cat.p1Role)}) melawan <strong>${e(d.p2.name)}</strong> (${e(d.cat.p2Role)}) menyampaikan Daftar Bukti dalam perkara perdata Nomor: <strong>${e(d.number || '....................')}</strong>, sebagai berikut:</p>
+          ${evTbl || '<p><em>Tambahkan daftar alat bukti pada panel kiri.</em></p>'}
+          ${d.facts.length ? `<h3>Keterangan Tambahan:</h3>${renderLinesAsOl(d.facts, '')}` : ''}
+          <p>Adapun seluruh dokumen-dokumen tertulis yang kami ajukan tersebut di atas telah lunas bea meterai dengan cara pemeteraian di kantor pos sebagaimana ditentukan ketentuan Bea Meterai yang berlaku (UU No. 10 Tahun 2020 tentang Bea Meterai).</p>
+          <p style="text-align:right;margin-top:20px;">Hormat Kami,<br>${e(d.useCounsel ? 'Kuasa Hukum Penggugat' : 'Penggugat')},<br><br><br><strong><u>${e(d.useCounsel ? d.counsel.name : d.p1.name)}</u></strong></p>`;
+      }
+
+      // 4. PN PIDANA — SURAT KUASA KHUSUS (Master: 1. SURAT KUASA HUKUM.docx)
+      if (tid === 'sk_pidana' || tid === 'tun_sk') {
+        const recvName = d.useCounsel ? d.counsel.name : d.p2.name;
+        const recvId = d.useCounsel ? d.counsel.kta : d.p2.id;
+        const recvAddr = d.useCounsel ? d.counsel.address : d.p2.address;
+        const recvFirm = d.useCounsel ? d.counsel.firm : d.p2.job;
+        return `
+          <div style="text-align:center;border-bottom:3px double #182214;padding-bottom:10px;margin-bottom:14px;">
+            <p style="text-align:center;font-weight:800;letter-spacing:0.12em;">${e((recvFirm || 'KANTOR HUKUM / ADVOKAT').toUpperCase())}</p>
+            <p style="text-align:center;font-size:0.88em;">${e(recvAddr || d.city)}</p>
+          </div>
+          <table class="no-border">${idRow('Nomor', d.number || '0075/SKK/2026')}${idRow('Hal', d.subject || 'Surat Kuasa Khusus')}</table>
+          <h1>SURAT KUASA KHUSUS</h1>
+          <p>Yang bertanda tangan di bawah ini:</p>
+          ${p1Tbl}
+          <p>Yang dalam hal ini memilih tempat kediaman hukum (domisili) di kantor kuasanya yang tersebut di bawah ini, yang selanjutnya disebut sebagai <strong>PEMBERI KUASA</strong>.</p>
+          <p>Dengan ini menerangkan/menyatakan memberikan kuasa kepada:</p>
+          <table class="no-border">${idRow('Nama', recvName)}${idRow('Pekerjaan', 'Advokat / Penasehat Hukum')}${idRow('No. ID / KTA', recvId)}${idRow('Alamat Kantor', recvAddr)}</table>
+          <p>Selanjutnya disebut sebagai <strong>PENERIMA KUASA</strong>.</p>
+          <p style="text-align:center;font-weight:800;letter-spacing:0.18em;margin:10px 0;">KHUSUS</p>
+          ${d.facts.length ? renderLinesAsOl(d.facts, '') : `<p>Untuk bertindak untuk dan atas nama Pemberi Kuasa sehubungan dengan perkara ${e(d.subject)} pada <strong>${e(d.court)}</strong>.</p>`}
+          <p>Untuk itu Penerima Kuasa diberi hak untuk:</p>
+          ${d.petitum.length ? renderLinesAsOl(d.petitum, '') : `<ol><li>Menghadap dan menghadiri semua sidang pada ${e(d.court)}, menghadap semua instansi pemerintah, kepolisian, kejaksaan, serta pejabat-pejabat lain yang berwenang.</li><li>Membuat, menerima, mengajukan, dan menandatangani surat-surat, permohonan, akta-akta, mengajukan saksi atau menolak saksi, memberi keterangan, dan membaca berkas perkara.</li><li>Membuat dan mengajukan pembelaan/eksepsi/duplik dan mengambil segala tindakan hukum yang dibenarkan oleh hukum yang berlaku dan dianggap perlu serta berguna bagi kepentingan Pemberi Kuasa.</li></ol>`}
+          <p>Kuasa ini diberikan dengan hak <strong>substitusi</strong>.</p>
+          <p style="text-align:right;margin-top:16px;">${e(d.city)}, ${e(d.dateText)}</p>
+          <table class="sig-table">
+            <tr>
+              <td style="width:50%;"><strong>Penerima Kuasa</strong><br><br><br><br><strong><u>${e(recvName)}</u></strong>${recvId ? `<br><span style="font-size:0.85em;">ID. ${e(recvId)}</span>` : ''}</td>
+              <td style="width:50%;"><strong>Pemberi Kuasa</strong><br><br><span style="font-size:0.8em;color:#64748b;">Materai Rp10.000</span><br><br><strong><u>${e(d.p1.name)}</u></strong></td>
+            </tr>
+          </table>`;
+      }
+
+      // 5. CONTRACT DRAFTING — PKS / MoA (Master: Salinan PERJANJIAN KERJASAMA (PKS).docx)
+      if (tid === 'pks' || tid === 'mou') {
+        const titleTxt = tid === 'mou' ? 'NOTA KESEPAHAMAN (MEMORANDUM OF UNDERSTANDING)' : 'MEMORANDUM OF AGREEMENT / PERJANJIAN PELAKSANAAN KERJA SAMA';
+        return `
+          <div style="text-align:center;border-bottom:3px double #182214;padding-bottom:10px;margin-bottom:14px;">
+            <h1>${titleTxt}</h1>
+            <p style="text-align:center;">Nomor: <strong>${e(d.number || '.../PKS/2026')}</strong></p>
+          </div>
+          <p>Pada hari ini, bertempat di <strong>${e(d.city)}</strong>, tanggal <strong>${e(d.dateText)}</strong>, telah dibuat dan ditandatangani Perjanjian ini oleh dan antara:</p>
+          <h3>I. PIHAK PERTAMA</h3>
+          ${p1Tbl}
+          <p>Bertindak untuk dan atas nama tersebut, selanjutnya disebut <strong>"PIHAK PERTAMA"</strong>.</p>
+          <h3>II. PIHAK KEDUA</h3>
+          ${p2Tbl}
+          <p>Bertindak untuk dan atas nama tersebut, selanjutnya disebut <strong>"PIHAK KEDUA"</strong>.</p>
+          <p>PIHAK PERTAMA dan PIHAK KEDUA secara bersama-sama selanjutnya disebut <strong>"PARA PIHAK"</strong>. PARA PIHAK terlebih dahulu menerangkan:</p>
+          <h2>MENIMBANG</h2>
+          <ol>
+            <li>bahwa PIHAK PERTAMA memiliki kompetensi, pengalaman, sumber daya, dan kapasitas terkait objek kerja sama;</li>
+            <li>bahwa PIHAK KEDUA memiliki kompetensi, pengalaman, sumber daya, dan kapasitas untuk melaksanakan objek kerja sama;</li>
+            <li>bahwa PARA PIHAK sepakat melaksanakan kerja sama berdasarkan prinsip itikad baik, profesionalitas, transparansi, akuntabilitas, dan kepatuhan hukum.</li>
+          </ol>
+          <h2>PASAL 1 — DEFINISI &amp; OBJEK PERJANJIAN</h2>
+          <p>Objek Perjanjian adalah: <strong>${e(d.subject)}</strong>. Segala pengertian <em>Deliverables</em>, Hari Kerja, dan Keadaan Kahar merujuk pada ketentuan Perjanjian ini beserta seluruh lampirannya.</p>
+          <h2>PASAL 2 — RUANG LINGKUP PEKERJAAN &amp; KESEPAKATAN</h2>
+          ${renderLinesAsOl(d.facts, 'Isi ruang lingkup pekerjaan, jadwal, dan target deliverables...')}
+          <h2>PASAL 3 — NILAI PERJANJIAN &amp; MEKANISME PEMBAYARAN</h2>
+          <p>Nilai keseluruhan pelaksanaan Program berdasarkan Perjanjian ini adalah sebesar <strong>${valRp}</strong>. Pembayaran dilakukan melalui rekening resmi yang disepakati PARA PIHAK dan ketentuan perpajakan dilaksanakan sesuai peraturan perundang-undangan yang berlaku.</p>
+          <h2>PASAL 4 — HAK, KEWAJIBAN, KERAHASIAAN &amp; HKI</h2>
+          <p>PARA PIHAK wajib menjaga kerahasiaan seluruh informasi dan data pribadi yang diperoleh selama pelaksanaan Perjanjian dan tidak boleh diberikan kepada pihak ketiga tanpa persetujuan tertulis, kecuali diwajibkan berdasarkan hukum.</p>
+          <h2>PASAL 5 — WANPRESTASI, GANTI KERUGIAN &amp; KEADAAN KAHAR</h2>
+          ${renderLinesAsOl(d.petitum, 'Isi ketentuan tambahan, force majeure, dan sanksi wanprestasi...')}
+          <h2>PASAL 6 — PENYELESAIAN PERSELISIHAN &amp; HUKUM YANG BERLAKU</h2>
+          <p>Setiap perselisihan wajib terlebih dahulu diselesaikan melalui musyawarah untuk mufakat. Apabila tidak tercapai kesepakatan, PARA PIHAK memilih domisili hukum yang tetap dan umum pada <strong>${e(d.court)}</strong>. Perjanjian ini tunduk pada hukum Republik Indonesia.</p>
+          <h2>PASAL 7 — KETENTUAN PENUTUP</h2>
+          <p>${e(d.extra || 'Perjanjian dibuat dalam 2 (dua) rangkap asli bermeterai cukup yang masing-masing mempunyai kekuatan hukum yang sama, serta berlaku sejak tanggal ditandatangani PARA PIHAK.')}</p>
+          ${evTbl ? `<h2>LAMPIRAN PERJANJIAN</h2>${evTbl}` : ''}
+          <table class="sig-table" style="margin-top:20px;">
+            <tr>
+              <td style="width:50%;"><strong>PIHAK PERTAMA</strong><br><br><span style="font-size:0.8em;color:#64748b;">Materai Rp10.000</span><br><br><strong><u>${e(d.p1.name)}</u></strong><br><span style="font-size:0.85em;">${e(d.p1.job)}</span></td>
+              <td style="width:50%;"><strong>PIHAK KEDUA</strong><br><br><span style="font-size:0.8em;color:#64748b;">Materai Rp10.000</span><br><br><strong><u>${e(d.p2.name)}</u></strong><br><span style="font-size:0.85em;">${e(d.p2.job)}</span></td>
+            </tr>
+          </table>`;
+      }
+
+      // 6. PENGADILAN AGAMA — CERAI GUGAT (Master: 06. Cerai Gugat.docx)
+      if (tid === 'cerai_gugat' || tid === 'cerai_talak') {
+        const isTalak = tid === 'cerai_talak';
+        return `
+          <p style="text-align:right;">${e(d.city)}, ${e(d.dateText)}</p>
+          <p><strong>Perihal : ${e(d.subject || (isTalak ? 'Permohonan Cerai Talak' : 'Cerai Gugat'))}</strong></p>
+          <p>Kepada<br><strong>Yth. Ketua ${e(d.court)}</strong><br>di ${e(d.city)}</p>
+          <p><em>Assalamu'alaikum Wr. Wb.</em></p>
+          <p>Dengan hormat, perkenankan saya yang bertanda tangan di bawah ini:</p>
+          ${p1Tbl}
+          <p>yang selanjutnya disebut sebagai <strong>${isTalak ? 'PEMOHON' : 'PENGGUGAT'}</strong>;</p>
+          <p>Dengan ini mengajukan ${isTalak ? 'permohonan cerai talak terhadap istri saya' : 'gugat cerai terhadap suami saya'}:</p>
+          ${p2Tbl}
+          <p>yang selanjutnya disebut sebagai <strong>${isTalak ? 'TERMOHON' : 'TERGUGAT'}</strong>;</p>
+          <p>Adapun Duduk Persoalannya adalah sebagai berikut:</p>
+          ${renderLinesAsOl(d.facts, 'Isi riwayat pernikahan (KUA, Akta Nikah), anak, dan kronologi perselisihan...')}
+          <p>Bahwa ${isTalak ? 'Pemohon' : 'Penggugat'} sudah berusaha mempertahankan keutuhan rumah tangga dengan meminta bantuan kepada orang tua, kerabat, dan pemuka agama akan tetapi usaha tersebut tidak berhasil;</p>
+          <p>Bahwa ${isTalak ? 'Pemohon' : 'Penggugat'} sudah tidak sanggup lagi menjalani rumah tangga dengan ${isTalak ? 'Termohon' : 'Tergugat'}, karena dirasakan lebih banyak <em>madharat</em>-nya daripada manfaatnya, sehingga tidak ada harapan lagi untuk membina rumah tangga yang rukun dan harmonis;</p>
+          ${evTbl ? `<h3>Bukti Pendukung:</h3>${evTbl}` : ''}
+          <p>Bahwa berdasarkan hal-hal tersebut di atas, ${isTalak ? 'Pemohon' : 'Penggugat'} mohon kepada Ketua ${e(d.court)}, agar menerima, memeriksa, mengadili dan menjatuhkan putusan sebagai berikut:</p>
+          ${renderLinesAsOl(d.petitum, 'Mengabulkan gugatan Penggugat; Menjatuhkan talak satu ba’in sughra; Menetapkan biaya perkara menurut hukum.')}
+          ${d.extra ? `<p><em>${e(d.extra)}</em></p>` : ''}
+          <p>Demikian atas terkabulnya ${isTalak ? 'permohonan' : 'gugatan'} ini, kami menyampaikan terima kasih. <em>Wassalamu'alaikum Wr. Wb.</em></p>
+          <p style="text-align:right;margin-top:20px;">Hormat ${isTalak ? 'Pemohon' : 'Penggugat'},<br><br><br><strong><u>${e(d.useCounsel ? d.counsel.name : d.p1.name)}</u></strong></p>`;
+      }
+
+      // 7. PTUN — GUGATAN KTUN (Master: 01 Gugatan Tanpa Kuasa Hukum.doc)
+      if (tid === 'tun_gugatan') {
+        return `
+          <p style="text-align:right;">${e(d.city)}, ${e(d.dateText)}</p>
+          <p><strong>Perihal : ${e(d.subject || 'Gugatan Tata Usaha Negara')}</strong></p>
+          <p>Kepada Yth.:<br><strong>Ketua ${e(d.court)}</strong><br>di ${e(d.city)}</p>
+          <p>Dengan hormat,</p>
+          ${counselIntro}
+          ${p1Tbl}
+          <p>Selanjutnya disebut sebagai <strong>PENGGUGAT</strong>.</p>
+          <p>Mengajukan Gugatan Tata Usaha Negara Terhadap:</p>
+          ${p2Tbl}
+          <p>Selanjutnya disebut sebagai <strong>TERGUGAT</strong>.</p>
+          <h2>I. OBJEK SENGKETA</h2>
+          <p>Bahwa yang menjadi Objek Sengketa dalam perkara <em>a quo</em> adalah: <strong>${e(d.subject)}</strong>${d.number ? ` (Nomor: ${e(d.number)})` : ''}.</p>
+          <h2>II. DASAR GUGATAN</h2>
+          <h3>1. Kewenangan Pengadilan Tata Usaha Negara</h3>
+          <p>Sengketa yang diajukan adalah sengketa Tata Usaha Negara sebagaimana dimaksud <strong>Pasal 47 jo. Pasal 50 UU No. 5/1986</strong>, <strong>Pasal 1 angka 9, 10, dan 12 UU No. 51/2009</strong> jo. <strong>Pasal 1 angka 7 dan Pasal 87 UU No. 30/2014</strong> tentang Administrasi Pemerintahan. Maka sengketa <em>a quo</em> merupakan kewenangan ${e(d.court)} untuk memeriksa, memutus, dan menyelesaikannya.</p>
+          <h3>2. Kepentingan Penggugat yang Dirugikan &amp; Tenggang Waktu</h3>
+          <p>Penggugat mengalami kerugian kepentingan langsung sebagaimana dimaksud <strong>Pasal 53 ayat (1) UU No. 9/2004</strong>. Penggugat juga telah menempuh Upaya Administratif sesuai <strong>Pasal 75–78 UU No. 30/2014 jo. Perma No. 6/2018</strong> serta masih dalam tenggang waktu pengajuan gugatan (<strong>Pasal 55 UU No. 5/1986</strong>).</p>
+          <h2>III. ALASAN GUGATAN (POSITA)</h2>
+          ${renderLinesAsOl(d.facts, 'Uraikan kronologis penerbitan KTUN, pasal UU yang dilanggar, dan AUPB yang dilanggar...')}
+          ${evTbl ? `<h3>Daftar Bukti Awal:</h3>${evTbl}` : ''}
+          <h2>IV. PETITUM / TUNTUTAN</h2>
+          <p>Bahwa berdasarkan seluruh rangkaian uraian tersebut maka Penggugat mohon kepada Ketua ${e(d.court)} Cq. Majelis Hakim Pemeriksa Perkara <em>a quo</em> untuk memberikan putusan dengan amar sebagai berikut:</p>
+          ${renderLinesAsOl(d.petitum, 'Mengabulkan gugatan Penggugat untuk seluruhnya; Menyatakan batal atau tidak sah KTUN objek sengketa; Mewajibkan Tergugat mencabut KTUN; Menghukum Tergugat membayar biaya perkara.')}
+          ${d.extra ? `<p><strong>Permohonan Tambahan:</strong> ${e(d.extra)}</p>` : ''}
+          <p style="text-align:right;margin-top:20px;">Hormat Kami,<br>${e(d.useCounsel ? 'Kuasa Hukum Penggugat' : 'Penggugat')},<br><br><br><strong><u>${e(d.useCounsel ? d.counsel.name : d.p1.name)}</u></strong></p>`;
+      }
+
+      // 8. AGRARIA/BPN — SURAT KEBERATAN SERTIFIKAT (Master: SURAT KEBERATAN ATAS PENERBITAN SERTIFIKAT HAK ATAS TANAH.docx)
+      if (tid === 'agr_keberatan') {
+        return `
+          <h1 style="text-align:center;">SURAT KEBERATAN ATAS PENERBITAN SERTIFIKAT HAK ATAS TANAH</h1>
+          <p>Nomor: <strong>${e(d.number || '.../KBR-AGR/2026')}</strong></p>
+          <p>Kepada Yth.<br><strong>${e(d.court)}</strong><br>di Tempat</p>
+          <p><strong>Perihal: ${e(d.subject || 'Keberatan atas Penerbitan Sertifikat Hak Atas Tanah')}</strong></p>
+          <p>Dengan hormat, yang bertanda tangan di bawah ini:</p>
+          ${p1Tbl}
+          <p>Dalam hal ini bertindak selaku pihak yang memiliki kepentingan hukum terhadap bidang tanah objek keberatan, selanjutnya disebut sebagai <strong>PEMOHON KEBERATAN</strong>. Dengan ini mengajukan keberatan terhadap penerbitan/data pertanahan terkait pihak/objek:</p>
+          ${p2Tbl}
+          <p>Adapun alasan-alasan pengajuan keberatan ini adalah sebagai berikut:</p>
+          ${renderLinesAsOl(d.facts, 'Uraikan letak/luas tanah, riwayat penguasaan, dan dugaan cacat administrasi...')}
+          <p>Bahwa berdasarkan <strong>Pasal 19 UU No. 5 Tahun 1960 (UUPA)</strong>, pendaftaran tanah diselenggarakan untuk menjamin kepastian hukum. Berdasarkan <strong>Pasal 32 PP No. 24 Tahun 1997</strong>, sertifikat merupakan alat pembuktian yang kuat sepanjang data fisik dan data yuridis di dalamnya sesuai dengan surat ukur dan buku tanah yang bersangkutan.</p>
+          <p>Berdasarkan uraian tersebut, Pemohon Keberatan memohon agar Kepala Kantor Pertanahan berkenan:</p>
+          ${renderLinesAsOl(d.petitum, 'Menerima dan mencatat surat keberatan ini; Melakukan penelitian data fisik & yuridis; Memeriksa warkah & memanggil para pihak.')}
+          ${evTbl ? `<h3>Lampiran Dokumen:</h3>${evTbl}` : ''}
+          <p>Demikian surat keberatan ini disampaikan dengan itikad baik agar memperoleh pemeriksaan dan penyelesaian sebagaimana mestinya.</p>
+          <p style="text-align:right;margin-top:18px;">${e(d.city)}, ${e(d.dateText)}<br>Hormat saya,<br>PEMOHON KEBERATAN,<br><br><span style="font-size:0.8em;color:#64748b;">Materai Rp10.000</span><br><br><strong><u>${e(d.p1.name)}</u></strong></p>`;
+      }
+
+      // 9. HUBUNGAN INDUSTRIAL — PERMOHONAN BIPARTIT (Master: Salinan DRAFT PERMOHONAN BIPARTIT.docx)
+      if (tid === 'phi_bipartit') {
+        return `
+          <h1 style="text-align:center;">SURAT PERMINTAAN PERUNDINGAN BIPARTIT</h1>
+          <p style="text-align:center;">Nomor: <strong>${e(d.number || '.../BIP-NKR/2026')}</strong></p>
+          <p><strong>Perihal: ${e(d.subject || 'Permintaan Perundingan Bipartit atas Perselisihan Hubungan Industrial')}</strong></p>
+          <p>Kepada Yth.<br><strong>${e(d.p2.name)}</strong> (${e(d.p2.job || 'Pimpinan/HRD')})<br>${e(d.p2.address)}</p>
+          <p>Dengan hormat, yang bertanda tangan di bawah ini:</p>
+          ${p1Tbl}
+          <p>Dalam hal ini selanjutnya disebut sebagai <strong>PIHAK PERTAMA</strong>. Dengan ini menyampaikan permintaan dilaksanakannya perundingan bipartit dengan <strong>${e(d.p2.name)}</strong> (selanjutnya disebut <strong>PIHAK KEDUA</strong>).</p>
+          <h2>I. DASAR PERMINTAAN PERUNDINGAN</h2>
+          <ul><li>Undang-Undang Nomor 2 Tahun 2004 tentang Penyelesaian Perselisihan Hubungan Industrial;</li><li>Perjanjian Kerja, Peraturan Perusahaan / PKB yang berlaku;</li><li>Ketentuan peraturan perundang-undangan di bidang ketenagakerjaan yang berlaku.</li></ul>
+          <h2>II. LATAR BELAKANG &amp; KRONOLOGI PERSELISIHAN</h2>
+          ${renderLinesAsOl(d.facts, 'Uraikan hubungan kerja, tanggal kejadian, dan kronologi perselisihan...')}
+          <h2>III. JENIS PERSELISIHAN</h2>
+          <p>[ ] Perselisihan Hak &nbsp; [ ] Perselisihan Kepentingan &nbsp; [✓] Perselisihan Pemutusan Hubungan Kerja &nbsp; [ ] Perselisihan Antar Serikat Pekerja</p>
+          <h2>IV. POSISI &amp; PERMINTAAN PIHAK PERTAMA</h2>
+          ${renderLinesAsOl(d.petitum, 'Menjadwalkan perundingan bipartit; Menyelesaikan hak-hak normatif pekerja; Menuangkan hasil dalam Risalah Perundingan.')}
+          <h2>V. RISALAH &amp; ITIKAD BAIK</h2>
+          <p>Setiap pelaksanaan perundingan bipartit wajib dituangkan dalam risalah perundingan dan apabila tercapai kesepakatan dituangkan dalam Perjanjian Bersama. Apabila tidak mencapai kesepakatan, para pihak dapat menempuh mekanisme penyelesaian perselisihan hubungan industrial sesuai UU No. 2/2004. Surat ini bukan merupakan pelepasan hak hukum PIHAK PERTAMA.</p>
+          ${evTbl ? `<h2>VI. DOKUMEN PENDUKUNG</h2>${evTbl}` : ''}
+          <p style="text-align:right;margin-top:18px;">${e(d.city)}, ${e(d.dateText)}<br>Hormat kami,<br><strong>PIHAK PERTAMA</strong><br><br><br><strong><u>${e(d.p1.name)}</u></strong></p>
+          <p style="font-size:0.88em;border-top:1px dashed #94a3b8;padding-top:8px;"><strong>Konfirmasi Kehadiran PIHAK KEDUA:</strong> &nbsp; [ ] Bersedia menghadiri &nbsp; [ ] Tidak bersedia &nbsp; [ ] Meminta perubahan jadwal</p>`;
+      }
+
+      // 10. LEGAL OPINION PERDATA (Master: LEGAL OPINION PERDATA.docx)
+      if (tid === 'lo_umum' || tid === 'agr_lo') {
+        return `
+          <div style="text-align:center;border-bottom:3px double #182214;padding-bottom:10px;margin-bottom:14px;">
+            <p style="text-align:center;font-weight:800;letter-spacing:0.15em;color:#435733;">LEGAL OPINION</p>
+            <h1>${e(d.subject.toUpperCase())}</h1>
+            <p style="text-align:center;">Nomor: <strong>${e(d.number || 'LO/LAW-IN-ACTION/2026')}</strong> · Tanggal: ${e(d.dateText)}</p>
+          </div>
+          <p><strong>Kepada Yth.:</strong> ${e(d.p1.name)} (${e(d.p1.address)})<br><strong>Pihak Terkait:</strong> ${e(d.p2.name)} (${e(d.p2.address)})</p>
+          <h2>I. PENDAHULUAN</h2>
+          <p>Legal Opinion ini disusun atas permintaan <strong>${e(d.p1.name)}</strong> (selanjutnya disebut "Klien") untuk mengidentifikasi hubungan hukum, menganalisis risiko, dan memberikan rekomendasi langkah hukum berdasarkan fakta dan dokumen yang tersedia.</p>
+          <h2>II. FAKTA HUKUM</h2>
+          ${renderLinesAsOl(d.facts, 'Uraikan fakta hukum dan kronologi perkara...')}
+          <h2>III. ASUMSI DAN KUALIFIKASI</h2>
+          <p>Seluruh dokumen yang disampaikan diasumsikan sah, benar, dan merupakan versi final. Apabila ditemukan fakta atau dokumen baru yang bersifat material, maka Legal Opinion ini wajib dilakukan peninjauan kembali.</p>
+          <h2>IV. BAHAN HUKUM</h2>
+          <p>Acuan utama: <strong>${e(d.tpl.basis)}</strong> beserta doktrin dan yurisprudensi relevan.${evTbl ? evTbl : ''}</p>
+          <h2>V. KESIMPULAN, SARAN &amp; REKOMENDASI</h2>
+          ${renderLinesAsOl(d.petitum, 'Cantumkan kesimpulan yuridis dan rekomendasi langkah strategis...')}
+          ${d.extra ? `<p><strong>Catatan:</strong> ${e(d.extra)}</p>` : ''}
+          <p style="margin-top:20px;text-align:right;">${e(d.city)}, ${e(d.dateText)}<br><strong>LEGAL COUNSEL / LEGAL CONSULTANT</strong><br><br><br><strong><u>${e(d.useCounsel ? d.counsel.name : d.p1.name)}</u></strong></p>`;
+      }
+
+      return null;
+    }
+
+    function generateLegalDoc(silent = false) {
+      const d = gatherLegalData();
+      const masterHtml = renderMasterDocumentHtml(d);
+      if (masterHtml) {
+        document.getElementById('legalPrintArea').innerHTML = masterHtml;
+        applyLegalTypography();
+        document.getElementById('legStatWords').textContent = document.getElementById('legalPrintArea').innerText.trim().split(/\s+/).length;
+        document.getElementById('legModeBadge').textContent = '★ Master Drive Asli';
+        if (!silent) showToast(`Disusun dari Master Drive: ${d.tpl.ref}`);
+        return;
+      }
+      const valLine = d.value > 0 ? `<p><strong>Nilai Sengketa / Perjanjian:</strong> ${formatRp(d.value)}</p>` : '';
+      const counselBlock = d.useCounsel
+        ? `<p>Dalam hal ini diwakili oleh Kuasa Hukumnya <strong>${escapeHtml(d.counsel.name)}</strong>${d.counsel.kta ? ` (KTA/NIA: ${escapeHtml(d.counsel.kta)})` : ''}, Advokat pada <strong>${escapeHtml(d.counsel.firm || 'Kantor Hukum')}</strong>, berkantor di ${escapeHtml(d.counsel.address || d.city)}, berdasarkan Surat Kuasa Khusus tertanggal ${escapeHtml(d.counsel.poaDate)}.</p>`
+        : '';
+
+      const p1Table = `<table class="no-border">${idRow('Nama Lengkap', d.p1.name)}${idRow('NIK / Identitas', d.p1.id)}${idRow('Tempat / Tgl Lahir', d.p1.birth)}${idRow('Agama', d.p1.religion)}${idRow('Pekerjaan / Jabatan', d.p1.job)}${idRow('Pendidikan', d.p1.edu)}${idRow('Alamat Domisili', d.p1.address)}${idRow('Kontak / Email', d.p1.contact)}</table>`;
+      const p2Table = `<table class="no-border">${idRow('Nama / Badan Hukum', d.p2.name)}${idRow('NIK / Identitas', d.p2.id)}${idRow('Pekerjaan / Kedudukan', d.p2.job)}${idRow('Alamat Domisili', d.p2.address)}</table>`;
+
+      const factsHtml = d.facts.length
+        ? `<ol>${d.facts.map(f => `<li>${escapeHtml(f)}</li>`).join('')}</ol>`
+        : `<p><em>(Silakan isi kronologi perkara / pokok kesepakatan pada panel kiri.)</em></p>`;
+
+      const petitumHtml = d.petitum.length
+        ? `<ol>${d.petitum.map(p => `<li>${escapeHtml(p)}</li>`).join('')}</ol>`
+        : `<p><em>(Silakan isi butir tuntutan / petitum / klausul tambahan pada panel kiri.)</em></p>`;
+
+      const evHtml = d.evidence.length
+        ? `<table><thead><tr><th style="width:12%;text-align:center;">Kode</th><th style="width:36%;">Nama / Jenis Bukti</th><th style="width:38%;">Keterangan / Pembuktian</th><th style="width:14%;text-align:center;">Meterai</th></tr></thead><tbody>${d.evidence.map(e => `<tr><td style="text-align:center;"><strong>${escapeHtml(e.code)}</strong></td><td>${escapeHtml(e.title)}</td><td>${escapeHtml(e.desc || '-')}</td><td style="text-align:center;">${escapeHtml(e.stamp)}</td></tr>`).join('')}</tbody></table>`
+        : '';
+
+      let html = '';
+      if (d.tpl.mode === 'contract') {
+        html = `
+          <div style="text-align:center;border-bottom:3px double #182214;padding-bottom:10px;margin-bottom:14px;">
+            <h1>${escapeHtml(d.subject.toUpperCase())}</h1>
+            <p style="text-align:center;">Nomor: <strong>${escapeHtml(d.number || '.../PKS/2026')}</strong></p>
+            <p style="text-align:center;font-size:0.86em;color:#475569;">Dasar Hukum: ${escapeHtml(d.tpl.basis)}</p>
+          </div>
+          <p>Pada hari ini, bertempat di <strong>${escapeHtml(d.city)}</strong>, tanggal <strong>${escapeHtml(d.dateText)}</strong>, kami yang bertanda tangan di bawah ini:</p>
+          <h3>1. ${escapeHtml(d.cat.p1Role.toUpperCase())}</h3>
+          ${p1Table}
+          <p>Selanjutnya disebut sebagai <strong>PIHAK PERTAMA</strong>.</p>
+          <h3>2. ${escapeHtml(d.cat.p2Role.toUpperCase())}</h3>
+          ${p2Table}
+          <p>Selanjutnya disebut sebagai <strong>PIHAK KEDUA</strong>.</p>
+          ${valLine}
+          <h2>${escapeHtml(d.tpl.sec1)}</h2>
+          ${factsHtml}
+          <h2>${escapeHtml(d.tpl.sec2)}</h2>
+          ${petitumHtml}
+          ${d.extra ? `<p><strong>Ketentuan Khusus:</strong> ${escapeHtml(d.extra)}</p>` : ''}
+          ${evHtml ? `<h2>LAMPIRAN PERJANJIAN</h2>${evHtml}` : ''}
+          <p style="margin-top:16px;">Demikian Perjanjian ini dibuat dengan itikad baik tanpa paksaan dari pihak mana pun dan ditandatangani oleh Para Pihak bermeterai cukup.</p>
+          <table class="sig-table" style="margin-top:18px;">
+            <tr>
+              <td style="width:50%;"><strong>PIHAK PERTAMA</strong><br><br><span style="font-size:0.8em;color:#64748b;">[Meterai Rp 10.000]</span><br><br><strong><u>${escapeHtml(d.p1.name)}</u></strong></td>
+              <td style="width:50%;"><strong>PIHAK KEDUA</strong><br><br><span style="font-size:0.8em;color:#64748b;">[Meterai Rp 10.000]</span><br><br><strong><u>${escapeHtml(d.p2.name)}</u></strong></td>
+            </tr>
+          </table>`;
+      } else if (d.tpl.mode === 'poa') {
+        html = `
+          <div style="text-align:center;border-bottom:3px double #182214;padding-bottom:10px;margin-bottom:14px;">
+            <h1>${escapeHtml(d.subject.toUpperCase())}</h1>
+            <p style="text-align:center;">Dasar Hukum: ${escapeHtml(d.tpl.basis)}</p>
+          </div>
+          <p>Yang bertanda tangan di bawah ini:</p>
+          ${p1Table}
+          <p>Selanjutnya disebut sebagai <strong>PEMBERI KUASA</strong>.</p>
+          <p>Dengan ini memilih domisili hukum di kantor kuasanya dan memberikan kuasa penuh kepada:</p>
+          ${p2Table}
+          ${counselBlock}
+          <p>Selanjutnya disebut sebagai <strong>PENERIMA KUASA</strong>.</p>
+          <h2>${escapeHtml(d.tpl.sec1)}</h2>
+          <p style="text-align:center;font-weight:700;letter-spacing:0.12em;">KHUSUS</p>
+          ${factsHtml}
+          <h2>${escapeHtml(d.tpl.sec2)}</h2>
+          ${petitumHtml}
+          ${d.extra ? `<p>${escapeHtml(d.extra)}</p>` : ''}
+          <p style="text-align:right;margin-top:16px;">${escapeHtml(d.city)}, ${escapeHtml(d.dateText)}</p>
+          <table class="sig-table">
+            <tr>
+              <td style="width:50%;"><strong>PENERIMA KUASA</strong><br><br><br><br><strong><u>${escapeHtml(d.useCounsel ? d.counsel.name : d.p2.name)}</u></strong></td>
+              <td style="width:50%;"><strong>PEMBERI KUASA</strong><br><br><span style="font-size:0.8em;color:#64748b;">[Meterai Rp 10.000]</span><br><br><strong><u>${escapeHtml(d.p1.name)}</u></strong></td>
+            </tr>
+          </table>`;
+      } else if (d.tpl.mode === 'opinion') {
+        html = `
+          <div style="text-align:center;border-bottom:3px double #182214;padding-bottom:10px;margin-bottom:14px;">
+            <p style="text-align:center;font-size:0.8em;letter-spacing:0.15em;color:#435733;">PENDAPAT HUKUM (LEGAL OPINION)</p>
+            <h1>${escapeHtml(d.subject.toUpperCase())}</h1>
+            <p style="text-align:center;">Nomor: <strong>${escapeHtml(d.number || '.../LO/2026')}</strong> · Tanggal: ${escapeHtml(d.dateText)}</p>
+          </div>
+          <p><strong>Kepada Yth.:</strong> ${escapeHtml(d.p1.name)} (${escapeHtml(d.p1.address)})</p>
+          <p><strong>Pihak Terkait:</strong> ${escapeHtml(d.p2.name)} (${escapeHtml(d.p2.address)})</p>
+          <p><strong>Dasar Hukum Acuan:</strong> ${escapeHtml(d.tpl.basis)}</p>
+          ${valLine}
+          <h2>${escapeHtml(d.tpl.sec1)}</h2>
+          ${factsHtml}
+          <h2>${escapeHtml(d.tpl.sec2)}</h2>
+          ${petitumHtml}
+          ${d.extra ? `<p><strong>Catatan Tambahan:</strong> ${escapeHtml(d.extra)}</p>` : ''}
+          ${evHtml ? `<h2>III. DOKUMEN YANG DIKAJI</h2>${evHtml}` : ''}
+          <p style="margin-top:18px;text-align:right;">${escapeHtml(d.city)}, ${escapeHtml(d.dateText)}<br>Hormat kami,<br><br><br><strong><u>${escapeHtml(d.useCounsel ? d.counsel.name : d.p1.name)}</u></strong></p>`;
+      } else if (d.tpl.mode === 'evidence_only') {
+        html = `
+          <div style="text-align:center;border-bottom:3px double #182214;padding-bottom:10px;margin-bottom:14px;">
+            <h1>${escapeHtml(d.subject.toUpperCase())}</h1>
+            <p style="text-align:center;">Perkara Nomor: <strong>${escapeHtml(d.number || '....................')}</strong></p>
+            <p style="text-align:center;font-size:0.9em;">Pada ${escapeHtml(d.court)}</p>
+          </div>
+          <p>Antara <strong>${escapeHtml(d.p1.name)}</strong> (${escapeHtml(d.cat.p1Role)}) melawan <strong>${escapeHtml(d.p2.name)}</strong> (${escapeHtml(d.cat.p2Role)}).</p>
+          <h2>${escapeHtml(d.tpl.sec1)}</h2>
+          ${factsHtml}
+          <h2>DAFTAR INVENTARIS ALAT BUKTI</h2>
+          ${evHtml || '<p><em>Belum ada alat bukti ditambahkan.</em></p>'}
+          <p><em>Seluruh fotokopi bukti surat telah bermeterai cukup dan akan dicocokkan dengan aslinya di persidangan.</em></p>
+          <p style="text-align:right;margin-top:18px;">${escapeHtml(d.city)}, ${escapeHtml(d.dateText)}<br>${escapeHtml(d.useCounsel ? 'Kuasa Hukum' : d.cat.p1Role)},<br><br><br><strong><u>${escapeHtml(d.useCounsel ? d.counsel.name : d.p1.name)}</u></strong></p>`;
+      } else {
+        // Default: Court Gugatan / Jawaban / Notice
+        const isNotice = d.tpl.mode === 'notice';
+        html = `
+          <p style="text-align:right;">${escapeHtml(d.city)}, ${escapeHtml(d.dateText)}</p>
+          <table class="no-border" style="margin-bottom:10px;">
+            ${d.number ? idRow('Nomor', d.number) : ''}
+            ${idRow('Perihal', d.subject)}
+            ${idRow('Lampiran', d.evidence.length ? `${d.evidence.length} berkas` : '-')}
+          </table>
+          <p><strong>Kepada Yth.<br>${isNotice ? '' : 'Ketua '}${escapeHtml(d.court)}</strong><br>di ${escapeHtml(d.city)}</p>
+          <p>Dengan hormat,</p>
+          <p>Yang bertanda tangan di bawah ini:</p>
+          ${p1Table}
+          ${counselBlock}
+          <p>Untuk selanjutnya disebut sebagai <strong>${escapeHtml(d.cat.p1Role.toUpperCase())}</strong>.</p>
+          <p>Dengan ini mengajukan <strong>${escapeHtml(d.subject)}</strong> terhadap:</p>
+          ${p2Table}
+          <p>Untuk selanjutnya disebut sebagai <strong>${escapeHtml(d.cat.p2Role.toUpperCase())}</strong>.</p>
+          ${valLine}
+          <h2>${escapeHtml(d.tpl.sec1)}</h2>
+          <p><em>(Dasar hukum acuan: ${escapeHtml(d.tpl.basis)})</em></p>
+          ${factsHtml}
+          ${evHtml ? `<h2>BUKTI / LAMPIRAN PENDUKUNG</h2>${evHtml}` : ''}
+          <h2>${escapeHtml(d.tpl.sec2)}</h2>
+          <p><strong>PRIMAIR:</strong></p>
+          ${petitumHtml}
+          ${isNotice ? '' : `<p><strong>SUBSIDAIR:</strong> Apabila Yang Mulia Majelis Hakim berpendapat lain, mohon putusan yang seadil-adilnya (<em>ex aequo et bono</em>).</p>`}
+          ${d.extra ? `<p><strong>Catatan Tambahan:</strong> ${escapeHtml(d.extra)}</p>` : ''}
+          <p style="margin-top:16px;">Demikian surat/dokumen ini disampaikan. Atas perhatian dan kebijaksanaannya, kami ucapkan terima kasih.</p>
+          <p style="text-align:right;margin-top:18px;">Hormat kami,<br>${escapeHtml(d.useCounsel ? `Kuasa Hukum ${d.cat.p1Role}` : d.cat.p1Role)},<br><br><br><strong><u>${escapeHtml(d.useCounsel ? d.counsel.name : d.p1.name)}</u></strong>${d.useCounsel && d.counsel.firm ? `<br><span style="font-size:0.88em;">${escapeHtml(d.counsel.firm)}</span>` : ''}</p>`;
+      }
+
+      document.getElementById('legalPrintArea').innerHTML = html;
+      applyLegalTypography();
+      document.getElementById('legStatWords').textContent = document.getElementById('legalPrintArea').innerText.trim().split(/\s+/).length;
+      document.getElementById('legModeBadge').textContent = 'Template Drive ✓';
+      if (!silent) showToast(`Dokumen "${d.tpl.name}" berhasil disusun instan!`);
+    }
+
+    async function callGeminiWithDiscovery(prompt, noteEl) {
+      const apiKey = getAiKey();
+      if (!apiKey) return { ok: false, error: 'Masukkan API Key di tombol AI Engine terlebih dahulu.' };
+      let models = [];
+      let lastErr = '';
+      try {
+        const lmRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`, {
+          headers: { 'x-goog-api-key': apiKey }
+        });
+        if (lmRes.ok) {
+          const lmData = await lmRes.json();
+          const avail = (lmData.models || [])
+            .filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /gemini/i.test(m.name || ''))
+            .map(m => m.name.replace(/^models\//, ''))
+            .filter(n => !/embedding|tts|imagen|veo|audio/i.test(n));
+          const stableFlash = avail.filter(n => /flash/i.test(n) && !/preview|exp|thinking|lite-preview/i.test(n)).reverse();
+          const anyFlash = avail.filter(n => /flash/i.test(n) && /preview|exp|thinking/i.test(n)).reverse();
+          const others = avail.filter(n => !/flash/i.test(n) && !/preview|exp|thinking/i.test(n)).reverse();
+          models = [...new Set([...stableFlash, ...anyFlash, ...others])].slice(0, 4);
+        } else {
+          const eb = await lmRes.json().catch(() => ({}));
+          lastErr = `ListModels HTTP ${lmRes.status}: ${eb?.error?.message || lmRes.statusText}`;
+        }
+      } catch (lmErr) {
+        lastErr = `ListModels gagal: ${lmErr.message || lmErr}`;
+      }
+      if (!models.length) models = ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.5-flash-lite', 'gemini-2.5-pro'];
+
+      for (const model of models) {
+        let elapsed = 0;
+        const tick = setInterval(() => {
+          elapsed++;
+          noteEl.textContent = `Memproses dengan AI (${model})... ${elapsed} dtk`;
+        }, 1000);
+        const ctrl = new AbortController();
+        const timeoutId = setTimeout(() => ctrl.abort(), 50000);
+        try {
+          noteEl.textContent = `Memproses dengan AI (${model})... 0 dtk`;
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            signal: ctrl.signal,
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { temperature: 0.25, maxOutputTokens: 8192 }
+            })
+          });
+          clearInterval(tick); clearTimeout(timeoutId);
+          if (!res.ok) {
+            const eb = await res.json().catch(() => ({}));
+            lastErr = `HTTP ${res.status} (${model}): ${eb?.error?.message || res.statusText}`;
+            continue;
+          }
+          const data = await res.json();
+          let out = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          out = out.replace(/^```html\s*/i, '').replace(/^```\s*/i, '').replace(/```$/i, '').trim();
+          if (out) return { ok: true, html: out, model };
+        } catch (err) {
+          clearInterval(tick); clearTimeout(timeoutId);
+          lastErr = err.name === 'AbortError' ? `Waktu habis >50 dtk (${model})` : `Koneksi gagal (${model}): ${err.message || err}`;
+        }
+      }
+      return { ok: false, error: lastErr || 'Semua model AI gagal merespons.' };
+    }
+
+    async function enhanceLegalWithAI() {
+      if (!getAiKey()) {
+        openAiModal();
+        showToast('Masukkan Gemini API Key gratis untuk penyempurnaan AI.', 'warn');
+        return;
+      }
+      generateLegalDoc(true);
+      const d = gatherLegalData();
+      const baseHtml = document.getElementById('legalPrintArea').innerText;
+      const refParts = legalRefDocs.filter(x => x.text).map((x, idx) => `--- DOKUMEN SUMBER #${idx+1}: ${x.name} ---\n${x.text.slice(0, 4500)}`);
+      const refContextText = refParts.length ? `DOKUMEN SUMBER PENDUKUNG (PERJANJIAN/AKTA/SOMASI):\n${refParts.join('\n\n').slice(0, 10000)}` : '';
+      const evParts = d.evidence.filter(x => x.fileText).map(x => `--- BUKTI ${x.code}: ${x.title} (${x.fileName}) ---\n${x.fileText.slice(0, 2500)}`);
+      const evContextText = evParts.length ? `ISI LAMPIRAN ALAT BUKTI:\n${evParts.join('\n\n').slice(0, 6000)}` : '';
+      const note = document.getElementById('legalStatusNote');
+      note.classList.remove('hidden');
+
+      const prompt = `Anda adalah advokat senior dan ahli legal drafting Indonesia. Perbaiki, lengkapi, dan tajamkan dokumen hukum berikut agar SETARA DRAF FIRMA HUKUM PROFESIONAL Indonesia.
+ATURAN WAJIB:
+- Jenis Dokumen: ${d.tpl.name} (${d.cat.name})
+- Dasar Hukum Acuan: ${d.tpl.basis}
+- Output HANYA HTML bersih (tag <h1>, <h2>, <h3>, <p>, <ol>, <ul>, <li>, <table>, <thead>, <tbody>, <tr>, <th>, <td>, <strong>, <em>, <u> tanpa markdown backtick).
+- Gunakan bahasa hukum Indonesia baku (KBBI VI) dan miringkan istilah Latin/asing dengan <em>.
+- Pertahankan SELURUH identitas, tanggal, nomor, nilai Rupiah, dan daftar bukti persis seperti input — JANGAN mengarang fakta baru.
+- Perdalam argumentasi yuridis pada bagian Posita/Dasar Hukum sesuai UU/KUHPerdata/KUHAP/HIR/Perma terkait.
+- Pertahankan struktur blok tanda tangan rapi di bagian akhir (gunakan <table class="sig-table"> jika dua kolom).
+
+DRAF DASAR:
+${baseHtml.slice(0, 8000)}
+
+${refContextText}
+
+${evContextText}
+Instruksi tambahan: Integrasikan klausul, tanggal, nominal, nomor akta/perjanjian, dan fakta hukum penting dari DOKUMEN SUMBER & LAMPIRAN BUKTI di atas secara akurat dan konsisten ke dalam Posita/Pasal/Petitum tanpa mengarang fakta di luar sumber.`;
+
+      const r = await callGeminiWithDiscovery(prompt, note);
+      if (r.ok) {
+        document.getElementById('legalPrintArea').innerHTML = r.html;
+        applyLegalTypography();
+        document.getElementById('legStatWords').textContent = document.getElementById('legalPrintArea').innerText.trim().split(/\s+/).length;
+        document.getElementById('legModeBadge').textContent = `AI ✓ (${r.model})`;
+        note.textContent = `✓ Dokumen hukum berhasil disempurnakan oleh ${r.model}.`;
+        showToast(`Disempurnakan AI (${r.model})!`);
+      } else {
+        note.textContent = `⚠ ${r.error}`;
+        showToast('Gagal memanggil AI — cek status di bawah tombol.', 'error');
+      }
+    }
+
+    function exportLegalWord() {
+      const d = gatherLegalData();
+      const safeName = d.tpl.name.replace(/^\d+\.\s*/, '').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40) || 'Dokumen_Hukum';
+      buildRealDocxFromElement(document.getElementById('legalPrintArea'), `doelPro_${safeName}`, 'legFont', 'legSize', 'legSpacing');
+    }
+
+    function exportLegalPDF() {
+      const el = document.getElementById('legalPrintArea');
+      el.id = 'printAreaActive';
+      setTimeout(() => { window.print(); el.id = 'legalPrintArea'; }, 150);
+    }
+
+    function copyLegalDoc() {
+      copyTextSafe(document.getElementById('legalPrintArea').innerText, 'Dokumen hukum disalin!');
+    }
+
+    function copyTextSafe(text, msg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+      } else {
+        fallbackCopy(text, msg);
+      }
+    }
+    function fallbackCopy(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast(msg); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    /* ==================== DOKUMEN UMUM (v4.3 ENGINE) ==================== */
     function setTone(t) {
       currentTone = t;
       document.querySelectorAll('.tone-btn').forEach(b => {
@@ -583,7 +2023,6 @@
         b.className = on ? 'tone-btn py-2 rounded-xl text-xs font-bold bg-[#27351e] text-[#f6e27a] border border-[#27351e]' : 'tone-btn py-2 rounded-xl text-xs font-semibold bg-[#f4f3ec] text-slate-700 border border-[#d6d3c4]';
       });
     }
-
     function onStandardChange() {
       if (document.getElementById('writingStandard').value === 'SLI-2023 (Badan Bahasa)') {
         document.getElementById('fontFamily').value = "'Times New Roman', Times, serif";
@@ -592,14 +2031,12 @@
         applyTypography();
       }
     }
-
     function applyTypography() {
       const s = document.getElementById('printArea');
       s.style.fontFamily = document.getElementById('fontFamily').value;
       s.style.fontSize = document.getElementById('fontSize').value + 'pt';
       s.style.lineHeight = document.getElementById('lineSpacing').value;
     }
-
     function setupDrop() {
       const dz = document.getElementById('dropZone'), inp = document.getElementById('fileInput');
       dz.onclick = () => inp.click();
@@ -607,7 +2044,6 @@
       dz.ondragover = e => e.preventDefault();
       dz.ondrop = e => { e.preventDefault(); if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); };
     }
-
     async function handleFile(file) {
       const ext = (file.name.split('.').pop() || '').toLowerCase();
       document.getElementById('fileName').textContent = file.name;
@@ -656,168 +2092,57 @@
         showToast('Gagal membaca file. Pastikan format didukung.', 'error');
       }
     }
-
     function clearFile() {
       document.getElementById('fileInput').value = '';
       document.getElementById('fileInfo').classList.add('hidden');
     }
-
-    function loadSample(t) {
-      switchTab(t);
-      document.getElementById('sourceText').value = t === 'legal'
-        ? 'PERJANJIAN KERJA SAMA\nPASAL 1 - RUANG LINGKUP\n1.1 Pihak Pertama wajib memberikan layanan secara bona fide.\nPASAL 2 - FORCE MAJEURE\n2.1 Apabila terjadi force majeure, kedua pihak wajib memberitahukan tertulis.'
-        : 'LAPORAN ANALISA AKTIFITAS DIGITAL\n1. Pendahuluan\nUntuk meningkatkan kwalitas layanan dan mengurangi resiko kesalahan input, tim melakukan analisa sistim kerja serta feedback dari stakeholder.\n2. Rencana\nH - 14 Persiapan & rapat awal\nH - 7 Sosialisasi ke seluruh unit';
+    function loadSample() {
+      document.getElementById('sourceText').value = 'LAPORAN ANALISA AKTIFITAS DIGITAL\n1. Pendahuluan\nUntuk meningkatkan kwalitas layanan dan mengurangi resiko kesalahan input, tim melakukan analisa sistim kerja serta feedback dari stakeholder.\n2. Rencana\nH - 14 Persiapan & rapat awal\nH - 7 Sosialisasi ke seluruh unit';
       updateSourceWords();
     }
-
     function updateSourceWords() {
       const t = document.getElementById('sourceText').value.trim();
       document.getElementById('sourceWords').textContent = (t ? t.split(/\s+/).length : 0) + ' kata';
     }
-
     async function processDocument() {
       const raw = document.getElementById('sourceText').value.trim();
       if (!raw) { showToast('Mohon unggah file atau isi teks terlebih dahulu.', 'warn'); return; }
       const note = document.getElementById('processNote');
-      const apiKey = getAiKey();
-
       let aiErrorMsg = '';
-      if (apiKey) {
+      if (getAiKey()) {
         note.classList.remove('hidden');
-        note.textContent = 'Menghubungi AI Gemini untuk menyusun ulang & menerjemahkan dokumen...';
         const std = document.getElementById('writingStandard').value;
         const lang = document.getElementById('targetLang').selectedOptions[0].text;
         const langVal = document.getElementById('targetLang').value;
-        const prompt = `Anda adalah editor profesional, penerjemah resmi, dan ahli hukum. Susun ulang dokumen berikut agar SANGAT RAPI seperti laporan/proposal eksekutif dengan HTML bersih (hanya tag <h1>, <h2>, <h3>, <p>, <ul>, <ol>, <li>, <table>, <thead>, <tbody>, <tr>, <th>, <td>, <strong>, <em> tanpa backtick markdown).
-ATURAN WAJIB:
-- Mode: ${currentTab === 'legal' ? 'Dokumen Hukum (Legal Drafting)' : 'Dokumen Umum'}
+        const prompt = `Anda adalah editor profesional dan penerjemah resmi. Susun ulang dokumen berikut agar SANGAT RAPI dengan HTML bersih (tag <h1>, <h2>, <h3>, <p>, <ul>, <ol>, <li>, <table>, <thead>, <tbody>, <tr>, <th>, <td>, <strong>, <em> tanpa backtick markdown).
 - Gaya bahasa: ${currentTone}
 - Standar penulisan: ${std}
-- Bahasa OUTPUT WAJIB: ${lang} (${langVal === 'id' ? 'Bahasa Indonesia baku sesuai KBBI VI & miringkan istilah asing dengan <em>' : 'TERJEMAHKAN SELURUH ISI DOKUMEN SECARA LENGKAP ke ' + lang + ', jangan sisakan kalimat bahasa Indonesia'})
+- Bahasa OUTPUT WAJIB: ${lang} (${langVal === 'id' ? 'Bahasa Indonesia baku sesuai KBBI VI & miringkan istilah asing dengan <em>' : 'TERJEMAHKAN SELURUH ISI DOKUMEN SECARA LENGKAP ke ' + lang})
 - Hapus footer halaman yang berulang & angka halaman nyasar.
-- Gabungkan kalimat terpotong menjadi paragraf utuh rata kanan-kiri, kelompokkan daftar jadi <ul>/<ol>, dan jadwal (H-14/tanggal) jadi <table>.
 
 Teks dokumen:
 ${raw.slice(0, 14000)}`;
-
-        // Smart Gemini 3.x model discovery + local cache of last working fast model
-        const MODEL_CACHE_KEY = 'doelpro_working_gemini_model_v1';
-        const lastGood = localStorage.getItem(MODEL_CACHE_KEY) || '';
-        const errLog = [];
-        const runGeminiCall = async (model, disableThinking) => {
-          let elapsed = 0;
-          const tick = setInterval(() => {
-            elapsed++;
-            note.textContent = `Memproses AI (${model})... ${elapsed} dtk`;
-          }, 1000);
-          const ctrl = new AbortController();
-          const timeoutId = setTimeout(() => ctrl.abort(), 35000);
-          try {
-            note.textContent = `Memproses AI (${model})... 0 dtk`;
-            const genCfg = { temperature: 0.2, maxOutputTokens: 8192 };
-            if (disableThinking) {
-              genCfg.thinkingConfig = { thinkingBudget: 0 };
-            }
-            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-              method: 'POST',
-              signal: ctrl.signal,
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                contents: [{ parts: [{ text: prompt }] }],
-                generationConfig: genCfg
-              })
-            });
-            clearInterval(tick);
-            clearTimeout(timeoutId);
-            if (!res.ok) {
-              const errBody = await res.json().catch(() => ({}));
-              const errMsg = (errBody?.error?.message || res.statusText || '').slice(0, 140);
-              if (disableThinking && res.status === 400 && /thinking|budget|config/i.test(errMsg)) {
-                return await runGeminiCall(model, false);
-              }
-              return { ok: false, status: res.status, msg: `${model} [${res.status}]: ${errMsg}` };
-            }
-            const data = await res.json();
-            const parts = data?.candidates?.[0]?.content?.parts || [];
-            let htmlOut = parts.map(pt => (pt && !pt.thought ? (pt.text || '') : '')).join('');
-            htmlOut = htmlOut.replace(/^```html\s*/i, '').replace(/^```\s*/i, '').replace(/```$/i, '').trim();
-            if (htmlOut) return { ok: true, htmlOut };
-            return { ok: false, status: 200, msg: `${model} [kosong]` };
-          } catch (err) {
-            clearInterval(tick);
-            clearTimeout(timeoutId);
-            const msg = err.name === 'AbortError'
-              ? `${model} [timeout >35d]`
-              : `${model} [jaringan]: ${err.message || err}`;
-            return { ok: false, status: 0, msg };
-          }
-        };
-
-        const applyAiResult = (model, htmlOut) => {
-          localStorage.setItem(MODEL_CACHE_KEY, model);
-          document.getElementById('printArea').innerHTML = htmlOut;
+        const r = await callGeminiWithDiscovery(prompt, note);
+        if (r.ok) {
+          document.getElementById('printArea').innerHTML = r.html;
           applyTypography();
-          document.getElementById('statWords').textContent = document.getElementById('printArea').innerText.trim().split(/\s+/).filter(Boolean).length;
-          document.getElementById('auditBadge').textContent = `AI ✓ (${model})`;
-          document.getElementById('auditList').innerHTML = `<p class="text-emerald-800 font-semibold">✓ Berhasil disusun ulang &amp; diterjemahkan ke <strong>${escapeHtml(lang)}</strong> oleh <strong>${model}</strong>.</p>`;
+          document.getElementById('statWords').textContent = document.getElementById('printArea').innerText.trim().split(/\s+/).length;
+          document.getElementById('auditBadge').textContent = `AI ✓ (${r.model})`;
+          document.getElementById('auditList').innerHTML = `<p class="text-emerald-800 font-semibold">✓ Berhasil disusun ulang ke <strong>${escapeHtml(lang)}</strong> oleh <strong>${r.model}</strong>.</p>`;
           note.classList.add('hidden');
-          showToast(`Berhasil diproses AI (${model}) → ${lang}!`);
-        };
-
-        // 1. Try cached working model first (instant, zero ListModels delay!)
-        if (lastGood) {
-          const r0 = await runGeminiCall(lastGood, true);
-          if (r0.ok) {
-            applyAiResult(lastGood, r0.htmlOut);
-            return;
-          }
-          errLog.push(r0.msg);
-          if (r0.status === 404) localStorage.removeItem(MODEL_CACHE_KEY);
+          showToast(`Berhasil diproses AI (${r.model})!`);
+          return;
         }
-
-        // 2. Discover active Gemini 3.x+ flash models from Google API (skipping retired 2.0/2.5)
-        let candidateModels = [];
-        try {
-          const lmRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
-          if (lmRes.ok) {
-            const lmData = await lmRes.json();
-            const avail = (lmData.models || [])
-              .filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /gemini/i.test(m.name || ''))
-              .map(m => m.name.replace(/^models\//, ''))
-              .filter(n => !/embedding|tts|imagen|veo|audio|2\.0|2\.5|1\.5|1\.0/i.test(n));
-            const lite = avail.filter(n => /flash-lite/i.test(n)).reverse();
-            const flash = avail.filter(n => /flash/i.test(n) && !/flash-lite|latest/i.test(n)).reverse();
-            const latest = avail.filter(n => /flash-latest/i.test(n));
-            candidateModels = [...new Set([...lite, ...flash, ...latest])].slice(0, 5);
-          }
-        } catch (_) {}
-
-        if (!candidateModels.length) {
-          candidateModels = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.6-flash', 'gemini-3.8-flash', 'gemini-flash-latest'];
-        }
-        candidateModels = candidateModels.filter(m => m !== lastGood);
-
-        for (const model of candidateModels) {
-          const result = await runGeminiCall(model, true);
-          if (result.ok) {
-            applyAiResult(model, result.htmlOut);
-            return;
-          }
-          errLog.push(result.msg);
-          aiErrorMsg = errLog.join(' | ');
-        }
-        note.textContent = `⚠ AI Gemini gagal dipanggil — ${aiErrorMsg || 'Periksa kembali API Key Anda.'}`;
-        showToast('AI gagal terhubung — cek pesan error di kotak status.', 'error');
+        aiErrorMsg = r.error;
+        note.textContent = `⚠ AI gagal — ${aiErrorMsg}`;
       }
 
-      // Clean Smart Local Formatter Fallback
       let txt = raw, typoCount = 0;
       const italicSet = new Set();
       Object.keys(KBBI_TYPOS).forEach(bad => {
         const re = new RegExp(`\\b${bad}\\b`, 'gi');
         if (re.test(txt)) { typoCount++; txt = txt.replace(re, KBBI_TYPOS[bad]); }
       });
-
       const lines = txt.split(/\r?\n/).map(l => l.trim());
       const freq = {};
       lines.forEach(l => {
@@ -831,7 +2156,6 @@ ${raw.slice(0, 14000)}`;
         const norm = l.replace(/[\s\-–]*\b\d{1,3}$/, '').trim().toLowerCase();
         return !(freq[norm] >= 2);
       });
-
       const italicize = (s) => {
         let out = s;
         FOREIGN_TERMS.forEach(term => {
@@ -840,13 +2164,11 @@ ${raw.slice(0, 14000)}`;
         });
         return out;
       };
-
       const title = cleaned.find(Boolean) || 'DOKUMEN RESMI';
       let parts = [`<div style="text-align:center;border-bottom:2.5px double #182214;padding-bottom:10px;margin-bottom:14px;"><h1>${escapeHtml(title.toUpperCase())}</h1><p style="text-align:center;font-size:0.85em;color:#475569;">Standar: <strong>${escapeHtml(document.getElementById('writingStandard').value)}</strong> · Gaya: <strong>${currentTone}</strong></p></div>`];
       let para = '', list = [];
       const flushP = () => { if (para) { parts.push(`<p>${italicize(escapeHtml(para))}</p>`); para = ''; } };
       const flushL = () => { if (list.length) { parts.push('<ul>' + list.map(x => `<li>${x}</li>`).join('') + '</ul>'); list = []; } };
-
       let started = false;
       for (const l of cleaned) {
         if (!started && l === title) { started = true; continue; }
@@ -861,33 +2183,40 @@ ${raw.slice(0, 14000)}`;
         }
       }
       flushP(); flushL();
-
       document.getElementById('printArea').innerHTML = parts.join('\n');
       applyTypography();
       document.getElementById('statWords').textContent = document.getElementById('printArea').innerText.trim().split(/\s+/).length;
       document.getElementById('statTypos').textContent = typoCount;
       document.getElementById('statItalics').textContent = italicSet.size;
       document.getElementById('auditBadge').textContent = 'Lokal Rapi';
-      document.getElementById('auditList').innerHTML = `<p>✓ ${typoCount} typo KBBI diperbaiki · ${italicSet.size} istilah asing dicetak miring.</p><p class="text-[11px] text-amber-800 mt-1">Tips: Masukkan API Key di tombol <strong>AI Engine</strong> agar teks dirombak penuh oleh AI Gemini.</p>`;
+      document.getElementById('auditList').innerHTML = (aiErrorMsg ? `<p class="text-rose-700 font-bold mb-1">⚠ Error AI: ${escapeHtml(aiErrorMsg)}</p>` : '') + `<p>✓ ${typoCount} typo KBBI diperbaiki · ${italicSet.size} istilah asing dicetak miring.</p>`;
       if (!aiErrorMsg) note.classList.add('hidden');
-      else document.getElementById('auditList').innerHTML = `<p class="text-rose-700 font-bold mb-1">⚠ Error AI: ${escapeHtml(aiErrorMsg)}</p>` + document.getElementById('auditList').innerHTML;
-      showToast(aiErrorMsg ? 'Fallback ke mode lokal (cek error AI).' : 'Dokumen selesai dirapikan!', aiErrorMsg ? 'warn' : 'success');
+      showToast(aiErrorMsg ? 'Fallback ke mode lokal.' : 'Dokumen selesai dirapikan!', aiErrorMsg ? 'warn' : 'success');
     }
 
-    async function buildRealDocxFromElement(containerEl, fileBaseName) {
+    function exportWord() { buildRealDocxFromElement(document.getElementById('printArea'), 'doelPro_Dokumen'); }
+    function exportPDF() {
+      const el = document.getElementById('printArea');
+      el.id = 'printAreaActive';
+      setTimeout(() => { window.print(); el.id = 'printArea'; }, 150);
+    }
+    function copyDoc() { copyTextSafe(document.getElementById('printArea').innerText, 'Dokumen disalin!'); }
+
+    /* ==================== REAL BINARY .DOCX EXPORT (docx@8.5.0) ==================== */
+    async function buildRealDocxFromElement(containerEl, fileBaseName, fontId = 'fontFamily', sizeId = 'fontSize', spacingId = 'lineSpacing') {
       if (typeof docx === 'undefined') {
         showToast('Library pembuat Word (.docx) belum termuat. Cek koneksi internet.', 'error');
         return;
       }
       const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, HeadingLevel, BorderStyle, convertMillimetersToTwip } = docx;
-      const fontSelect = document.getElementById('fontFamily').value;
+      const fontSelect = (document.getElementById(fontId) || {}).value || 'Times New Roman';
       const cleanFont = fontSelect.split(',')[0].replace(/['"]/g, '').trim() || 'Times New Roman';
-      const fontPt = Number(document.getElementById('fontSize').value) || 12;
-      const bodySize = fontPt * 2; // half-points
-      const lineVal = Number(document.getElementById('lineSpacing').value) || 1.5;
+      const fontPt = Number((document.getElementById(sizeId) || {}).value) || 12;
+      const bodySize = fontPt * 2;
+      const lineVal = Number((document.getElementById(spacingId) || {}).value) || 1.5;
       const lineTwips = Math.round(lineVal * 240);
 
-      const parseRuns = (node, inheritBold = false, inheritItalic = false, sizeOverride = null) => {
+      const parseRuns = (node, inheritBold = false, inheritItalic = false, inheritUnderline = false, sizeOverride = null) => {
         const runs = [];
         node.childNodes.forEach(child => {
           if (child.nodeType === Node.TEXT_NODE) {
@@ -898,7 +2227,8 @@ ${raw.slice(0, 14000)}`;
                 font: cleanFont,
                 size: sizeOverride || bodySize,
                 bold: inheritBold,
-                italics: inheritItalic
+                italics: inheritItalic,
+                underline: inheritUnderline ? {} : undefined
               }));
             }
           } else if (child.nodeType === Node.ELEMENT_NODE) {
@@ -908,7 +2238,8 @@ ${raw.slice(0, 14000)}`;
             } else {
               const b = inheritBold || tag === 'strong' || tag === 'b' || tag === 'th';
               const it = inheritItalic || tag === 'em' || tag === 'i';
-              runs.push(...parseRuns(child, b, it, sizeOverride));
+              const ul = inheritUnderline || tag === 'u';
+              runs.push(...parseRuns(child, b, it, ul, sizeOverride));
             }
           }
         });
@@ -916,52 +2247,45 @@ ${raw.slice(0, 14000)}`;
       };
 
       const thinBorder = { style: BorderStyle.SINGLE, size: 4, color: '8B9482' };
+      const noBorder = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' };
       const cellBorders = { top: thinBorder, bottom: thinBorder, left: thinBorder, right: thinBorder };
+      const noneBorders = { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder };
       const docChildren = [];
 
       const walkBlock = (el) => {
         if (!el || el.nodeType !== Node.ELEMENT_NODE) return;
         const tag = el.tagName.toLowerCase();
-
-        if (tag === 'div') {
-          Array.from(el.children).forEach(walkBlock);
-          return;
-        }
+        if (tag === 'div') { Array.from(el.children).forEach(walkBlock); return; }
         if (tag === 'h1') {
           docChildren.push(new Paragraph({
             alignment: AlignmentType.CENTER,
-            spacing: { before: 120, after: 140, line: lineTwips },
-            children: parseRuns(el, true, false, Math.max(bodySize + 4, 28))
+            spacing: { before: 100, after: 120, line: lineTwips },
+            children: parseRuns(el, true, false, false, Math.max(bodySize + 4, 28))
           }));
           return;
         }
         if (tag === 'h2') {
           docChildren.push(new Paragraph({
             heading: HeadingLevel.HEADING_2,
-            spacing: { before: 220, after: 100, line: lineTwips },
+            spacing: { before: 200, after: 90, line: lineTwips },
             border: { bottom: { color: '94A3B8', size: 6, space: 2, style: BorderStyle.SINGLE } },
-            children: parseRuns(el, true, false, bodySize + 2)
+            children: parseRuns(el, true, false, false, bodySize + 1)
           }));
           return;
         }
         if (tag === 'h3') {
           docChildren.push(new Paragraph({
             heading: HeadingLevel.HEADING_3,
-            spacing: { before: 160, after: 80, line: lineTwips },
-            children: parseRuns(el, true, false, bodySize)
+            spacing: { before: 140, after: 70, line: lineTwips },
+            children: parseRuns(el, true, false, false, bodySize)
           }));
           return;
         }
         if (tag === 'p') {
-          const isCenter = (el.style && el.style.textAlign === 'center');
-          const runs = parseRuns(el, false, false, bodySize);
-          if (runs.length) {
-            docChildren.push(new Paragraph({
-              alignment: isCenter ? AlignmentType.CENTER : AlignmentType.JUSTIFIED,
-              spacing: { after: 120, line: lineTwips },
-              children: runs
-            }));
-          }
+          const al = (el.style && el.style.textAlign) || '';
+          const align = al === 'center' ? AlignmentType.CENTER : al === 'right' ? AlignmentType.RIGHT : AlignmentType.JUSTIFIED;
+          const runs = parseRuns(el, false, false, false, bodySize);
+          if (runs.length) docChildren.push(new Paragraph({ alignment: align, spacing: { after: 100, line: lineTwips }, children: runs }));
           return;
         }
         if (tag === 'ul' || tag === 'ol') {
@@ -971,17 +2295,16 @@ ${raw.slice(0, 14000)}`;
               docChildren.push(new Paragraph({
                 alignment: AlignmentType.JUSTIFIED,
                 indent: { left: 420, hanging: 220 },
-                spacing: { after: 80, line: lineTwips },
-                children: [
-                  new TextRun({ text: prefix, font: cleanFont, size: bodySize, bold: tag === 'ol' }),
-                  ...parseRuns(li, false, false, bodySize)
-                ]
+                spacing: { after: 70, line: lineTwips },
+                children: [new TextRun({ text: prefix, font: cleanFont, size: bodySize, bold: tag === 'ol' }), ...parseRuns(li, false, false, false, bodySize)]
               }));
             }
           });
           return;
         }
         if (tag === 'table') {
+          const borderless = el.classList.contains('no-border') || el.classList.contains('sig-table');
+          const isSig = el.classList.contains('sig-table');
           const trList = Array.from(el.querySelectorAll('tr'));
           if (trList.length) {
             const rows = trList.map(tr => {
@@ -990,71 +2313,50 @@ ${raw.slice(0, 14000)}`;
                 children: cells.map(cell => {
                   const isHeader = cell.tagName.toLowerCase() === 'th';
                   const alignStyle = (cell.style && cell.style.textAlign) || '';
-                  const cellAlign = alignStyle === 'center' ? AlignmentType.CENTER : alignStyle === 'right' ? AlignmentType.RIGHT : AlignmentType.LEFT;
+                  const cellAlign = isSig || alignStyle === 'center' ? AlignmentType.CENTER : alignStyle === 'right' ? AlignmentType.RIGHT : AlignmentType.LEFT;
                   return new TableCell({
-                    borders: cellBorders,
-                    shading: isHeader ? { fill: 'ECEBE2' } : undefined,
-                    margins: { top: 80, bottom: 80, left: 110, right: 110 },
+                    borders: borderless ? noneBorders : cellBorders,
+                    shading: !borderless && isHeader ? { fill: 'ECEBE2' } : undefined,
+                    margins: borderless ? { top: 40, bottom: 40, left: 60, right: 60 } : { top: 80, bottom: 80, left: 110, right: 110 },
                     children: [new Paragraph({
                       alignment: cellAlign,
                       spacing: { after: 0, line: 260 },
-                      children: parseRuns(cell, isHeader, false, Math.max(18, bodySize - 2))
+                      children: parseRuns(cell, isHeader, false, false, borderless ? bodySize : Math.max(18, bodySize - 2))
                     })]
                   });
                 })
               });
             });
-            docChildren.push(new Table({
-              width: { size: 100, type: WidthType.PERCENTAGE },
-              rows
-            }));
-            docChildren.push(new Paragraph({ text: '', spacing: { after: 120 } }));
+            docChildren.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows }));
+            docChildren.push(new Paragraph({ text: '', spacing: { after: 100 } }));
           }
-          return;
         }
       };
 
       Array.from(containerEl.children).forEach(walkBlock);
-      if (!docChildren.length) {
-        docChildren.push(new Paragraph({ children: [new TextRun({ text: containerEl.innerText || 'Dokumen', font: cleanFont, size: bodySize })] }));
-      }
+      if (!docChildren.length) docChildren.push(new Paragraph({ children: [new TextRun({ text: containerEl.innerText || 'Dokumen', font: cleanFont, size: bodySize })] }));
 
       const doc = new Document({
         sections: [{
           properties: {
             page: {
-              size: { width: convertMillimetersToTwip(210), height: convertMillimetersToTwip(297) }, // A4
-              margin: {
-                top: convertMillimetersToTwip(30),
-                right: convertMillimetersToTwip(30),
-                bottom: convertMillimetersToTwip(30),
-                left: convertMillimetersToTwip(35) // SLI-2023: 3.5cm left
-              }
+              size: { width: convertMillimetersToTwip(210), height: convertMillimetersToTwip(297) },
+              margin: { top: convertMillimetersToTwip(25), right: convertMillimetersToTwip(25), bottom: convertMillimetersToTwip(25), left: convertMillimetersToTwip(30) }
             }
           },
           children: docChildren
         }]
       });
-
       const blob = await Packer.toBlob(doc);
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url;
-      a.download = `${fileBaseName}.docx`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+      a.href = url; a.download = `${fileBaseName}.docx`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 1500);
       showToast(`File Word asli (${fileBaseName}.docx) berhasil diunduh!`);
     }
 
-    function exportWord() {
-      buildRealDocxFromElement(document.getElementById('printArea'), 'doelPro_Dokumen');
-    }
-    function exportPDF() { window.print(); }
-    function copyDoc() { navigator.clipboard?.writeText(document.getElementById('printArea').innerText); showToast('Disalin!'); }
-
-    // Proposal & RAB
+    /* ==================== PROPOSAL & RAB ==================== */
     function initDefaultRab() {
       rabItems = [
         { name:'Perencanaan & Desain Sistem', vol:1, unit:'Paket', price:22000000 },
@@ -1074,14 +2376,14 @@ ${raw.slice(0, 14000)}`;
       return { sub, ppn, total: sub+ppn, ppnOn };
     }
     function renderRabTable() {
-      document.getElementById('rabTableBody').innerHTML = rabItems.map((it,i) => `<tr><td class="p-1.5 border text-center">${i+1}</td><td class="p-1.5 border"><input class="w-full bg-transparent" value="${escapeHtml(it.name)}" onchange="updateRab(${i},'name',this.value)"></td><td class="p-1.5 border text-center"><input type="number" class="w-12 text-center bg-transparent" value="${it.vol}" onchange="updateRab(${i},'vol',this.value)"></td><td class="p-1.5 border text-center"><input class="w-14 text-center bg-transparent" value="${escapeHtml(it.unit)}" onchange="updateRab(${i},'unit',this.value)"></td><td class="p-1.5 border text-right"><input type="number" class="w-24 text-right bg-transparent" value="${it.price}" onchange="updateRab(${i},'price',this.value)"></td><td class="p-1.5 border text-right font-bold">${formatRp(it.vol*it.price)}</td><td class="p-1.5 border text-center"><button onclick="removeRabRow(${i})" class="text-rose-600 font-bold">×</button></td></tr>`).join('');
+      document.getElementById('rabTableBody').innerHTML = rabItems.map((it,i) => `<tr><td class="p-1.5 border text-center">${i+1}</td><td class="p-1.5 border"><input class="w-full bg-transparent" value="${escapeHtml(it.name)}" onchange="updateRab(${i},'name',this.value)"></td><td class="p-1.5 border text-center"><input type="number" class="w-12 text-center bg-transparent" value="${it.vol}" onchange="updateRab(${i},'vol',this.value)"></td><td class="p-1.5 border text-center"><input class="w-14 text-center bg-transparent" value="${escapeHtml(it.unit)}" onchange="updateRab(${i},'unit',this.value)"></td><td class="p-1.5 border text-right"><input type="number" class="w-24 text-right bg-transparent" value="${it.price}" onchange="updateRab(${i},'price',this.value)"></td><td class="p-1.5 border text-right font-bold">${formatRp(it.vol*it.price)}</td><td class="p-1.5 border text-center"><button type="button" onclick="removeRabRow(${i})" class="text-rose-600 font-bold">×</button></td></tr>`).join('');
       const { sub, ppn, total, ppnOn } = calcTotals();
       document.getElementById('rabTableFoot').innerHTML = `<tr class="bg-slate-50 font-semibold"><td colspan="5" class="p-2 border text-right">Subtotal</td><td class="p-2 border text-right">${formatRp(sub)}</td><td class="border"></td></tr>${ppnOn?`<tr><td colspan="5" class="p-2 border text-right">PPN 11%</td><td class="p-2 border text-right">${formatRp(ppn)}</td><td class="border"></td></tr>`:''}<tr class="bg-[#ecebe2] font-extrabold"><td colspan="5" class="p-2 border text-right">GRAND TOTAL</td><td class="p-2 border text-right">${formatRp(total)}</td><td class="border"></td></tr>`;
       document.getElementById('propGrandTotalBadge').textContent = formatRp(total);
       renderRabChart();
     }
     function renderRabChart() {
-      const cv = document.getElementById('rabChart'); if (!cv) return;
+      const cv = document.getElementById('rabChart'); if (!cv || typeof Chart === 'undefined') return;
       if (rabChart) rabChart.destroy();
       rabChart = new Chart(cv.getContext('2d'), {
         type: 'doughnut',
@@ -1089,7 +2391,7 @@ ${raw.slice(0, 14000)}`;
         options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ boxWidth:10, font:{ size:10 } } } } }
       });
     }
-    function generateProposal(silent=false) {
+    function generateProposal(silent = false) {
       if (!silent) {
         const b = Number(document.getElementById('propBudget').value) || 150000000;
         const base = document.getElementById('propPpn').checked ? b/1.11 : b;
@@ -1105,18 +2407,16 @@ ${raw.slice(0, 14000)}`;
       const rows = rabItems.map((it,i) => `<tr><td style="text-align:center">${i+1}</td><td>${escapeHtml(it.name)}</td><td style="text-align:center">${it.vol} ${escapeHtml(it.unit)}</td><td style="text-align:right">${formatRp(it.price)}</td><td style="text-align:right">${formatRp(it.vol*it.price)}</td></tr>`).join('');
       document.getElementById('proposalPreviewSheet').innerHTML = `<div style="text-align:center;border-bottom:3px double #182214;padding-bottom:12px;margin-bottom:16px;"><p style="text-align:center;font-size:0.8em;letter-spacing:0.15em;color:#435733;">PROPOSAL RESMI &amp; RAB</p><h1>${escapeHtml(title.toUpperCase())}</h1><p style="text-align:center;">Oleh: <strong>${escapeHtml(org)}</strong> · Kepada: <strong>${escapeHtml(client)}</strong><br>${escapeHtml(loc)} · ${escapeHtml(dur)}</p></div><h2>BAB I. PENDAHULUAN</h2><p>${escapeHtml(goal)}</p><h2>BAB II. RENCANA ANGGARAN BIAYA (RAB)</h2><table><thead><tr><th>No</th><th>Uraian</th><th>Volume</th><th>Harga</th><th>Jumlah</th></tr></thead><tbody>${rows}<tr><td colspan="4" style="text-align:right"><strong>Subtotal</strong></td><td style="text-align:right"><strong>${formatRp(sub)}</strong></td></tr>${ppnOn?`<tr><td colspan="4" style="text-align:right">PPN 11%</td><td style="text-align:right">${formatRp(ppn)}</td></tr>`:''}<tr style="background:#ecebe2"><td colspan="4" style="text-align:right"><strong>GRAND TOTAL</strong></td><td style="text-align:right"><strong>${formatRp(total)}</strong></td></tr></tbody></table><h2>BAB III. PENUTUP</h2><p>Demikian proposal ini disampaikan untuk menjadi bahan pertimbangan. Atas kerja sama <strong>${escapeHtml(client)}</strong>, kami ucapkan terima kasih.</p>`;
     }
-    function exportProposalWord() {
-      buildRealDocxFromElement(document.getElementById('proposalPreviewSheet'), 'Proposal_RAB_doelPro');
-    }
+    function exportProposalWord() { buildRealDocxFromElement(document.getElementById('proposalPreviewSheet'), 'Proposal_RAB_doelPro'); }
     function exportProposalPDF() {
-      const orig = document.getElementById('printArea').innerHTML;
-      document.getElementById('printArea').innerHTML = document.getElementById('proposalPreviewSheet').innerHTML;
-      setTimeout(() => { window.print(); document.getElementById('printArea').innerHTML = orig; }, 200);
+      const el = document.getElementById('proposalPreviewSheet');
+      el.id = 'printAreaActive';
+      setTimeout(() => { window.print(); el.id = 'proposalPreviewSheet'; }, 150);
     }
 
-    // PPT Deck
-    function openPptModal(fromProp=false) {
-      if (fromProp || currentTab==='proposal') {
+    /* ==================== PPT DECK MODAL ==================== */
+    function openPptModal(source = 'legal') {
+      if (source === 'proposal') {
         const { total } = calcTotals();
         pptSlides = [
           { d:true, k:'PROPOSAL RESMI', t:document.getElementById('propTitle').value, sub:`Grand Total RAB: ${formatRp(total)}` },
@@ -1124,13 +2424,22 @@ ${raw.slice(0, 14000)}`;
           { d:false, k:'ANGGARAN', t:'Ringkasan RAB', b:rabItems.slice(0,5).map(x=>`${x.name}: ${formatRp(x.vol*x.price)}`) },
           { d:true, k:'PENUTUP', t:'Siap Dilaksanakan', sub:document.getElementById('propOrg').value }
         ];
+      } else if (source === 'legal') {
+        const d = gatherLegalData();
+        pptSlides = [
+          { d:true, k:d.cat.name.toUpperCase(), t:d.subject, sub:`${d.city}, ${d.dateText} · ${d.court}` },
+          { d:false, k:'PARA PIHAK & DASAR HUKUM', t:'Identitas Pokok', b:[`${d.cat.p1Role}: ${d.p1.name}`, `${d.cat.p2Role}: ${d.p2.name}`, `Dasar Hukum: ${d.tpl.basis}`, d.value ? `Nilai Sengketa/Kontrak: ${formatRp(d.value)}` : 'Non-materiil / Penetapan'] },
+          { d:false, k:'POKOK PERKARA', t:'Ringkasan Posita / Fakta', b:d.facts.slice(0,4).length ? d.facts.slice(0,4) : ['Belum ada uraian fakta.'] },
+          { d:false, k:'PETITUM / TUNTUTAN', t:'Pokok Permohonan', b:d.petitum.slice(0,4).length ? d.petitum.slice(0,4) : ['Belum ada butir petitum.'] },
+          { d:true, k:'DOKUMEN SIAP EKSPOR', t:'@doelPro Studio v5.0', sub:`Total Alat Bukti: ${d.evidence.length} item · Ekspor .docx & PDF` }
+        ];
       } else {
         const h1 = document.getElementById('printArea').querySelector('h1')?.innerText || 'Ringkasan Dokumen';
         const hs = [...document.getElementById('printArea').querySelectorAll('h2')].map(x=>x.innerText).slice(0,5);
         pptSlides = [
-          { d:true, k:'RINGKASAN PPT', t:h1, sub:'@doelPro Studio v4.3 — TNI Edition' },
+          { d:true, k:'RINGKASAN PPT', t:h1, sub:'@doelPro Studio v5.2 — Master Drive & Multi-Lampiran' },
           { d:false, k:'STRUKTUR', t:'Pokok Bahasan', b:hs.length?hs:['Pendahuluan','Isi Utama','Penutup'] },
-          { d:true, k:'SELESAI', t:'Siap Didistribusikan', sub:'Ekspor Word, PDF & Presentasi' }
+          { d:true, k:'SELESAI', t:'Siap Didistribusikan', sub:'Ekspor Word (.docx), PDF & Presentasi' }
         ];
       }
       slideIdx = 0; renderSlide(); document.getElementById('pptModal').classList.remove('hidden');
@@ -1139,7 +2448,7 @@ ${raw.slice(0, 14000)}`;
     function renderSlide() {
       const s = pptSlides[slideIdx], el = document.getElementById('slideStage');
       el.className = `slide-canvas max-w-3xl mx-auto p-8 flex flex-col justify-between ${s.d?'':'light'}`;
-      el.innerHTML = `<div class="text-xs font-bold tracking-widest ${s.d?'text-[#f6e27a]':'text-[#435733]'}">${escapeHtml(s.k)}</div><div class="my-auto"><h2 class="text-2xl font-extrabold">${escapeHtml(s.t)}</h2>${s.sub?`<p class="mt-3 opacity-85">${escapeHtml(s.sub)}</p>`:''}${s.b?`<ul class="list-disc ml-5 mt-3 space-y-1.5 text-sm">${s.b.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul>`:''}</div><div class="text-[11px] opacity-60 flex justify-between"><span>@doelPro Studio v4.0</span><span>${slideIdx+1}/${pptSlides.length}</span></div>`;
+      el.innerHTML = `<div class="text-xs font-bold tracking-widest ${s.d?'text-[#f6e27a]':'text-[#435733]'}">${escapeHtml(s.k)}</div><div class="my-auto"><h2 class="text-2xl font-extrabold">${escapeHtml(s.t)}</h2>${s.sub?`<p class="mt-3 opacity-85 text-sm">${escapeHtml(s.sub)}</p>`:''}${s.b?`<ul class="list-disc ml-5 mt-3 space-y-1.5 text-xs sm:text-sm">${s.b.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul>`:''}</div><div class="text-[11px] opacity-60 flex justify-between"><span>@doelPro Studio v5.0</span><span>${slideIdx+1}/${pptSlides.length}</span></div>`;
       document.getElementById('slideCounter').textContent = `${slideIdx+1} / ${pptSlides.length}`;
     }
     function prevSlide() { slideIdx = (slideIdx - 1 + pptSlides.length) % pptSlides.length; renderSlide(); }
@@ -1147,8 +2456,8 @@ ${raw.slice(0, 14000)}`;
     function downloadPptDeck() {
       const html = pptSlides.map(s => `<section style="width:960px;height:540px;margin:16px auto;padding:40px;font-family:Arial;${s.d?'background:#1f2a1a;color:#fff;':'background:#fff;color:#111;border:1px solid #ccc;'}"><h3>${escapeHtml(s.k)}</h3><h1>${escapeHtml(s.t)}</h1>${s.sub?`<p>${escapeHtml(s.sub)}</p>`:''}${s.b?`<ul>${s.b.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul>`:''}</section>`).join('');
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([`<html><body>${html}</body></html>`], { type:'text/html' }));
-      a.download = 'PPT_doelPro_v4.html'; a.click();
+      a.href = URL.createObjectURL(new Blob([`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>PPT @doelPro v5.0</title></head><body>${html}</body></html>`], { type:'text/html' }));
+      a.download = 'PPT_doelPro_v5.html'; a.click();
     }
   </script>
 </body>
