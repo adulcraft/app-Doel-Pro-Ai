@@ -1666,8 +1666,20 @@
         fields: [
           { k:'posisi', label:'Kedudukan Pemberi Kuasa', ph:'Pekerja / Perusahaan' },
           { k:'lawan', label:'Nama Pihak Lawan', ph:'mis. PT Maju Logistik Indonesia' },
-          { k:'jenis_phi', label:'Jenis Perselisihan', ph:'mis. PHK & Hak Normatif (UP, UPMK, UPH)' },
-          { k:'tahap', label:'Tahapan Kuasa', ph:'Bipartit, Mediasi Disnaker & Pengadilan HI' }
+          { k:'jenis_phi', label:'Jenis Perselisihan', type:'select', options: [
+            'Perselisihan Pemutusan Hubungan Kerja (PHK) & Hak Normatif (UP, UPMK, UPH)',
+            'Perselisihan Hak (Upah / Lembur / THR / Tunjangan / Cuti)',
+            'Perselisihan PHK, Hak Normatif, & Upah Proses',
+            'Perselisihan Kepentingan',
+            'Perselisihan Antar Serikat Pekerja / Serikat Buruh'
+          ]},
+          { k:'tahap', label:'Tahapan Kuasa', type:'select', options: [
+            'Bipartit, Mediasi Disnaker, Pengadilan HI, hingga Kasasi/Eksekusi',
+            'Bipartit, Mediasi Disnaker, dan Pengadilan Hubungan Industrial (PHI)',
+            'Hanya Perundingan Bipartit & Mediasi/Konsiliasi Disnaker',
+            'Hanya Tingkat Pengadilan Hubungan Industrial (PHI) hingga Kasasi',
+            'Hanya Tingkat Perundingan Bipartit & Perjanjian Bersama (PB)'
+          ]}
         ]
       },
       pa: {
@@ -1710,12 +1722,20 @@
       const box = document.getElementById('skkDynamicFields');
       if (tEl) tEl.textContent = cfg.title;
       if (!box) return;
-      box.innerHTML = cfg.fields.map(f => `
-        <div class="${f.full ? 'sm:col-span-2' : ''}">
+      box.innerHTML = cfg.fields.map(f => {
+        if (f.type === 'select') {
+          return `<div class="${f.full ? 'sm:col-span-2' : ''}">
+            <label for="skkf_${f.k}" class="block text-[10px] font-bold text-[#27351e] mb-0.5">${escapeHtml(f.label)}</label>
+            <select id="skkf_${f.k}" onchange="generateLegalDoc(true)" class="w-full rounded-lg border border-[#c5cdb5] bg-white px-2.5 py-1.5 text-[11px] font-medium text-[#1c2419]">
+              ${f.options.map(opt => `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`).join('')}
+            </select>
+          </div>`;
+        }
+        return `<div class="${f.full ? 'sm:col-span-2' : ''}">
           <label for="skkf_${f.k}" class="block text-[10px] font-bold text-[#27351e] mb-0.5">${escapeHtml(f.label)}</label>
           <input id="skkf_${f.k}" type="text" oninput="generateLegalDoc(true)" placeholder="${escapeHtml(f.ph)}" class="w-full rounded-lg border border-[#c5cdb5] bg-white px-2.5 py-1.5 text-[11px]">
-        </div>
-      `).join('');
+        </div>`;
+      }).join('');
     }
 
     const SKK_VARIANTS = {
