@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>@doelPro Studio v5.2 — Master Drive & Multi-Lampiran</title>
+  <title>@doelPro Studio v5.3 — Master Drive, Auto-Rangkai & PDF</title>
   <meta name="theme-color" content="#1f2a1a">
   <link rel="icon" type="image/png" href="icon.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -14,6 +14,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -130,7 +131,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">@doelPro Studio</h1>
-            <span class="px-1.5 py-0.5 rounded bg-[#d4af37] text-[#161f12] text-[10px] font-black tracking-wide shrink-0">v5.2</span>
+            <span class="px-1.5 py-0.5 rounded bg-[#d4af37] text-[#161f12] text-[10px] font-black tracking-wide shrink-0">v5.3</span>
           </div>
           <p class="hidden md:block text-[10px] text-[#e5e8d8] leading-none mt-0.5">Legal Practice Edition · TNI Theme · Drive Template Library · AI Gemini</p>
         </div>
@@ -197,6 +198,12 @@
               <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
               Isi Contoh Kasus
             </button>
+            <button type="button" onclick="openMasterQuick('skk')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 border border-white/30 text-white text-[11px] font-bold transition">
+              📜 Surat Kuasa Khusus
+            </button>
+            <button type="button" onclick="openMasterQuick('somasi')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-500/25 hover:bg-amber-500/35 border border-[#f6e27a]/60 text-[#f6e27a] text-[11px] font-bold transition">
+              ⚠ Master Somasi
+            </button>
             <button type="button" onclick="resetLegalForm()" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[11px] font-semibold transition">
               <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
               Reset
@@ -234,7 +241,35 @@
             <p id="tplAnatomyDesc" class="text-slate-600 leading-relaxed"></p>
           </div>
 
-          <div class="grid grid-cols-2 gap-2">
+          <!-- Blangko Kop Surat Kantor Hukum (Opsional) -->
+          <div class="rounded-xl bg-[#f4f6ef] border border-[#c5cdb5] p-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="flex items-center gap-2 cursor-pointer text-[11px] font-extrabold text-[#1c2419]">
+                <input id="useKopSurat" type="checkbox" onchange="toggleKopSurat()" class="w-4 h-4 accent-[#27351e]">
+                Gunakan Kop Surat Kantor Hukum
+              </label>
+              <label class="flex items-center gap-1.5 cursor-pointer text-[10px] font-bold text-amber-900 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-lg">
+                <input id="useBlangkoMode" type="checkbox" onchange="generateLegalDoc(true)" class="accent-[#27351e]">
+                Mode Blangko Kosong
+              </label>
+            </div>
+            <div id="kopSuratFields" class="hidden space-y-1.5 pt-1">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                <input id="kopName" type="text" placeholder="Nama Kantor Hukum (mis. LAW FIRM PRATAMA & REKAN)" class="w-full rounded-lg border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-[11px] font-semibold">
+                <input id="kopTagline" type="text" placeholder="Sub-judul (Advokat & Konsultan Hukum)" class="w-full rounded-lg border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-[11px]">
+              </div>
+              <input id="kopAddr" type="text" placeholder="Alamat lengkap kantor hukum..." class="w-full rounded-lg border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-[11px]">
+              <div class="grid grid-cols-2 gap-1.5 items-center">
+                <input id="kopContact" type="text" placeholder="Telp / Email / Website" class="w-full rounded-lg border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-[11px]">
+                <label class="cursor-pointer text-center px-2 py-1.5 rounded-lg bg-white border border-dashed border-[#435733] text-[10px] font-bold text-[#27351e] hover:bg-[#ecebe2]">
+                  <span id="kopLogoLabel">Upload Logo Kop</span>
+                  <input type="file" accept="image/*" class="hidden" onchange="handleKopLogo(this)">
+                </label>
+              </div>
+            </div>
+          </div>
+
+                    <div class="grid grid-cols-2 gap-2">
             <div>
               <label for="legCity" class="block text-[11px] font-semibold text-slate-600 mb-1">Kota Pembuatan</label>
               <input id="legCity" type="text" value="Jakarta Selatan" class="w-full rounded-xl border border-[#d6d3c4] px-2.5 py-1.5 text-xs">
@@ -334,7 +369,22 @@
             3. Penambahan Perkara, Tuntutan &amp; Alat Bukti
           </h2>
 
-          <div>
+          <!-- Dynamic Poin Penting Builder (Otomatis Merangkai Kalimat Posita, Petitum & Pasal) -->
+          <div class="rounded-xl bg-[#f4f6ef] border border-[#435733]/40 p-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] font-extrabold text-[#1c2419] flex items-center gap-1.5">
+                <i data-lucide="list-checks" class="w-3.5 h-3.5 text-[#2f3e24]"></i>
+                Poin Penting Dinamis (Cukup Isi Singkat)
+              </span>
+              <button type="button" onclick="composeFromKeyPoints()" class="px-2.5 py-1 rounded-lg bg-[#27351e] hover:bg-[#384b2c] text-[#f6e27a] text-[10px] font-extrabold shadow-sm">
+                ✨ Rangkai Otomatis ke Posita &amp; Petitum
+              </button>
+            </div>
+            <p class="text-[10px] text-slate-600 leading-snug">Tidak perlu merangkai kalimat panjang. Isi poin singkat sesuai kategori yang dipilih, lalu tekan <strong>Rangkai Otomatis</strong> — kalimat <em>Duduk Perkara</em>, <em>Petitum</em>, &amp; <em>Pasal Hukum</em> langsung terisi rapi.</p>
+            <div id="dynamicKeyPoints" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          </div>
+
+                    <div>
             <label for="legFacts" class="block text-[11px] font-semibold text-slate-600 mb-1">Duduk Perkara / Kronologi / Pokok Kesepakatan (Posita):</label>
             <textarea id="legFacts" rows="5" placeholder="Tulis kronologi kejadian, tanggal penting, perjanjian yang dilanggar, atau klausul pokok. Setiap baris baru akan menjadi poin bernomor rapi..." class="w-full rounded-xl border border-[#d6d3c4] p-2.5 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#435733]/40 custom-scroll"></textarea>
           </div>
@@ -403,7 +453,27 @@
             </div>
           </div>
 
-          <!-- Dual Action Buttons -->
+          <!-- Bahasa & Terjemahan Output Dokumen Hukum -->
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <div class="flex-1 min-w-[160px]">
+              <label for="legLang" class="block text-[10px] font-semibold text-slate-600 mb-0.5">Bahasa Hasil / Terjemahan</label>
+              <select id="legLang" class="w-full rounded-lg border border-[#d6d3c4] bg-[#f8f7f2] px-2 py-1.5 text-[11px] font-semibold">
+                <option value="id">Bahasa Indonesia (Asli / KBBI)</option>
+                <option value="en">English (International Legal)</option>
+                <option value="ar">Bahasa Arab (العربية)</option>
+                <option value="ja">Bahasa Jepang (日本語)</option>
+                <option value="zh">Bahasa Mandarin (中文)</option>
+                <option value="fr">Bahasa Prancis (Français)</option>
+                <option value="de">Bahasa Jerman (Deutsch)</option>
+                <option value="es">Bahasa Spanyol (Español)</option>
+              </select>
+            </div>
+            <button type="button" onclick="translateLegalWithAI()" class="mt-3.5 px-3 py-1.5 rounded-lg bg-[#27351e] hover:bg-[#384b2c] text-[#f6e27a] text-[11px] font-bold shrink-0">
+              🌐 Terjemahkan AI
+            </button>
+          </div>
+
+                    <!-- Dual Action Buttons -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
             <button type="button" onclick="generateLegalDoc()" class="py-3 rounded-xl tni-camo-bar hover:opacity-95 text-[#f6e27a] border border-[#d4af37]/60 font-extrabold text-xs shadow-md flex items-center justify-center gap-1.5 transition">
               <i data-lucide="zap" class="w-4 h-4"></i>
@@ -705,7 +775,7 @@
       <div class="flex items-center gap-2">
         <img src="icon.png" alt="@doelPro" class="w-7 h-7 rounded-lg object-cover border border-[#d4af37]/70">
         <div>
-          <p class="font-extrabold text-white">@doelPro Studio <span class="text-[#f6e27a]">v5.2 — Master Drive & Multi-Lampiran</span></p>
+          <p class="font-extrabold text-white">@doelPro Studio <span class="text-[#f6e27a]">v5.3 — Master Drive, Auto-Rangkai & PDF</span></p>
           <p class="text-[10px] text-[#dce2ce]">8 Kategori Hukum · Drive Template Library · AI Gemini · Ekspor .docx Asli</p>
         </div>
       </div>
@@ -1100,6 +1170,321 @@
     }
 
     /* ==================== STUDIO DOKUMEN HUKUM LENGKAP ==================== */
+
+    let kopLogoDataUrl = '';
+    const CATEGORY_KEY_FIELDS = {
+      pn_perdata: {
+        pasal: 'Pasal 1365 KUHPerdata (PMH) / Pasal 1243 KUHPerdata (Wanprestasi), Pasal 118 HIR, & Pasal 180 HIR.',
+        fields: [
+          { k:'tgl_awal', label:'Tanggal Perjanjian / Awal Kejadian', ph:'mis. 10 Januari 2025' },
+          { k:'objek', label:'Objek Sengketa (Barang/Tanah/Dana)', ph:'mis. 1 unit ruko / uang muka Rp 350 jt' },
+          { k:'pelanggaran', label:'Perbuatan / Kelalaian Tergugat', ph:'mis. tidak menyerahkan unit hingga batas waktu' },
+          { k:'somasi', label:'Tanggal Somasi / Teguran', ph:'mis. 15 Sept 2026 & 5 Okt 2026' },
+          { k:'kerugian', label:'Total Kerugian / Tuntutan (Rp)', ph:'mis. Rp 450.000.000' },
+          { k:'tambahan', label:'Sita / Dwangsom (Opsional)', ph:'mis. dwangsom Rp 1.000.000/hari' }
+        ]
+      },
+      pn_pidana: {
+        pasal: 'Pasal 54–56, Pasal 143 ayat (2), Pasal 156 ayat (1), & Pasal 182–184 KUHAP.',
+        fields: [
+          { k:'nomor_lp', label:'No. LP / Dakwaan / Register', ph:'mis. LP/B/123/2026 atau Reg. 215/Pid.B' },
+          { k:'tempus', label:'Waktu & Tempat Kejadian', ph:'mis. 12 Mei 2026 di Jakarta Pusat' },
+          { k:'pasal_sangka', label:'Pasal yang Disangkakan/Didakwakan', ph:'mis. Pasal 378 KUHP' },
+          { k:'keberatan', label:'Poin Keberatan / Pembelaan Utama', ph:'mis. uraian dakwaan tidak cermat / alibi' }
+        ]
+      },
+      contract: {
+        pasal: 'Pasal 1320 & Pasal 1338 KUHPerdata (Asas Kebebasan Berkontrak & Pacta Sunt Servanda).',
+        fields: [
+          { k:'ruang_lingkup', label:'Ruang Lingkup Pekerjaan / Objek', ph:'mis. pembuatan & pemeliharaan aplikasi web' },
+          { k:'durasi', label:'Jangka Waktu / Masa Berlaku', ph:'mis. 12 bulan sejak penandatanganan' },
+          { k:'nilai_skema', label:'Nilai & Skema Pembayaran', ph:'mis. Rp 180 jt (termin 30%-40%-30%)' },
+          { k:'kerahasiaan', label:'Masa Kerahasiaan / Denda', ph:'mis. rahasia 2 tahun, denda 1%/minggu' }
+        ]
+      },
+      pa: {
+        pasal: 'UU No. 1/1974 jo. UU No. 16/2019, Pasal 19 huruf f PP No. 9/1975, & Pasal 116 huruf f KHI.',
+        fields: [
+          { k:'tgl_nikah', label:'Tanggal Nikah & KUA', ph:'mis. 14 Juni 2018 di KUA Pasar Minggu' },
+          { k:'no_akta', label:'Nomor Kutipan Akta Nikah', ph:'mis. 0412/088/VI/2018' },
+          { k:'anak', label:'Jumlah & Usia Anak', ph:'mis. 1 anak usia 6 tahun' },
+          { k:'awal_konflik', label:'Mulai Konflik & Pisah Rumah', ph:'mis. konflik 2024, pisah Jan 2026' },
+          { k:'penyebab', label:'Penyebab Utama Perselisihan', ph:'mis. nafkah tidak layak / perselisihan terus-menerus' },
+          { k:'hak_asuh', label:'Permohonan Hak Asuh / Nafkah', ph:'mis. hadhanah pada Penggugat' }
+        ]
+      },
+      ptun: {
+        pasal: 'Pasal 1 angka 9, 10, 12 UU 51/2009, Pasal 53 & 55 UU 5/1986, UU 30/2014 AP & Perma 6/2018.',
+        fields: [
+          { k:'ktun', label:'Nomor & Tentang KTUN Sengketa', ph:'mis. SK No. 45/2026 tgl 10 Juli 2026' },
+          { k:'tgl_tahu', label:'Tanggal Diketahui Penggugat', ph:'mis. 20 Juli 2026' },
+          { k:'upaya_adm', label:'Tanggal Upaya Administratif', ph:'mis. Keberatan tgl 1 Agustus 2026' },
+          { k:'uu_dilanggar', label:'Pasal UU / AUPB yang Dilanggar', ph:'mis. asas kecermatan & kepastian hukum' }
+        ]
+      },
+      agraria: {
+        pasal: 'Pasal 19 UU No. 5 Tahun 1960 (UUPA) & Pasal 32 PP No. 24 Tahun 1997 tentang Pendaftaran Tanah.',
+        fields: [
+          { k:'alas_hak', label:'Jenis & No. Sertifikat / Girik', ph:'mis. SHM No. 1234 / Girik C.22' },
+          { k:'luas_letak', label:'Luas & Letak Tanah', ph:'mis. 350 m² di Kel. Margahayu, Bekasi' },
+          { k:'riwayat', label:'Asal / Tahun Penguasaan', ph:'mis. dikuasai terus-menerus sejak 1998' },
+          { k:'masalah', label:'Dugaan Masalah / Keberatan', ph:'mis. tumpang tindih batas tanpa persetujuan' }
+        ]
+      },
+      phi: {
+        pasal: 'UU No. 2 Tahun 2004 tentang PPHI jo. UU Cipta Kerja & PP No. 35 Tahun 2021.',
+        fields: [
+          { k:'tgl_masuk', label:'Tanggal Mulai Kerja', ph:'mis. 1 Februari 2021' },
+          { k:'upah', label:'Upah Terakhir per Bulan', ph:'mis. Rp 8.500.000' },
+          { k:'tgl_phk', label:'Tanggal Kejadian / PHK Sepihak', ph:'mis. 20 November 2026' },
+          { k:'tuntutan_rp', label:'Total Tuntutan Hak (Rp)', ph:'mis. Rp 65.000.000 (pesangon/UPMK/UPH)' },
+          { k:'tenggat', label:'Tenggat Jadwal Bipartit', ph:'mis. 7 hari kerja' }
+        ]
+      },
+      opinion_upaya: {
+        pasal: 'Pasal 1238 & Pasal 1243 KUHPerdata (Somasi & Wanprestasi) serta ketentuan hukum terkait.',
+        fields: [
+          { k:'dasar_hub', label:'Dasar Perjanjian / Hubungan', ph:'mis. Surat Perjanjian Pinjaman tgl 10 Jan 2026' },
+          { k:'nominal', label:'Kewajiban / Nominal Tertunggak', ph:'mis. Rp 120.000.000' },
+          { k:'jatuh_tempo', label:'Tanggal Jatuh Tempo', ph:'mis. 10 Oktober 2026' },
+          { k:'tenggat_som', label:'Tenggat Tanggapan Somasi', ph:'mis. 7 hari kalender' }
+        ]
+      }
+    };
+
+    function renderDynamicKeyPoints() {
+      const catKey = document.getElementById('legalCat').value;
+      const cfg = CATEGORY_KEY_FIELDS[catKey] || CATEGORY_KEY_FIELDS.pn_perdata;
+      const box = document.getElementById('dynamicKeyPoints');
+      if (!box) return;
+      box.innerHTML = cfg.fields.map(f => `
+        <div>
+          <label for="kp_${f.k}" class="block text-[10px] font-bold text-[#27351e] mb-0.5">${escapeHtml(f.label)}</label>
+          <input id="kp_${f.k}" type="text" placeholder="${escapeHtml(f.ph)}" class="w-full rounded-lg border border-[#c5cdb5] bg-white px-2.5 py-1.5 text-[11px] focus:outline-none focus:ring-2 focus:ring-[#435733]/40">
+        </div>
+      `).join('');
+    }
+
+    function kpVal(k) {
+      const el = document.getElementById('kp_' + k);
+      return el ? el.value.trim() : '';
+    }
+
+    function composeFromKeyPoints() {
+      const catKey = document.getElementById('legalCat').value;
+      const cat = LEGAL_LIBRARY[catKey];
+      const cfg = CATEGORY_KEY_FIELDS[catKey] || CATEGORY_KEY_FIELDS.pn_perdata;
+      const p1 = document.getElementById('p1Name').value.trim() || cat.p1Role;
+      const p2 = document.getElementById('p2Name').value.trim() || cat.p2Role;
+      const facts = [];
+      const petitum = [];
+
+      if (catKey === 'pn_perdata') {
+        if (kpVal('tgl_awal') || kpVal('objek')) facts.push(`Bahwa pada ${kpVal('tgl_awal') || 'tanggal sebagaimana bukti terlampir'}, antara ${p1} (${cat.p1Role}) dan ${p2} (${cat.p2Role}) telah terdapat hubungan hukum mengenai ${kpVal('objek') || 'objek sengketa'}.`);
+        if (kpVal('pelanggaran')) facts.push(`Bahwa namun demikian, ${p2} telah melakukan tindakan/kelalaian berupa ${kpVal('pelanggaran')} yang menimbulkan kerugian nyata bagi ${p1}.`);
+        if (kpVal('somasi')) facts.push(`Bahwa ${p1} telah berupaya menyelesaikan secara baik serta mengirimkan teguran resmi (somasi) pada ${kpVal('somasi')}, namun tidak diindahkan oleh ${p2}.`);
+        if (kpVal('kerugian')) facts.push(`Bahwa akibat tindakan tersebut, ${p1} menderita kerugian sebesar ${kpVal('kerugian')}.`);
+        petitum.push(`Mengabulkan gugatan ${cat.p1Role} untuk seluruhnya;`);
+        petitum.push(`Menyatakan perbuatan ${cat.p2Role} melawan hukum / wanprestasi yang merugikan ${cat.p1Role};`);
+        if (kpVal('kerugian')) petitum.push(`Menghukum ${cat.p2Role} membayar ganti rugi sebesar ${kpVal('kerugian')} secara tunai dan seketika;`);
+        if (kpVal('tambahan')) petitum.push(`Menghukum ${cat.p2Role} memenuhi ketentuan ${kpVal('tambahan')};`);
+        petitum.push(`Membebankan seluruh biaya perkara kepada ${cat.p2Role}.`);
+      } else if (catKey === 'pn_pidana') {
+        if (kpVal('nomor_lp')) facts.push(`Bahwa perkara ini terdaftar/berdasarkan pada ${kpVal('nomor_lp')}.`);
+        if (kpVal('tempus')) facts.push(`Bahwa peristiwa yang dipersoalkan disebutkan terjadi pada ${kpVal('tempus')}.`);
+        if (kpVal('pasal_sangka')) facts.push(`Bahwa ketentuan pasal yang disangkakan/didakwakan adalah ${kpVal('pasal_sangka')}.`);
+        if (kpVal('keberatan')) facts.push(`Bahwa pokok keberatan/pembelaan dari ${p1} adalah ${kpVal('keberatan')}.`);
+        petitum.push(`Menerima dan mengabulkan permohonan/keberatan/pembelaan untuk seluruhnya;`);
+        petitum.push(`Membebaskan atau melepaskan Terdakwa dari segala dakwaan/tuntutan hukum atau menjatuhkan putusan yang seringan-ringannya;`);
+        petitum.push(`Memulihkan hak-hak Terdakwa dalam kedudukan, harkat, dan martabatnya.`);
+      } else if (catKey === 'contract') {
+        if (kpVal('ruang_lingkup')) facts.push(`Para Pihak sepakat ruang lingkup perjanjian mencakup ${kpVal('ruang_lingkup')}.`);
+        if (kpVal('durasi')) facts.push(`Jangka waktu pelaksanaan Perjanjian berlaku selama ${kpVal('durasi')}.`);
+        if (kpVal('nilai_skema')) facts.push(`Nilai dan skema pembayaran disepakati sebesar ${kpVal('nilai_skema')}.`);
+        if (kpVal('kerahasiaan')) petitum.push(`Para Pihak wajib mematuhi ketentuan kerahasiaan dan/atau denda keterlambatan: ${kpVal('kerahasiaan')};`);
+        petitum.push(`Apabila terjadi keadaan kahar (force majeure), pihak terdampak wajib memberitahukan tertulis paling lambat 7x24 jam;`);
+        petitum.push(`Segala perselisihan diselesaikan secara musyawarah mufakat, atau melalui pengadilan yang disepakati.`);
+      } else if (catKey === 'pa') {
+        if (kpVal('tgl_nikah')) facts.push(`Bahwa ${p1} dan ${p2} adalah suami istri sah yang melangsungkan pernikahan pada ${kpVal('tgl_nikah')}${kpVal('no_akta') ? ` sesuai Kutipan Akta Nikah Nomor ${kpVal('no_akta')}` : ''}.`);
+        if (kpVal('anak')) facts.push(`Bahwa selama perkawinan tersebut telah dikaruniai ${kpVal('anak')}.`);
+        if (kpVal('awal_konflik')) facts.push(`Bahwa keharmonisan rumah tangga mulai terganggu sejak ${kpVal('awal_konflik')}.`);
+        if (kpVal('penyebab')) facts.push(`Bahwa penyebab utama perselisihan tersebut adalah ${kpVal('penyebab')}.`);
+        petitum.push(`Mengabulkan gugatan/permohonan ${cat.p1Role} untuk seluruhnya;`);
+        petitum.push(`Menjatuhkan talak satu ba’in sughra / memberi izin ikrar talak sesuai ketentuan hukum Islam dan perundang-undangan;`);
+        if (kpVal('hak_asuh')) petitum.push(`Menetapkan ${kpVal('hak_asuh')};`);
+        petitum.push(`Membebankan biaya perkara menurut hukum.`);
+      } else if (catKey === 'ptun') {
+        if (kpVal('ktun')) facts.push(`Bahwa objek sengketa adalah Keputusan Tata Usaha Negara berupa ${kpVal('ktun')}.`);
+        if (kpVal('tgl_tahu')) facts.push(`Bahwa ${p1} mengetahui keberadaan objek sengketa tersebut pada ${kpVal('tgl_tahu')}.`);
+        if (kpVal('upaya_adm')) facts.push(`Bahwa ${p1} telah menempuh upaya administratif melalui ${kpVal('upaya_adm')} sesuai Perma No. 6/2018.`);
+        if (kpVal('uu_dilanggar')) facts.push(`Bahwa penerbitan objek sengketa melanggar ${kpVal('uu_dilanggar')}.`);
+        petitum.push(`Mengabulkan gugatan Penggugat untuk seluruhnya;`);
+        petitum.push(`Menyatakan batal atau tidak sah KTUN objek sengketa;`);
+        petitum.push(`Mewajibkan Tergugat untuk mencabut KTUN objek sengketa tersebut;`);
+        petitum.push(`Menghukum Tergugat membayar biaya perkara.`);
+      } else if (catKey === 'agraria') {
+        if (kpVal('alas_hak') || kpVal('luas_letak')) facts.push(`Bahwa ${p1} memiliki kepentingan hukum atas bidang tanah dengan alas hak ${kpVal('alas_hak') || 'sebagaimana terlampir'} seluas/berlokasi di ${kpVal('luas_letak') || 'lokasi objek'}.`);
+        if (kpVal('riwayat')) facts.push(`Bahwa tanah tersebut diperoleh dan ${kpVal('riwayat')}.`);
+        if (kpVal('masalah')) facts.push(`Bahwa diajukan keberatan/permohonan karena ${kpVal('masalah')}.`);
+        petitum.push(`Menerima dan mencatat keberatan/permohonan resmi ini;`);
+        petitum.push(`Melakukan pemeriksaan data fisik, data yuridis, dan warkah pendaftaran tanah;`);
+        petitum.push(`Memberikan penjelasan tertulis serta mengambil tindakan administratif sesuai ketentuan ATR/BPN.`);
+      } else if (catKey === 'phi') {
+        if (kpVal('tgl_masuk')) facts.push(`Bahwa ${p1} bekerja pada ${p2} sejak ${kpVal('tgl_masuk')}${kpVal('upah') ? ` dengan upah terakhir ${kpVal('upah')} per bulan` : ''}.`);
+        if (kpVal('tgl_phk')) facts.push(`Bahwa pada ${kpVal('tgl_phk')}, terjadi perselisihan/tindakan pemutusan hubungan kerja yang belum diselesaikan secara musyawarah.`);
+        facts.push(`Bahwa sesuai Pasal 3 ayat (1) UU No. 2/2004, perselisihan hubungan industrial wajib diupayakan penyelesaian melalui perundingan bipartit.`);
+        petitum.push(`Menjadwalkan perundingan bipartit dalam waktu paling lambat ${kpVal('tenggat') || '7 hari kerja'} sejak surat diterima;`);
+        if (kpVal('tuntutan_rp')) petitum.push(`Menyelesaikan hak-hak pekerja sebesar ${kpVal('tuntutan_rp')} sesuai PP No. 35/2021;`);
+        petitum.push(`Menuangkan hasil perundingan dalam Risalah Perundingan / Perjanjian Bersama.`);
+      } else {
+        if (kpVal('dasar_hub')) facts.push(`Bahwa berdasarkan ${kpVal('dasar_hub')}, terdapat hubungan hukum yang mengikat antara ${p1} dan ${p2}.`);
+        if (kpVal('nominal') || kpVal('jatuh_tempo')) facts.push(`Bahwa kewajiban sebesar ${kpVal('nominal') || 'sebagaimana diperjanjikan'} telah jatuh tempo pada ${kpVal('jatuh_tempo') || 'tanggal jatuh tempo'} namun belum dipenuhi.`);
+        petitum.push(`Menyelesaikan seluruh kewajiban${kpVal('nominal') ? ` sebesar ${kpVal('nominal')}` : ''} dalam tenggat paling lambat ${kpVal('tenggat_som') || '7 (tujuh) hari kalender'} sejak surat ini diterima;`);
+        petitum.push(`Menghubungi pengirim/kuasa hukum untuk konfirmasi penyelesaian;`);
+        petitum.push(`Apabila tidak diindahkan, kami akan menempuh langkah hukum perdata dan/atau pidana yang berlaku.`);
+      }
+
+      if (facts.length) document.getElementById('legFacts').value = facts.join('\n');
+      if (petitum.length) document.getElementById('legPetitum').value = petitum.join('\n');
+      document.getElementById('legExtra').value = `Dasar Hukum Otomatis: ${cfg.pasal}`;
+      generateLegalDoc(true);
+      showToast('Kalimat Posita, Petitum & Pasal berhasil dirangkai otomatis!');
+    }
+
+    function toggleKopSurat() {
+      const on = document.getElementById('useKopSurat').checked;
+      document.getElementById('kopSuratFields').classList.toggle('hidden', !on);
+      generateLegalDoc(true);
+    }
+
+    function handleKopLogo(inputEl) {
+      const f = inputEl.files && inputEl.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        kopLogoDataUrl = reader.result;
+        document.getElementById('kopLogoLabel').textContent = '✓ Logo Terpasang';
+        generateLegalDoc(true);
+      };
+      reader.readAsDataURL(f);
+    }
+
+    function renderKopSuratHtml() {
+      if (!document.getElementById('useKopSurat').checked) return '';
+      const isBlank = document.getElementById('useBlangkoMode').checked;
+      const name = document.getElementById('kopName').value.trim() || (isBlank ? '............................................................' : 'KANTOR HUKUM / ADVOKAT & KONSULTAN HUKUM');
+      const tag = document.getElementById('kopTagline').value.trim() || (isBlank ? 'Advokat · Mediator · Konsultan Hukum' : 'Advokat & Konsultan Hukum');
+      const addr = document.getElementById('kopAddr').value.trim() || (isBlank ? 'Alamat Kantor: ................................................................' : '');
+      const contact = document.getElementById('kopContact').value.trim() || (isBlank ? 'Telp: ....................  |  Email: ....................' : '');
+      const logoImg = kopLogoDataUrl ? `<td style="width:15%;text-align:center;vertical-align:middle;"><img src="${kopLogoDataUrl}" style="max-height:58px;max-width:58px;object-fit:contain;"></td>` : '';
+      return `
+        <div style="border-bottom:3px double #182214;padding-bottom:8px;margin-bottom:14px;">
+          <table class="no-border" style="margin:0;">
+            <tr>
+              ${logoImg}
+              <td style="text-align:center;vertical-align:middle;">
+                <div style="font-size:1.15em;font-weight:800;letter-spacing:0.06em;color:#182214;">${escapeHtml(name.toUpperCase())}</div>
+                <div style="font-size:0.86em;font-weight:600;color:#435733;">${escapeHtml(tag)}</div>
+                ${addr ? `<div style="font-size:0.78em;color:#334155;">${escapeHtml(addr)}</div>` : ''}
+                ${contact ? `<div style="font-size:0.76em;color:#475569;">${escapeHtml(contact)}</div>` : ''}
+              </td>
+            </tr>
+          </table>
+        </div>`;
+    }
+
+    function openMasterQuick(type) {
+      if (type === 'skk') {
+        document.getElementById('legalCat').value = 'pn_pidana';
+        onLegalCategoryChange(true);
+        document.getElementById('legalTpl').value = 'sk_pidana';
+        renderDynamicKeyPoints();
+      onLegalTemplateChange();
+        document.getElementById('useKopSurat').checked = true;
+        document.getElementById('kopSuratFields').classList.remove('hidden');
+        document.getElementById('legSubject').value = 'Surat Kuasa Khusus';
+        renderDynamicKeyPoints();
+        generateLegalDoc(true);
+        showToast('Master Surat Kuasa Khusus & Kop Kantor Hukum aktif!');
+      } else if (type === 'somasi') {
+        document.getElementById('legalCat').value = 'opinion_upaya';
+        onLegalCategoryChange(true);
+        document.getElementById('legalTpl').value = 'somasi';
+        onLegalTemplateChange();
+        document.getElementById('useKopSurat').checked = true;
+        document.getElementById('kopSuratFields').classList.remove('hidden');
+        document.getElementById('legSubject').value = 'Somasi I (Surat Teguran Hukum Resmi)';
+        renderDynamicKeyPoints();
+        generateLegalDoc(true);
+        showToast('Master Somasi & Kop Kantor Hukum aktif!');
+      }
+    }
+
+    async function translateLegalWithAI() {
+      const langSel = document.getElementById('legLang');
+      const langVal = langSel.value;
+      const langName = langSel.selectedOptions[0].text;
+      if (langVal === 'id') {
+        generateLegalDoc(true);
+        showToast('Dokumen ditampilkan dalam Bahasa Indonesia asli.', 'info');
+        return;
+      }
+      if (!getAiKey()) {
+        openAiModal();
+        showToast('Masukkan Gemini API Key gratis untuk terjemahan AI.', 'warn');
+        return;
+      }
+      const note = document.getElementById('legalStatusNote');
+      note.classList.remove('hidden');
+      const currentText = document.getElementById('legalPrintArea').innerText;
+      const prompt = `Anda adalah penerjemah hukum tersumpah (sworn legal translator). Terjemahkan SELURUH dokumen hukum berikut secara LENGKAP, AKURAT, dan RESMI ke dalam bahasa: ${langName}.
+ATURAN WAJIB:
+- Output HANYA HTML bersih (<h1>, <h2>, <h3>, <p>, <ol>, <ul>, <li>, <table>, <thead>, <tbody>, <tr>, <th>, <td>, <strong>, <em>, <u> tanpa markdown backtick).
+- Jangan sisakan kalimat bahasa Indonesia (kecuali nama orang, instansi, nomor perkara, dan alamat).
+- Pertahankan struktur tabel, daftar bernomor, nominal, tanggal, dan blok tanda tangan.
+
+DOKUMEN:
+${currentText.slice(0, 12000)}`;
+      const r = await callGeminiWithDiscovery(prompt, note);
+      if (r.ok) {
+        document.getElementById('legalPrintArea').innerHTML = renderKopSuratHtml() + r.html;
+        applyLegalTypography();
+        document.getElementById('legStatWords').textContent = document.getElementById('legalPrintArea').innerText.trim().split(/\s+/).length;
+        document.getElementById('legModeBadge').textContent = `Terjemahan ${langVal.toUpperCase()} ✓`;
+        note.textContent = `✓ Berhasil diterjemahkan ke ${langName} oleh ${r.model}.`;
+        showToast(`Diterjemahkan ke ${langName}!`);
+      } else {
+        note.textContent = `⚠ ${r.error}`;
+        showToast('Gagal menerjemahkan — cek status di bawah tombol.', 'error');
+      }
+    }
+
+    // Real Direct PDF File Generator using html2pdf.js (with clean print fallback)
+    async function exportElementAsPdf(el, fileBaseName) {
+      if (typeof html2pdf !== 'undefined') {
+        showToast(`Menyiapkan file PDF (${fileBaseName}.pdf)...`, 'info');
+        const opt = {
+          margin: [18, 18, 18, 22], // mm (A4 clean legal margins)
+          filename: `${fileBaseName}.pdf`,
+          image: { type: 'jpeg', quality: 0.96 },
+          html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+          pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+        };
+        try {
+          await html2pdf().set(opt).from(el).save();
+          showToast(`File PDF rapi (${fileBaseName}.pdf) berhasil diunduh!`);
+          return;
+        } catch (err) {
+          console.error('html2pdf error:', err);
+        }
+      }
+      // Fallback to browser print dialog
+      const prevId = el.id;
+      el.id = 'printAreaActive';
+      setTimeout(() => { window.print(); el.id = prevId; }, 150);
+    }
+
     function initLegalStudio() {
       const today = new Date().toISOString().slice(0, 10);
       document.getElementById('legDate').value = today;
@@ -1123,6 +1508,8 @@
       document.getElementById('driveCategoryLink').href = cat.driveUrl;
       document.getElementById('driveCategoryLinkText').textContent = `Sumber Drive: ${cat.name}`;
       onLegalTemplateChange();
+      renderDynamicKeyPoints();
+      const cfgAuto = CATEGORY_KEY_FIELDS[catKey]; if (cfgAuto && !silent) document.getElementById('legExtra').value = 'Dasar Hukum Otomatis: ' + cfgAuto.pasal;
       if (!silent) showToast(`Kategori beralih ke ${cat.name}`, 'info');
     }
 
@@ -1375,7 +1762,7 @@
         subject: document.getElementById('legSubject').value.trim() || tpl.name.replace(/^\d+\.\s*/, ''),
         value: Number(document.getElementById('legValue').value) || 0,
         p1: {
-          name: document.getElementById('p1Name').value.trim() || `[Nama ${cat.p1Role}]`,
+          name: document.getElementById('p1Name').value.trim() || (document.getElementById('useBlangkoMode').checked ? '........................................' : `[Nama ${cat.p1Role}]`),
           id: document.getElementById('p1Id').value.trim(),
           birth: document.getElementById('p1Birth').value.trim(),
           religion: document.getElementById('p1Religion').value.trim(),
@@ -1385,7 +1772,7 @@
           contact: document.getElementById('p1Contact').value.trim()
         },
         p2: {
-          name: document.getElementById('p2Name').value.trim() || `[Nama ${cat.p2Role}]`,
+          name: document.getElementById('p2Name').value.trim() || (document.getElementById('useBlangkoMode').checked ? '........................................' : `[Nama ${cat.p2Role}]`),
           id: document.getElementById('p2Id').value.trim(),
           job: document.getElementById('p2Job').value.trim(),
           address: document.getElementById('p2Address').value.trim() || '[Alamat Lengkap]'
@@ -1718,7 +2105,7 @@
       const d = gatherLegalData();
       const masterHtml = renderMasterDocumentHtml(d);
       if (masterHtml) {
-        document.getElementById('legalPrintArea').innerHTML = masterHtml;
+        document.getElementById('legalPrintArea').innerHTML = renderKopSuratHtml() + masterHtml;
         applyLegalTypography();
         document.getElementById('legStatWords').textContent = document.getElementById('legalPrintArea').innerText.trim().split(/\s+/).length;
         document.getElementById('legModeBadge').textContent = '★ Master Drive Asli';
@@ -1865,7 +2252,7 @@
           <p style="text-align:right;margin-top:18px;">Hormat kami,<br>${escapeHtml(d.useCounsel ? `Kuasa Hukum ${d.cat.p1Role}` : d.cat.p1Role)},<br><br><br><strong><u>${escapeHtml(d.useCounsel ? d.counsel.name : d.p1.name)}</u></strong>${d.useCounsel && d.counsel.firm ? `<br><span style="font-size:0.88em;">${escapeHtml(d.counsel.firm)}</span>` : ''}</p>`;
       }
 
-      document.getElementById('legalPrintArea').innerHTML = html;
+      document.getElementById('legalPrintArea').innerHTML = renderKopSuratHtml() + html;
       applyLegalTypography();
       document.getElementById('legStatWords').textContent = document.getElementById('legalPrintArea').innerText.trim().split(/\s+/).length;
       document.getElementById('legModeBadge').textContent = 'Template Drive ✓';
@@ -1992,9 +2379,9 @@ Instruksi tambahan: Integrasikan klausul, tanggal, nominal, nomor akta/perjanjia
     }
 
     function exportLegalPDF() {
-      const el = document.getElementById('legalPrintArea');
-      el.id = 'printAreaActive';
-      setTimeout(() => { window.print(); el.id = 'legalPrintArea'; }, 150);
+      const d = gatherLegalData();
+      const safeName = d.tpl.name.replace(/^\d+\.\s*/, '').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40) || 'Dokumen_Hukum';
+      exportElementAsPdf(document.getElementById('legalPrintArea'), `doelPro_${safeName}`);
     }
 
     function copyLegalDoc() {
@@ -2195,11 +2582,7 @@ ${raw.slice(0, 14000)}`;
     }
 
     function exportWord() { buildRealDocxFromElement(document.getElementById('printArea'), 'doelPro_Dokumen'); }
-    function exportPDF() {
-      const el = document.getElementById('printArea');
-      el.id = 'printAreaActive';
-      setTimeout(() => { window.print(); el.id = 'printArea'; }, 150);
-    }
+    function exportPDF() { exportElementAsPdf(document.getElementById('printArea'), 'doelPro_Dokumen'); }
     function copyDoc() { copyTextSafe(document.getElementById('printArea').innerText, 'Dokumen disalin!'); }
 
     /* ==================== REAL BINARY .DOCX EXPORT (docx@8.5.0) ==================== */
@@ -2408,11 +2791,7 @@ ${raw.slice(0, 14000)}`;
       document.getElementById('proposalPreviewSheet').innerHTML = `<div style="text-align:center;border-bottom:3px double #182214;padding-bottom:12px;margin-bottom:16px;"><p style="text-align:center;font-size:0.8em;letter-spacing:0.15em;color:#435733;">PROPOSAL RESMI &amp; RAB</p><h1>${escapeHtml(title.toUpperCase())}</h1><p style="text-align:center;">Oleh: <strong>${escapeHtml(org)}</strong> · Kepada: <strong>${escapeHtml(client)}</strong><br>${escapeHtml(loc)} · ${escapeHtml(dur)}</p></div><h2>BAB I. PENDAHULUAN</h2><p>${escapeHtml(goal)}</p><h2>BAB II. RENCANA ANGGARAN BIAYA (RAB)</h2><table><thead><tr><th>No</th><th>Uraian</th><th>Volume</th><th>Harga</th><th>Jumlah</th></tr></thead><tbody>${rows}<tr><td colspan="4" style="text-align:right"><strong>Subtotal</strong></td><td style="text-align:right"><strong>${formatRp(sub)}</strong></td></tr>${ppnOn?`<tr><td colspan="4" style="text-align:right">PPN 11%</td><td style="text-align:right">${formatRp(ppn)}</td></tr>`:''}<tr style="background:#ecebe2"><td colspan="4" style="text-align:right"><strong>GRAND TOTAL</strong></td><td style="text-align:right"><strong>${formatRp(total)}</strong></td></tr></tbody></table><h2>BAB III. PENUTUP</h2><p>Demikian proposal ini disampaikan untuk menjadi bahan pertimbangan. Atas kerja sama <strong>${escapeHtml(client)}</strong>, kami ucapkan terima kasih.</p>`;
     }
     function exportProposalWord() { buildRealDocxFromElement(document.getElementById('proposalPreviewSheet'), 'Proposal_RAB_doelPro'); }
-    function exportProposalPDF() {
-      const el = document.getElementById('proposalPreviewSheet');
-      el.id = 'printAreaActive';
-      setTimeout(() => { window.print(); el.id = 'proposalPreviewSheet'; }, 150);
-    }
+    function exportProposalPDF() { exportElementAsPdf(document.getElementById('proposalPreviewSheet'), 'Proposal_RAB_doelPro'); }
 
     /* ==================== PPT DECK MODAL ==================== */
     function openPptModal(source = 'legal') {
@@ -2437,7 +2816,7 @@ ${raw.slice(0, 14000)}`;
         const h1 = document.getElementById('printArea').querySelector('h1')?.innerText || 'Ringkasan Dokumen';
         const hs = [...document.getElementById('printArea').querySelectorAll('h2')].map(x=>x.innerText).slice(0,5);
         pptSlides = [
-          { d:true, k:'RINGKASAN PPT', t:h1, sub:'@doelPro Studio v5.2 — Master Drive & Multi-Lampiran' },
+          { d:true, k:'RINGKASAN PPT', t:h1, sub:'@doelPro Studio v5.3 — Master Drive, Auto-Rangkai & PDF' },
           { d:false, k:'STRUKTUR', t:'Pokok Bahasan', b:hs.length?hs:['Pendahuluan','Isi Utama','Penutup'] },
           { d:true, k:'SELESAI', t:'Siap Didistribusikan', sub:'Ekspor Word (.docx), PDF & Presentasi' }
         ];
