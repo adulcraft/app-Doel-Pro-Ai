@@ -345,6 +345,12 @@
             <button type="button" onclick="autoGenerateSkkNumber()" class="px-2.5 py-1.5 rounded-lg bg-[#27351e] hover:bg-[#384b2c] text-[#f6e27a] text-[10px] font-bold shrink-0">↻ Nomor Auto</button>
           </div>
 
+          <!-- Pengadilan / Instansi Tujuan khusus Mode Fokus SKK (Opsional, tidak otomatis terisi) -->
+          <div class="rounded-xl bg-white border border-[#c5cdb5] p-2.5">
+            <label for="skkCourtInput" class="block text-[10px] font-bold text-[#27351e] mb-0.5">Pengadilan / Instansi Tujuan (Opsional — kosongkan jika belum diperlukan):</label>
+            <input id="skkCourtInput" type="text" oninput="generateLegalDoc(true)" placeholder="mis. Pengadilan Negeri Tangerang / Pengadilan Hubungan Industrial pada PN Serang" class="w-full rounded-lg border border-[#d6d3c4] bg-[#f8f7f2] px-2.5 py-1.5 text-[11px] font-semibold text-[#1c2419]">
+          </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
               <label for="skkVariant" class="block text-[10px] font-bold text-[#27351e] mb-0.5">Pilih Jenis / Contoh SKK Profesional:</label>
@@ -1865,14 +1871,20 @@
       }).join('');
     }
 
+    function skkCourtText(d) {
+      if (d && d.court && d.court.trim()) return d.court.trim();
+      const blangko = document.getElementById('useBlangkoMode');
+      return (blangko && blangko.checked) ? '........................................' : '[Pengadilan / Instansi Tujuan]';
+    }
+
     const SKK_VARIANTS = {
       perdata: {
         title: 'SURAT KUASA KHUSUS',
         subtitle: 'PERKARA PERDATA (SEMA No. 6 Tahun 1994 jo. Pasal 123 HIR / 147 RBG)',
         courtDefault: 'Pengadilan Negeri Jakarta Selatan',
-        scope: (d) => `Untuk bertindak secara sendiri-sendiri maupun bersama-sama mewakili dan membela kepentingan hukum Pemberi Kuasa sebagai ${skkF('posisi', 'PENGGUGAT / TERGUGAT')} dalam perkara perdata mengenai ${skkF('jenis_pdt', d.subject || 'Perbuatan Melawan Hukum (PMH) / Wanprestasi')}${skkF('objek') ? ` terkait ${skkF('objek')}` : ''}${skkF('no_perk') ? ` (Nomor Perkara: ${skkF('no_perk')})` : ''} melawan ${skkF('lawan', d.p2.name || 'Pihak Lawan')} di ${d.court}.`,
+        scope: (d) => `Untuk bertindak secara sendiri-sendiri maupun bersama-sama mewakili dan membela kepentingan hukum Pemberi Kuasa sebagai ${skkF('posisi', 'PENGGUGAT / TERGUGAT')} dalam perkara perdata mengenai ${skkF('jenis_pdt', d.subject || 'Perbuatan Melawan Hukum (PMH) / Wanprestasi')}${skkF('objek') ? ` terkait ${skkF('objek')}` : ''}${skkF('no_perk') ? ` (Nomor Perkara: ${skkF('no_perk')})` : ''} melawan ${skkF('lawan', d.p2.name || 'Pihak Lawan')} di ${skkCourtText(d)}.`,
         powers: (d) => [
-          `Menghadap dan menghadiri seluruh persidangan di ${d.court}, termasuk tahapan Mediasi (PERMA No. 1 Tahun 2016), pembacaan gugatan, jawaban, replik, duplik, pembuktian, kesimpulan, serta pembacaan putusan;`,
+          `Menghadap dan menghadiri seluruh persidangan di ${skkCourtText(d)}, termasuk tahapan Mediasi (PERMA No. 1 Tahun 2016), pembacaan gugatan, jawaban, replik, duplik, pembuktian, kesimpulan, serta pembacaan putusan;`,
           `Membuat, mengajukan, menerima, dan menandatangani gugatan/jawaban, permohonan sita jaminan (conservatoir beslag), permohonan putusan serta merta (uitvoerbaar bij voorraad), daftar alat bukti, serta surat-surat lainnya yang relevan;`,
           `Mengajukan dan/atau menolak saksi-saksi, ahli, serta alat bukti surat, termasuk membaca berkas perkara (inzage) dan memohon salinan putusan resmi;`,
           `Menghadap instansi pemerintah, pejabat pertanahan (BPN/ATR), kepolisian, kejaksaan, notaris/PPAT, serta pihak ketiga terkait guna kelancaran pembuktian dan penyelesaian perkara;`,
@@ -1884,9 +1896,9 @@
         title: 'SURAT KUASA KHUSUS',
         subtitle: 'PERKARA PIDANA & PRAPERADILAN (Master Drive: 1. SURAT KUASA HUKUM.docx)',
         courtDefault: 'Pengadilan Negeri Jakarta Selatan',
-        scope: (d) => `Untuk bertindak secara sendiri-sendiri maupun bersama-sama mendampingi, mewakili, dan membela hak serta kepentingan hukum Pemberi Kuasa selaku ${skkF('posisi', 'Tersangka / Terdakwa / Pemohon Praperadilan')} sehubungan dengan dugaan tindak pidana berdasarkan ${skkF('pasal', 'pasal yang disangkakan/didakwakan')}${skkF('no_lp') ? ` (${skkF('no_lp')})` : ''} pada ${skkF('instansi', d.court + ' serta Kepolisian dan Kejaksaan')}.`,
+        scope: (d) => `Untuk bertindak secara sendiri-sendiri maupun bersama-sama mendampingi, mewakili, dan membela hak serta kepentingan hukum Pemberi Kuasa selaku ${skkF('posisi', 'Tersangka / Terdakwa / Pemohon Praperadilan')} sehubungan dengan dugaan tindak pidana berdasarkan ${skkF('pasal', 'pasal yang disangkakan/didakwakan')}${skkF('no_lp') ? ` (${skkF('no_lp')})` : ''} pada ${skkF('instansi', skkCourtText(d) + ' serta Kepolisian dan Kejaksaan')}.`,
         powers: (d) => [
-          `Menghadap dan menghadiri pemeriksaan pada tingkat Penyelidikan/Penyidikan di Kepolisian RI, Penuntutan di Kejaksaan RI, sidang Praperadilan, serta seluruh sidang pemeriksaan perkara pidana di ${d.court};`,
+          `Menghadap dan menghadiri pemeriksaan pada tingkat Penyelidikan/Penyidikan di Kepolisian RI, Penuntutan di Kejaksaan RI, sidang Praperadilan, serta seluruh sidang pemeriksaan perkara pidana di ${skkCourtText(d)};`,
           `Mengajukan permohonan penangguhan/pengalihan penahanan, pembelaan (pledoi), eksepsi/nota keberatan, duplik, serta permohonan rehabilitasi dan pemulihan nama baik Pemberi Kuasa;`,
           `Membuat, menerima, mengajukan, dan menandatangani surat-surat, permohonan, akta-akta, berita acara, mengajukan saksi/ahli yang meringankan (a de charge) atau menolak saksi yang memberatkan;`,
           `Membaca dan meminta salinan Berita Acara Pemeriksaan (BAP), berkas perkara, surat dakwaan, tuntutan, serta salinan putusan pengadilan sesuai hak yang dijamin KUHAP;`,
@@ -1897,23 +1909,66 @@
       phi: {
         title: 'SURAT KUASA KHUSUS',
         subtitle: 'PERSELISIHAN HUBUNGAN INDUSTRIAL / PHI (UU No. 2 Tahun 2004)',
-        courtDefault: 'Pengadilan Hubungan Industrial pada Pengadilan Negeri Jakarta Pusat',
-        scope: (d) => `Untuk bertindak secara sendiri-sendiri maupun bersama-sama mewakili dan membela kepentingan hukum Pemberi Kuasa selaku ${skkF('posisi', 'PEKERJA / PERUSAHAAN')} dalam penyelesaian Perselisihan Hubungan Industrial mengenai ${skkF('jenis_phi', 'Hak / PHK / Kepentingan')} terhadap ${skkF('lawan', d.p2.name || 'Pihak Lawan')} pada tahapan ${skkF('tahap', 'Bipartit, Mediasi Disnaker, serta ' + d.court)}.`,
-        powers: (d) => [
-          `Menghadiri dan mewakili Pemberi Kuasa dalam perundingan Bipartit, Mediasi/Konsiliasi di Dinas Ketenagakerjaan (Disnaker), serta seluruh persidangan di ${d.court};`,
-          `Membuat, mengajukan, dan menandatangani surat permohonan perundingan, Risalah Perundingan, Perjanjian Bersama (PB), Gugatan/Jawaban PHI, Replik, Duplik, alat bukti, serta Kesimpulan;`,
-          `Melakukan perhitungan, negosiasi, dan penagihan hak-hak normatif pekerja meliputi Uang Pesangon (UP), Uang Penghargaan Masa Kerja (UPMK), dan Uang Penggantian Hak (UPH) sesuai PP No. 35/2021 jo. Putusan MK No. 168/PUU-XXI/2023;`,
-          `Menghadap pejabat instansi ketenagakerjaan, BPJS Ketenagakerjaan, maupun Pengadilan guna pelaksanaan eksekusi putusan atau pendaftaran Perjanjian Bersama.`
-        ],
+        courtDefault: '',
+        scope: (d) => {
+          const tahap = skkF('tahap', 'Bipartit, Mediasi Disnaker, Pengadilan HI, hingga Kasasi/Eksekusi');
+          const cTxt = skkCourtText(d);
+          const lokasi = (tahap.includes('Pengadilan Hubungan Industrial') || tahap.includes('Pengadilan HI')) ? ` pada ${cTxt}` : '';
+          return `Untuk bertindak secara sendiri-sendiri maupun bersama-sama mewakili dan membela kepentingan hukum Pemberi Kuasa selaku ${skkF('posisi', 'PEKERJA / PERUSAHAAN')} dalam penyelesaian Perselisihan Hubungan Industrial mengenai ${skkF('jenis_phi', 'Hak / PHK / Kepentingan')} terhadap ${skkF('lawan', d.p2.name || 'Pihak Lawan')} khusus pada tahapan ${tahap}${lokasi}.`;
+        },
+        powers: (d) => {
+          const tahap = skkF('tahap', 'Bipartit, Mediasi Disnaker, Pengadilan HI, hingga Kasasi/Eksekusi');
+          const cTxt = skkCourtText(d);
+          const hakNormatif = `Melakukan perhitungan, negosiasi, dan penagihan hak-hak normatif pekerja meliputi Uang Pesangon (UP), Uang Penghargaan Masa Kerja (UPMK), dan Uang Penggantian Hak (UPH) sesuai PP No. 35/2021 jo. Putusan MK No. 168/PUU-XXI/2023;`;
+
+          if (tahap === 'Hanya Tingkat Perundingan Bipartit & Perjanjian Bersama (PB)') {
+            return [
+              `Menghadiri dan mewakili Pemberi Kuasa khusus dalam perundingan Bipartit bersama pihak lawan/perusahaan/pekerja;`,
+              `Membuat, mengajukan, membahas, dan menandatangani surat permohonan perundingan Bipartit, Risalah Perundingan Bipartit, serta Perjanjian Bersama (PB);`,
+              hakNormatif,
+              `Melakukan korespondensi dan pendaftaran Perjanjian Bersama (PB) pada instansi yang berwenang apabila telah tercapai kesepakatan.`
+            ];
+          }
+          if (tahap === 'Hanya Perundingan Bipartit & Mediasi/Konsiliasi Disnaker') {
+            return [
+              `Menghadiri dan mewakili Pemberi Kuasa dalam perundingan Bipartit serta tahapan Mediasi/Konsiliasi di Dinas Ketenagakerjaan (Disnaker);`,
+              `Membuat, mengajukan, dan menandatangani surat permohonan perundingan, pencatatan perselisihan pada Disnaker, Risalah Perundingan, tanggapan/alat bukti mediasi, serta Perjanjian Bersama (PB);`,
+              hakNormatif,
+              `Menghadap mediator/pejabat Dinas Ketenagakerjaan maupun BPJS Ketenagakerjaan terkait penyelesaian administrasi dan pendaftaran Perjanjian Bersama (PB).`
+            ];
+          }
+          if (tahap === 'Hanya Tingkat Pengadilan Hubungan Industrial (PHI) hingga Kasasi') {
+            return [
+              `Menghadap dan menghadiri seluruh persidangan perkara Hubungan Industrial di ${cTxt} hingga tingkat Kasasi pada Mahkamah Agung RI;`,
+              `Membuat, mengajukan, menerima, dan menandatangani Gugatan/Jawaban PHI, Replik, Duplik, daftar alat bukti, saksi/ahli, Kesimpulan, serta Memori/Kontra Memori Kasasi;`,
+              hakNormatif,
+              `Membaca berkas perkara (inzage) serta mengambil salinan resmi putusan pengadilan di Kepaniteraan.`
+            ];
+          }
+          if (tahap === 'Bipartit, Mediasi Disnaker, dan Pengadilan Hubungan Industrial (PHI)') {
+            return [
+              `Menghadiri dan mewakili Pemberi Kuasa dalam perundingan Bipartit, Mediasi/Konsiliasi di Dinas Ketenagakerjaan (Disnaker), serta seluruh persidangan di ${cTxt};`,
+              `Membuat, mengajukan, dan menandatangani surat permohonan perundingan, Risalah Perundingan, Perjanjian Bersama (PB), Gugatan/Jawaban PHI, Replik, Duplik, alat bukti, serta Kesimpulan;`,
+              hakNormatif,
+              `Menghadap pejabat instansi ketenagakerjaan, BPJS Ketenagakerjaan, serta Kepaniteraan ${cTxt} guna pengambilan salinan putusan atau pendaftaran Perjanjian Bersama (PB).`
+            ];
+          }
+          return [
+            `Menghadiri dan mewakili Pemberi Kuasa dalam perundingan Bipartit, Mediasi/Konsiliasi di Dinas Ketenagakerjaan (Disnaker), serta seluruh persidangan di ${cTxt} hingga tingkat Kasasi;`,
+            `Membuat, mengajukan, dan menandatangani surat permohonan perundingan, Risalah Perundingan, Perjanjian Bersama (PB), Gugatan/Jawaban PHI, Replik, Duplik, alat bukti, Kesimpulan, serta Memori/Kontra Memori Kasasi;`,
+            hakNormatif,
+            `Menghadap pejabat instansi ketenagakerjaan, BPJS Ketenagakerjaan, maupun ${cTxt} guna pelaksanaan eksekusi putusan atau pendaftaran Perjanjian Bersama (PB).`
+          ];
+        },
         basis: 'UU No. 2 Tahun 2004 tentang PPHI, UU No. 6 Tahun 2023 jo. Putusan MK No. 168/PUU-XXI/2023, PP No. 35 Tahun 2021, SEMA No. 6 Tahun 1994.'
       },
       pa: {
         title: 'SURAT KUASA KHUSUS',
         subtitle: 'PERKARA PERADILAN AGAMA (Cerai Gugat/Talak, Waris, Harta Bersama)',
         courtDefault: 'Pengadilan Agama Jakarta Selatan',
-        scope: (d) => `Untuk bertindak secara sendiri-sendiri maupun bersama-sama mewakili Pemberi Kuasa selaku ${skkF('posisi', 'PENGGUGAT / PEMOHON / TERGUGAT')} dalam perkara ${skkF('jenis_pa', d.subject || 'Cerai Gugat / Waris / Harta Bersama')}${skkF('no_perk') ? ` (Nomor Perkara: ${skkF('no_perk')})` : ''} melawan ${skkF('lawan', d.p2.name || 'Pihak Lawan')} di ${d.court}.`,
+        scope: (d) => `Untuk bertindak secara sendiri-sendiri maupun bersama-sama mewakili Pemberi Kuasa selaku ${skkF('posisi', 'PENGGUGAT / PEMOHON / TERGUGAT')} dalam perkara ${skkF('jenis_pa', d.subject || 'Cerai Gugat / Waris / Harta Bersama')}${skkF('no_perk') ? ` (Nomor Perkara: ${skkF('no_perk')})` : ''} melawan ${skkF('lawan', d.p2.name || 'Pihak Lawan')} di ${skkCourtText(d)}.`,
         powers: (d) => [
-          `Menghadap dan menghadiri seluruh persidangan di ${d.court}, termasuk sidang Mediasi sesuai PERMA No. 1 Tahun 2016;`,
+          `Menghadap dan menghadiri seluruh persidangan di ${skkCourtText(d)}, termasuk sidang Mediasi sesuai PERMA No. 1 Tahun 2016;`,
           `Membuat, menandatangani, dan mengajukan surat gugatan/permohonan, jawaban, replik, duplik, pembuktian, saksi-saksi, serta kesimpulan;`,
           `Mengajukan permohonan sita marital/harta bersama bila diperlukan, serta mengambil salinan penetapan, putusan, dan Akta Cerai di Kepaniteraan;`,
           `Menghadap KUA, Disdukcapil, dan instansi terkait lainnya guna kepentingan administrasi hukum Pemberi Kuasa.`
@@ -1924,10 +1979,10 @@
         title: 'SURAT KUASA KHUSUS',
         subtitle: 'PERKARA TATA USAHA NEGARA (PTUN — UU No. 51 Tahun 2009)',
         courtDefault: 'Pengadilan Tata Usaha Negara Jakarta',
-        scope: (d) => `Untuk bertindak secara sendiri-sendiri maupun bersama-sama mewakili Pemberi Kuasa selaku ${skkF('posisi', 'Penggugat / Tergugat Intervensi')} dalam sengketa Tata Usaha Negara terkait Keputusan Tata Usaha Negara (KTUN) ${skkF('no_ktun', 'sebagaimana terlampir')}${skkF('objek') ? ` mengenai ${skkF('objek')}` : ''} yang diterbitkan oleh ${skkF('pejabat', d.p2.name || 'Pejabat TUN')} di ${d.court}.`,
+        scope: (d) => `Untuk bertindak secara sendiri-sendiri maupun bersama-sama mewakili Pemberi Kuasa selaku ${skkF('posisi', 'Penggugat / Tergugat Intervensi')} dalam sengketa Tata Usaha Negara terkait Keputusan Tata Usaha Negara (KTUN) ${skkF('no_ktun', 'sebagaimana terlampir')}${skkF('objek') ? ` mengenai ${skkF('objek')}` : ''} yang diterbitkan oleh ${skkF('pejabat', d.p2.name || 'Pejabat TUN')} di ${skkCourtText(d)}.`,
         powers: (d) => [
           `Mengajukan upaya administratif (keberatan dan/atau banding administratif) kepada pejabat/atasan pejabat yang berwenang sesuai UU Administrasi Pemerintahan;`,
-          `Menghadiri Pemeriksaan Persiapan, seluruh persidangan, pembuktian, dan pembacaan putusan di ${d.court};`,
+          `Menghadiri Pemeriksaan Persiapan, seluruh persidangan, pembuktian, dan pembacaan putusan di ${skkCourtText(d)};`,
           `Membuat dan menandatangani gugatan, replik, kesimpulan, permohonan penundaan pelaksanaan KTUN (schorsing), serta mengajukan dan memeriksa saksi/ahli dan alat bukti surat;`,
           `Memohon salinan putusan resmi serta mengupayakan pelaksanaan putusan TUN yang telah berkekuatan hukum tetap.`
         ],
@@ -1951,7 +2006,9 @@
     function applySkkVariant(variantKey, silent = false) {
       const v = SKK_VARIANTS[variantKey] || SKK_VARIANTS.perdata;
       const courtEl = document.getElementById('legCourt');
-      if (courtEl && !silent) courtEl.value = v.courtDefault;
+      if (courtEl && !silent) courtEl.value = '';
+      const skkCourtEl = document.getElementById('skkCourtInput');
+      if (skkCourtEl && !silent) skkCourtEl.value = '';
       const extraEl = document.getElementById('legExtra');
       if (extraEl) extraEl.value = 'Dasar Hukum Otomatis: ' + v.basis;
       const skkSel = document.getElementById('skkVariant');
@@ -1975,15 +2032,11 @@
       const yr = now.getFullYear();
       const num = `001/SKK/ADV/${roman}/${yr}`;
       const skkIn = document.getElementById('skkNumberInput');
-      const legIn = document.getElementById('legNumber');
       if (skkIn) skkIn.value = num;
-      if (legIn) legIn.value = num;
       generateLegalDoc(true);
     }
 
     function syncSkkNumber(val) {
-      const legIn = document.getElementById('legNumber');
-      if (legIn) legIn.value = val;
       generateLegalDoc(true);
     }
 
@@ -2018,7 +2071,6 @@
           const now = new Date();
           const gen = `001/SKK/ADV/${toRomanMonth(now.getMonth() + 1)}/${now.getFullYear()}`;
           skkNumEl.value = gen;
-          if (legNumEl) legNumEl.value = gen;
         }
       }
       renderSkkGrantors();
@@ -2132,7 +2184,13 @@
           cityDateRow.className = 'grid grid-cols-2 gap-2';
         }
       }
-      if (isSkkFocusMode) initSkkMultiDefaults();
+      if (isSkkFocusMode) {
+        ['legNumber', 'legCourt', 'legSubject', 'legValue'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.value = '';
+        });
+        initSkkMultiDefaults();
+      }
 
       if (isSkkFocusMode) {
         if (p1Title) p1Title.textContent = 'PEMBERI KUASA (KLIEN)';
@@ -2155,7 +2213,10 @@
         onLegalTemplateChange();
         document.getElementById('useKopSurat').checked = true;
         document.getElementById('kopSuratFields').classList.remove('hidden');
-        document.getElementById('legSubject').value = 'Surat Kuasa Khusus';
+        ['legNumber', 'legCourt', 'legSubject', 'legValue'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.value = '';
+        });
         const curV = document.getElementById('skkVariant') ? document.getElementById('skkVariant').value : 'perdata';
         setSkkFocusMode(true);
         applySkkVariant(curV, true);
@@ -2862,7 +2923,7 @@ ${currentText.slice(0, 12000)}`;
       tplSel.innerHTML = cat.templates.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('');
       document.getElementById('p1Title').textContent = `Pihak I (${cat.p1Role})`;
       document.getElementById('p2Title').textContent = `Pihak II (${cat.p2Role})`;
-      document.getElementById('legCourt').value = cat.defaultCourt;
+      document.getElementById('legCourt').value = '';
       onLegalTemplateChange();
       renderDynamicKeyPoints();
       const cfgAuto = CATEGORY_KEY_FIELDS[catKey]; if (cfgAuto && !silent) document.getElementById('legExtra').value = 'Dasar Hukum Otomatis: ' + cfgAuto.pasal;
@@ -2886,10 +2947,10 @@ ${currentText.slice(0, 12000)}`;
     function fillLegalSample(silent = false) {
       const cat = LEGAL_LIBRARY[document.getElementById('legalCat').value];
       const s = cat.sample;
-      document.getElementById('legSubject').value = s.subject;
-      document.getElementById('legNumber').value = s.number;
-      document.getElementById('legValue').value = s.value || '';
-      document.getElementById('legCourt').value = cat.defaultCourt;
+      document.getElementById('legSubject').value = isSkkFocusMode ? '' : s.subject;
+      document.getElementById('legNumber').value = isSkkFocusMode ? '' : s.number;
+      document.getElementById('legValue').value = isSkkFocusMode ? '' : (s.value || '');
+      document.getElementById('legCourt').value = isSkkFocusMode ? '' : cat.defaultCourt;
       document.getElementById('p1Name').value = s.p1Name;
       document.getElementById('p1Id').value = s.p1Id;
       document.getElementById('p1Birth').value = s.p1Birth;
@@ -3114,7 +3175,9 @@ ${currentText.slice(0, 12000)}`;
         city: document.getElementById('legCity').value.trim() || 'Jakarta',
         dateText: formatDateId(document.getElementById('legDate').value),
         number: document.getElementById('legNumber').value.trim(),
-        court: document.getElementById('legCourt').value.trim() || cat.defaultCourt,
+        court: isSkkFocusMode
+          ? ((document.getElementById('skkCourtInput') && document.getElementById('skkCourtInput').value.trim()) || document.getElementById('legCourt').value.trim())
+          : (document.getElementById('legCourt').value.trim() || cat.defaultCourt),
         subject: document.getElementById('legSubject').value.trim() || tpl.name.replace(/^\d+\.\s*/, ''),
         value: Number(document.getElementById('legValue').value) || 0,
         p1: {
@@ -4268,7 +4331,7 @@ ${raw.slice(0, 14000)}`;
       a.download = 'PPT_doelPro_v5.html'; a.click();
     }
   </script>
-  <script src="firebase-config.js?v=10"></script>
-  <script src="doelpro-auth-gate.js?v=10"></script>
+  <script src="firebase-config.js?v=12"></script>
+  <script src="doelpro-auth-gate.js?v=12"></script>
 </body>
 </html>
