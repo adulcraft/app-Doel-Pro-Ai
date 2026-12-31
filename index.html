@@ -209,7 +209,8 @@
         </div>
 
         <!-- A. Pilih Kategori & Template -->
-        <div class="bg-white rounded-2xl border border-[#d6d3c4] p-4 shadow-sm space-y-3">
+        <div id="legalCardCategory" class="bg-white rounded-2xl border border-[#d6d3c4] p-4 shadow-sm space-y-3">
+          <div id="legalCatTplTopGroup" class="space-y-3">
           <div class="flex items-center justify-between border-b border-[#ecebe2] pb-2">
             <h2 class="text-xs sm:text-sm font-bold text-[#1c2419] flex items-center gap-2">
               <i data-lucide="book-open-check" class="w-4 h-4 text-[#2f3e24]"></i>
@@ -236,6 +237,8 @@
               <span id="tplDriveRef" class="text-[10px] text-slate-500 font-medium"></span>
             </div>
             <p id="tplAnatomyDesc" class="text-slate-600 leading-relaxed"></p>
+          </div>
+
           </div>
 
           <!-- Blangko Kop Surat Kantor Hukum (Opsional) -->
@@ -281,17 +284,20 @@
             </div>
           </div>
 
-                    <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label for="legCity" class="block text-[11px] font-semibold text-slate-600 mb-1">Kota Pembuatan</label>
-              <input id="legCity" type="text" value="Jakarta Selatan" class="w-full rounded-xl border border-[#d6d3c4] px-2.5 py-1.5 text-xs">
-            </div>
-            <div>
-              <label for="legDate" class="block text-[11px] font-semibold text-slate-600 mb-1">Tanggal Dokumen</label>
-              <input id="legDate" type="date" class="w-full rounded-xl border border-[#d6d3c4] px-2.5 py-1.5 text-xs">
+          <div id="legCityDateNormalSlot">
+            <div id="legCityDateRow" class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="legCity" class="block text-[11px] font-semibold text-slate-600 mb-1">Kota Pembuatan</label>
+                <input id="legCity" type="text" value="Jakarta Selatan" class="w-full rounded-xl border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-xs">
+              </div>
+              <div>
+                <label for="legDate" class="block text-[11px] font-semibold text-slate-600 mb-1">Tanggal Dokumen</label>
+                <input id="legDate" type="date" class="w-full rounded-xl border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-xs">
+              </div>
             </div>
           </div>
 
+          <div id="legalCatTplBottomGroup" class="space-y-3">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
               <label for="legNumber" class="block text-[11px] font-semibold text-slate-600 mb-1">Nomor Surat / Perkara</label>
@@ -313,6 +319,7 @@
               <input id="legValue" type="number" step="100000" placeholder="0 (opsional)" class="w-full rounded-xl border border-[#d6d3c4] px-2.5 py-1.5 text-xs">
             </div>
           </div>
+          </div>
         </div>
 
         <!-- Master Surat Kuasa Khusus Suite (Standar SEMA 6/1994 & Praktik Advokat Profesional) -->
@@ -326,6 +333,9 @@
               <button type="button" onclick="setSkkFocusMode(false)" class="px-2 py-0.5 rounded-full bg-white border border-[#435733] text-[#1c2419] text-[9px] font-bold hover:bg-[#eef1e8]">← Semua Dokumen</button>
             </div>
           </div>
+          <!-- Slot Kota Pembuatan & Tanggal Dokumen (dipindahkan otomatis di Mode Fokus SKK) -->
+          <div id="legCityDateSkkSlot"></div>
+
           <!-- Nomor Surat SKK Otomatis (Bisa Diedit) -->
           <div class="rounded-xl bg-white border border-[#c5cdb5] p-2.5 flex flex-wrap items-end gap-2">
             <div class="flex-1 min-w-[200px]">
@@ -2101,10 +2111,27 @@
       const cFields = document.getElementById('counselFields');
 
       const idCard = document.getElementById('legalCardIdentity');
+      const catTop = document.getElementById('legalCatTplTopGroup');
+      const catBottom = document.getElementById('legalCatTplBottomGroup');
+      const cityDateRow = document.getElementById('legCityDateRow');
+      const cityDateNormalSlot = document.getElementById('legCityDateNormalSlot');
+      const cityDateSkkSlot = document.getElementById('legCityDateSkkSlot');
       if (skkPanel) skkPanel.classList.toggle('hidden', !isSkkFocusMode);
       if (idCard) idCard.classList.toggle('hidden', isSkkFocusMode);
       if (matterCard) matterCard.classList.toggle('hidden', isSkkFocusMode);
       if (p2Box) p2Box.classList.toggle('hidden', isSkkFocusMode);
+      if (catTop) catTop.classList.toggle('hidden', isSkkFocusMode);
+      if (catBottom) catBottom.classList.toggle('hidden', isSkkFocusMode);
+      if (cityDateNormalSlot) cityDateNormalSlot.classList.toggle('hidden', isSkkFocusMode);
+      if (cityDateRow && cityDateSkkSlot && cityDateNormalSlot) {
+        if (isSkkFocusMode) {
+          cityDateSkkSlot.appendChild(cityDateRow);
+          cityDateRow.className = 'grid grid-cols-2 gap-2 rounded-xl bg-white border border-[#c5cdb5] p-2.5';
+        } else {
+          cityDateNormalSlot.appendChild(cityDateRow);
+          cityDateRow.className = 'grid grid-cols-2 gap-2';
+        }
+      }
       if (isSkkFocusMode) initSkkMultiDefaults();
 
       if (isSkkFocusMode) {
@@ -4241,7 +4268,7 @@ ${raw.slice(0, 14000)}`;
       a.download = 'PPT_doelPro_v5.html'; a.click();
     }
   </script>
-  <script src="firebase-config.js?v=9"></script>
-  <script src="doelpro-auth-gate.js?v=9"></script>
+  <script src="firebase-config.js?v=10"></script>
+  <script src="doelpro-auth-gate.js?v=10"></script>
 </body>
 </html>
