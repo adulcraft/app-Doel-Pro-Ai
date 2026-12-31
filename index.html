@@ -4100,11 +4100,11 @@ ${raw.slice(0, 14000)}`;
     function downloadPptDeck() {
       const html = pptSlides.map(s => `<section style="width:960px;height:540px;margin:16px auto;padding:40px;font-family:Arial;${s.d?'background:#1f2a1a;color:#fff;':'background:#fff;color:#111;border:1px solid #ccc;'}"><h3>${escapeHtml(s.k)}</h3><h1>${escapeHtml(s.t)}</h1>${s.sub?`<p>${escapeHtml(s.sub)}</p>`:''}${s.b?`<ul>${s.b.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul>`:''}</section>`).join('');
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>PPT @doelPro v5.0</title></head><body>${html}  <script src="firebase-config.js?v=3"></script>
-<script src="doelpro-auth-gate.js?v=3"></script>
-</body></html>`], { type:'text/html' }));
+      a.href = URL.createObjectURL(new Blob([`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>PPT @doelPro v5.0</title></head><body>${html}</body></html>`], { type:'text/html' }));
       a.download = 'PPT_doelPro_v5.html'; a.click();
     }
   </script>
+  <script src="firebase-config.js?v=4"></script>
+  <script src="doelpro-auth-gate.js?v=4"></script>
 </body>
 </html>
