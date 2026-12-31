@@ -5,7 +5,17 @@
   const LOCAL_USERS_KEY = "doelpro_local_demo_users_v1";
   const DEMO_MODE_KEY = "doelpro_demo_mode_v1";
 
-  const cfg = window.DOELPRO_FIREBASE_CONFIG || {};
+  const DEFAULT_FIREBASE_CONFIG = {
+    apiKey: "AIzaSyAtbj5jptFvtb2AwqZ9XekwMDjZKkNdTZA",
+    authDomain: "doelpro-studio-prod.firebaseapp.com",
+    databaseURL: "https://doelpro-studio-prod-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "doelpro-studio-prod",
+    storageBucket: "doelpro-studio-prod.firebasestorage.app",
+    messagingSenderId: "780997268324",
+    appId: "1:780997268324:web:e589ef9204f83651792071"
+  };
+  const rawCfg = window.DOELPRO_FIREBASE_CONFIG || {};
+  const cfg = (rawCfg.apiKey && !String(rawCfg.apiKey).startsWith("ISI_")) ? rawCfg : DEFAULT_FIREBASE_CONFIG;
   const provider = window.DOELPRO_PROVIDER || {
     brand: "@doelcraft",
     whatsapp: "081298352951",
