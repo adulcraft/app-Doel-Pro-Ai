@@ -393,6 +393,31 @@
         color: #f3d778;
         border: 1px solid rgba(212, 175, 55, 0.35);
       }
+      
+      .dp-pw-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+      .dp-pw-wrap .dp-input {
+        padding-right: 40px;
+      }
+      .dp-eye-btn {
+        position: absolute;
+        right: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: #cbd5c0;
+        cursor: pointer;
+        padding: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .dp-eye-btn:hover { color: #e5c358; }
+
       #dp-account-pill {
         position: fixed;
         right: 12px;
@@ -480,7 +505,7 @@
             </div>
             <div class="dp-field">
               <label class="dp-label">Kata Sandi</label>
-              <input type="password" id="dpLoginPass" class="dp-input" placeholder="Minimal 6 karakter" required autocomplete="current-password">
+              <div class="dp-pw-wrap"><input type="password" id="dpLoginPass" class="dp-input" placeholder="Minimal 6 karakter" required autocomplete="current-password"><button type="button" class="dp-eye-btn" data-toggle-pw="dpLoginPass" aria-label="Tampilkan sandi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
             </div>
             <button type="submit" id="dpLoginBtn" class="dp-btn dp-btn-gold">Masuk ke Studio</button>
             <div class="dp-row-link">
@@ -504,11 +529,11 @@
             </div>
             <div class="dp-field">
               <label class="dp-label">Kata Sandi</label>
-              <input type="password" id="dpSignupPass" class="dp-input" placeholder="Minimal 6 karakter" minlength="6" required autocomplete="new-password">
+              <div class="dp-pw-wrap"><input type="password" id="dpSignupPass" class="dp-input" placeholder="Minimal 6 karakter" minlength="6" required autocomplete="new-password"><button type="button" class="dp-eye-btn" data-toggle-pw="dpSignupPass" aria-label="Tampilkan sandi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
             </div>
             <div class="dp-field">
               <label class="dp-label">Ulangi Kata Sandi</label>
-              <input type="password" id="dpSignupPass2" class="dp-input" placeholder="Ulangi kata sandi" minlength="6" required autocomplete="new-password">
+              <div class="dp-pw-wrap"><input type="password" id="dpSignupPass2" class="dp-input" placeholder="Ulangi kata sandi" minlength="6" required autocomplete="new-password"><button type="button" class="dp-eye-btn" data-toggle-pw="dpSignupPass2" aria-label="Tampilkan sandi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
             </div>
             <button type="submit" id="dpSignupBtn" class="dp-btn dp-btn-gold">Daftar Akun Baru</button>
           </form>
@@ -549,6 +574,19 @@
     }
 
     if (initialAlert) setAlert(initialAlert.type, initialAlert.msg);
+
+    
+    const EYE_OPEN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const EYE_OFF = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>';
+    wrap.querySelectorAll('.dp-eye-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = wrap.querySelector('#' + btn.getAttribute('data-toggle-pw'));
+        if (!target) return;
+        const show = target.type === 'password';
+        target.type = show ? 'text' : 'password';
+        btn.innerHTML = show ? EYE_OFF : EYE_OPEN;
+      });
+    });
 
     tabLogin.addEventListener("click", () => switchMode("login"));
     tabSignup.addEventListener("click", () => switchMode("signup"));

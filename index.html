@@ -2700,7 +2700,13 @@ ${currentText.slice(0, 12000)}`;
           doc.text(`Halaman ${p} dari ${totalPages}`, pageW / 2, pageH - 10, { align: 'center' });
         }
 
-        doc.save(`${fileBaseName}.pdf`);
+        const pdfFileName = `${fileBaseName}.pdf`;
+        if (window.AndroidDownloader && typeof window.AndroidDownloader.saveFile === 'function') {
+          const pdfDataUri = doc.output('datauristring');
+          window.AndroidDownloader.saveFile(pdfDataUri, pdfFileName, 'application/pdf');
+        } else {
+          doc.save(pdfFileName);
+        }
         showToast(`PDF presisi A4 (${fileBaseName}.pdf, ${totalPages} hal.) berhasil diunduh!`);
       } catch (err) {
         console.error('jsPDF error:', err);
@@ -4097,7 +4103,7 @@ ${raw.slice(0, 14000)}`;
       a.download = 'PPT_doelPro_v5.html'; a.click();
     }
   </script>
-  <script src="firebase-config.js?v=5"></script>
-  <script src="doelpro-auth-gate.js?v=5"></script>
+  <script src="firebase-config.js?v=6"></script>
+  <script src="doelpro-auth-gate.js?v=6"></script>
 </body>
 </html>
