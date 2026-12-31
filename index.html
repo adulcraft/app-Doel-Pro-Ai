@@ -593,7 +593,7 @@
             </button>
             <button type="button" onclick="enhanceLegalWithAI()" class="py-3 rounded-xl bg-gradient-to-r from-[#d4af37] to-[#b89226] hover:opacity-95 text-[#161f12] font-extrabold text-xs shadow-md flex items-center justify-center gap-1.5 transition">
               <i data-lucide="sparkles" class="w-4 h-4"></i>
-              Sempurnakan AI Gemini
+              Sempurnakan AI
             </button>
           </div>
           <div id="legalStatusNote" class="hidden text-[11px] text-[#27351e] bg-[#ecebe2] border border-[#d6d3c4] rounded-xl px-3 py-2 font-medium"></div>
@@ -3618,67 +3618,106 @@ ${currentText.slice(0, 12000)}`;
       if (!silent) showToast(`Dokumen "${d.tpl.name}" berhasil disusun instan!`);
     }
 
+    const DOELPRO_FAST_MODEL_KEY = 'doelpro_fast_ai_model_v2';
+
     async function callGeminiWithDiscovery(prompt, noteEl) {
       const apiKey = getAiKey();
       if (!apiKey) return { ok: false, error: 'Masukkan API Key di tombol AI Engine terlebih dahulu.' };
+
+      const cached = (() => { try { return localStorage.getItem(DOELPRO_FAST_MODEL_KEY) || ''; } catch (_) { return ''; } })();
       let models = [];
       let lastErr = '';
-      try {
-        const lmRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`, {
-          headers: { 'x-goog-api-key': apiKey }
-        });
-        if (lmRes.ok) {
-          const lmData = await lmRes.json();
-          const avail = (lmData.models || [])
-            .filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /gemini/i.test(m.name || ''))
-            .map(m => m.name.replace(/^models\//, ''))
-            .filter(n => !/embedding|tts|imagen|veo|audio/i.test(n));
-          const stableFlash = avail.filter(n => /flash/i.test(n) && !/preview|exp|thinking|lite-preview/i.test(n)).reverse();
-          const anyFlash = avail.filter(n => /flash/i.test(n) && /preview|exp|thinking/i.test(n)).reverse();
-          const others = avail.filter(n => !/flash/i.test(n) && !/preview|exp|thinking/i.test(n)).reverse();
-          models = [...new Set([...stableFlash, ...anyFlash, ...others])].slice(0, 4);
-        } else {
-          const eb = await lmRes.json().catch(() => ({}));
-          lastErr = `ListModels HTTP ${lmRes.status}: ${eb?.error?.message || lmRes.statusText}`;
-        }
-      } catch (lmErr) {
-        lastErr = `ListModels gagal: ${lmErr.message || lmErr}`;
-      }
-      if (!models.length) models = ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.5-flash-lite', 'gemini-2.5-pro'];
 
-      for (const model of models) {
+      if (cached) {
+        models = [cached];
+      }
+
+      async function discoverModels() {
+        try {
+          const lmRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`, {
+            headers: { 'x-goog-api-key': apiKey }
+          });
+          if (lmRes.ok) {
+            const lmData = await lmRes.json();
+            const avail = (lmData.models || [])
+              .filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /gemini/i.test(m.name || ''))
+              .map(m => m.name.replace(/^models\//, ''))
+              .filter(n => !/embedding|tts|imagen|veo|audio|gemini-1\.|gemini-2\.0/i.test(n));
+            // Prioritas model tercepat: flash-lite -> flash (3.x / 2.5)
+            const lite = avail.filter(n => /flash-lite/i.test(n)).reverse();
+            const flash = avail.filter(n => /flash/i.test(n) && !/flash-lite|thinking/i.test(n)).reverse();
+            const rest = avail.filter(n => !/flash/i.test(n)).reverse();
+            return [...new Set([...lite, ...flash, ...rest])].slice(0, 4);
+          } else {
+            const eb = await lmRes.json().catch(() => ({}));
+            lastErr = `ListModels HTTP ${lmRes.status}: ${eb?.error?.message || lmRes.statusText}`;
+          }
+        } catch (lmErr) {
+          lastErr = `ListModels gagal: ${lmErr.message || lmErr}`;
+        }
+        return ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-flash-latest'];
+      }
+
+      async function tryModel(model, useNoThinking) {
         let elapsed = 0;
         const tick = setInterval(() => {
           elapsed++;
-          noteEl.textContent = `Memproses dengan AI (${model})... ${elapsed} dtk`;
+          if (noteEl) noteEl.textContent = `⚡ Memproses AI (${model})... ${elapsed} dtk`;
         }, 1000);
         const ctrl = new AbortController();
-        const timeoutId = setTimeout(() => ctrl.abort(), 50000);
+        const timeoutId = setTimeout(() => ctrl.abort(), 20000);
+        const genCfg = { temperature: 0.2, maxOutputTokens: 6144 };
+        if (useNoThinking) genCfg.thinkingConfig = { thinkingBudget: 0 };
         try {
-          noteEl.textContent = `Memproses dengan AI (${model})... 0 dtk`;
+          if (noteEl) noteEl.textContent = `⚡ Memproses AI (${model})...`;
           const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
             method: 'POST',
             signal: ctrl.signal,
             headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
             body: JSON.stringify({
               contents: [{ parts: [{ text: prompt }] }],
-              generationConfig: { temperature: 0.25, maxOutputTokens: 8192 }
+              generationConfig: genCfg
             })
           });
           clearInterval(tick); clearTimeout(timeoutId);
           if (!res.ok) {
             const eb = await res.json().catch(() => ({}));
-            lastErr = `HTTP ${res.status} (${model}): ${eb?.error?.message || res.statusText}`;
-            continue;
+            const msg = eb?.error?.message || res.statusText;
+            // Jika model tidak mendukung thinkingConfig, ulangi langsung tanpa thinkingConfig
+            if (useNoThinking && res.status === 400 && /thinking/i.test(msg)) {
+              return await tryModel(model, false);
+            }
+            lastErr = `HTTP ${res.status} (${model}): ${msg}`;
+            return null;
           }
           const data = await res.json();
           let out = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
           out = out.replace(/^```html\s*/i, '').replace(/^```\s*/i, '').replace(/```$/i, '').trim();
-          if (out) return { ok: true, html: out, model };
+          if (out) {
+            try { localStorage.setItem(DOELPRO_FAST_MODEL_KEY, model); } catch (_) {}
+            return { ok: true, html: out, model };
+          }
+          return null;
         } catch (err) {
           clearInterval(tick); clearTimeout(timeoutId);
-          lastErr = err.name === 'AbortError' ? `Waktu habis >50 dtk (${model})` : `Koneksi gagal (${model}): ${err.message || err}`;
+          lastErr = err.name === 'AbortError' ? `Waktu habis >20 dtk (${model})` : `Koneksi gagal (${model}): ${err.message || err}`;
+          return null;
         }
+      }
+
+      // 1) Coba model cache tercepat lebih dulu
+      if (models.length) {
+        const hit = await tryModel(models[0], true);
+        if (hit) return hit;
+        try { localStorage.removeItem(DOELPRO_FAST_MODEL_KEY); } catch (_) {}
+      }
+
+      // 2) Jika cache kosong/gagal, cari model aktif tercepat
+      const discovered = await discoverModels();
+      for (const model of discovered) {
+        if (model === cached) continue;
+        const hit = await tryModel(model, true);
+        if (hit) return hit;
       }
       return { ok: false, error: lastErr || 'Semua model AI gagal merespons.' };
     }
@@ -4198,7 +4237,7 @@ ${raw.slice(0, 14000)}`;
       a.download = 'PPT_doelPro_v5.html'; a.click();
     }
   </script>
-  <script src="firebase-config.js?v=7"></script>
-  <script src="doelpro-auth-gate.js?v=7"></script>
+  <script src="firebase-config.js?v=8"></script>
+  <script src="doelpro-auth-gate.js?v=8"></script>
 </body>
 </html>
