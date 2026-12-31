@@ -267,6 +267,14 @@
                   <input type="file" accept="image/*" class="hidden" onchange="handleKopLogo(this)">
                 </label>
               </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <span class="text-[10px] font-bold text-[#27351e]">Perataan Teks Header Kop:</span>
+                <div class="flex items-center gap-1">
+                  <button type="button" data-kop-align="left" onclick="setKopAlign('left')" class="kop-align-btn px-2.5 py-1 rounded-lg text-[10px] font-bold bg-[#27351e] text-[#f6e27a] border border-[#27351e]">Rata Kiri</button>
+                  <button type="button" data-kop-align="center" onclick="setKopAlign('center')" class="kop-align-btn px-2.5 py-1 rounded-lg text-[10px] font-bold bg-white text-[#1c2419] border border-[#c5cdb5]">Tengah</button>
+                  <button type="button" data-kop-align="right" onclick="setKopAlign('right')" class="kop-align-btn px-2.5 py-1 rounded-lg text-[10px] font-bold bg-white text-[#1c2419] border border-[#c5cdb5]">Rata Kanan</button>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -1626,6 +1634,17 @@
       reader.readAsDataURL(f);
     }
 
+    let kopAlignMode = 'left';
+
+    function setKopAlign(align) {
+      kopAlignMode = align || 'left';
+      document.querySelectorAll('.kop-align-btn').forEach(btn => {
+        const active = btn.dataset.kopAlign === kopAlignMode;
+        btn.className = 'kop-align-btn px-2.5 py-1 rounded-lg text-[10px] font-bold border ' + (active ? 'bg-[#27351e] text-[#f6e27a] border-[#27351e]' : 'bg-white text-[#1c2419] border-[#c5cdb5]');
+      });
+      generateLegalDoc(true);
+    }
+
     function renderKopSuratHtml() {
       if (!document.getElementById('useKopSurat').checked) return '';
       const isBlank = document.getElementById('useBlangkoMode').checked;
@@ -1639,8 +1658,8 @@
           <table class="no-border kop-table" style="margin:0;width:100%;border-collapse:collapse;">
             <tr>
               ${logoImg}
-              <td style="text-align:left;vertical-align:middle;line-height:1.35;">
-                <div style="font-size:1.18em;font-weight:800;letter-spacing:0.05em;color:#182214;text-align:left;">${escapeHtml(name.toUpperCase())}</div>
+              <td style="text-align:${kopAlignMode};vertical-align:middle;line-height:1.35;">
+                <div style="font-size:1.18em;font-weight:800;letter-spacing:0.05em;color:#182214;text-align:${kopAlignMode};">${escapeHtml(name.toUpperCase())}</div>
                 <div style="font-size:0.86em;font-weight:600;color:#435733;">${escapeHtml(tag)}</div>
                 ${addr ? `<div style="font-size:0.78em;color:#334155;">${escapeHtml(addr)}</div>` : ''}
                 ${contact ? `<div style="font-size:0.76em;color:#475569;">${escapeHtml(contact)}</div>` : ''}
@@ -2180,7 +2199,7 @@ ${currentText.slice(0, 12000)}`;
             if (tag === 'br') { pushBreak(); return; }
             if (tag === 'script' || tag === 'style') return;
             const ns = {
-              bold: st.bold || tag === 'strong' || tag === 'b',
+              bold: st.bold || tag === 'strong' || tag === 'b' || (n.style && (n.style.fontWeight === 'bold' || parseInt(n.style.fontWeight, 10) >= 600)),
               italic: st.italic || tag === 'em' || tag === 'i',
               underline: st.underline || tag === 'u'
             };
@@ -2357,7 +2376,9 @@ ${currentText.slice(0, 12000)}`;
                 doc.setFontSize(idx === 0 ? 12.2 : (idx === 1 ? 9.5 : 8.6));
                 doc.setTextColor(idx === 0 ? 24 : 50, idx === 0 ? 34 : 58, idx === 0 ? 20 : 48);
                 const lines = doc.splitTextToSize(txt, Math.max(40, textW));
-                doc.text(lines, textX, ty, { align: 'left' });
+                const kAl = kopAlignMode || 'left';
+                const drawX = kAl === 'center' ? (textX + textW / 2) : (kAl === 'right' ? (pageW - mRight) : textX);
+                doc.text(lines, drawX, ty, { align: kAl });
                 ty += lines.length * (idx === 0 ? 4.8 : 3.9);
               });
             }
@@ -2623,7 +2644,7 @@ ${currentText.slice(0, 12000)}`;
           if (tag === 'h1') {
             ensureSpace(16);
             y += 1.5;
-            drawRichBlock(node, { fontSize: 13.5, lineH: 5.6, baseBold: true, align: getAlign(node) === 'justify' ? 'center' : getAlign(node), spaceAfter: 3 });
+            drawRichBlock(node, { fontSize: 13.5, lineH: 5.0, baseBold: true, align: getAlign(node) === 'justify' ? 'center' : getAlign(node), spaceAfter: 0.2 });
             return;
           }
           if (tag === 'h2') {
@@ -2662,7 +2683,8 @@ ${currentText.slice(0, 12000)}`;
             const hasBlockChild = Array.from(node.children).some(ch => ['div','p','table','h1','h2','h3','h4','ul','ol','hr','section','article'].includes(ch.tagName.toLowerCase()));
             if (hasBlockChild) {
               Array.from(node.childNodes).forEach(ch => walkNode(ch));
-              if (node.style && node.style.borderBottom && node.style.borderBottom !== 'none') drawHr();
+              const nCls = typeof node.className === 'string' ? node.className : '';
+              if (!nCls.includes('kop-header-wrap') && node.style && node.style.borderBottom && node.style.borderBottom !== 'none') drawHr();
             } else {
               drawRichBlock(node, { fontSize: 10.6, lineH: 5.0, align: getAlign(node), spaceAfter: 2.2 });
             }
@@ -3135,7 +3157,7 @@ ${currentText.slice(0, 12000)}`;
           </table>
         `).join('');
 
-        const advListHtml = `<div style="text-align:center;margin:10px 0;">${advocates.map((a) => `<p style="text-align:center;margin:3px 0;font-weight:700;">${e((a.name || '................................').toUpperCase())}${a.kta ? ` <span style="font-weight:400;font-size:0.88em;">(NIA/KTA: ${e(a.kta)})</span>` : ''}</p>`).join('')}</div>`;
+        const advListHtml = `<div style="text-align:center;margin:10px 0;">${advocates.map((a) => `<p style="text-align:center;margin:3px 0;"><strong>${e((a.name || '................................').toUpperCase())}</strong>${a.kta ? ` <span style="font-weight:400;font-size:0.88em;">(NIA/KTA: ${e(a.kta)})</span>` : ''}</p>`).join('')}</div>`;
 
         const clauseText = skkClauseMode === 'full'
           ? `Demikian surat kuasa ini diberikan dengan <strong>Hak Substitusi</strong> (<em>recht van substitutie</em>), <strong>Hak Retensi</strong> (<em>recht van retentie</em>) sesuai Pasal 1812 KUHPerdata, dan melakukan segala upaya dan tindakan hukum hingga tingkat <strong>Banding, Kasasi, dan Peninjauan Kembali (PK)</strong> guna kepentingan <strong>${pluralGrantor.toUpperCase()}</strong>.`
@@ -3155,7 +3177,7 @@ ${currentText.slice(0, 12000)}`;
           <p>Dalam hal ini memilih domisili hukum di kantor kuasanya yang akan disebut di bawah ini, menerangkan bahwa dengan surat kuasa ini, ${pluralGrantor} memberikan Kuasa Penuh kepada:</p>
           ${advListHtml}
           <p><strong>${advocates.length > 1 ? 'PARA ADVOKAT &amp; KONSULTAN HUKUM' : 'ADVOKAT &amp; KONSULTAN HUKUM'}</strong> pada <strong>${e(firmName)}</strong> yang beralamat di ${e(firmAddr)}, dalam hal ini masing-masing dapat bertindak baik sendiri-sendiri maupun bersama-sama yang selanjutnya disebut sebagai <strong>"Penerima Kuasa"</strong>.</p>
-          <p style="text-align:center;font-weight:800;letter-spacing:0.22em;margin:12px 0;">------------------- K H U S U S -------------------</p>
+          <p style="text-align:center;letter-spacing:0.22em;margin:12px 0;"><strong>------------------- K H U S U S -------------------</strong></p>
           <p>Untuk mewakili / mendampingi dan membela seluruh kepentingan ${pluralGrantor}:</p>
           <ul>
             ${customScope ? `<li>${e(customScope)}</li>` : `<li>${e(vObj.scope(d))}</li>`}
