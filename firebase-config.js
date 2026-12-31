@@ -1,14 +1,12 @@
-// Konfigurasi Firebase untuk @doelPro Studio & Super Admin
-// Ganti seluruh nilai "ISI_..." dengan config dari Firebase Console -> Project Settings -> Web App.
-// Selama masih berisi "ISI_...", aplikasi otomatis berjalan dalam Mode Pratinjau Lokal (bisa langsung coba UI Login/Sign Up).
+// Konfigurasi Firebase Live untuk @doelPro Studio & Super Admin
 window.DOELPRO_FIREBASE_CONFIG = {
-  apiKey: "ISI_API_KEY_FIREBASE",
-  authDomain: "ISI_PROJECT_ID.firebaseapp.com",
-  databaseURL: "https://ISI_PROJECT_ID-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "ISI_PROJECT_ID",
-  storageBucket: "ISI_PROJECT_ID.firebasestorage.app",
-  messagingSenderId: "ISI_SENDER_ID",
-  appId: "ISI_APP_ID"
+  apiKey: "AIzaSyAtbj5jptFvtb2AwqZ9XekwMDjZKkNdTZA",
+  authDomain: "doelpro-studio-prod.firebaseapp.com",
+  databaseURL: "https://doelpro-studio-prod-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "doelpro-studio-prod",
+  storageBucket: "doelpro-studio-prod.firebasestorage.app",
+  messagingSenderId: "780997268324",
+  appId: "1:780997268324:web:e589ef9204f83651792071"
 };
 
 window.DOELPRO_PROVIDER = {
