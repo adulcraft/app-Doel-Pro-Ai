@@ -288,7 +288,7 @@
             <div id="legCityDateRow" class="grid grid-cols-2 gap-2">
               <div>
                 <label for="legCity" class="block text-[11px] font-semibold text-slate-600 mb-1">Kota Pembuatan</label>
-                <input id="legCity" type="text" value="Jakarta Selatan" class="w-full rounded-xl border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-xs">
+                <input id="legCity" type="text" value="" placeholder="mis. Tangerang / Jakarta Selatan" class="w-full rounded-xl border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-xs">
               </div>
               <div>
                 <label for="legDate" class="block text-[11px] font-semibold text-slate-600 mb-1">Tanggal Dokumen</label>
@@ -346,9 +346,9 @@
           </div>
 
           <!-- Pengadilan / Instansi Tujuan khusus Mode Fokus SKK (Opsional, tidak otomatis terisi) -->
-          <div class="rounded-xl bg-white border border-[#c5cdb5] p-2.5">
-            <label for="skkCourtInput" class="block text-[10px] font-bold text-[#27351e] mb-0.5">Pengadilan / Instansi Tujuan (Opsional — kosongkan jika belum diperlukan):</label>
-            <input id="skkCourtInput" type="text" oninput="generateLegalDoc(true)" placeholder="mis. Pengadilan Negeri Tangerang / Pengadilan Hubungan Industrial pada PN Serang" class="w-full rounded-lg border border-[#d6d3c4] bg-[#f8f7f2] px-2.5 py-1.5 text-[11px] font-semibold text-[#1c2419]">
+          <div class="rounded-xl bg-amber-50/70 border-2 border-[#d4af37]/70 p-2.5">
+            <label for="skkCourtInput" class="block text-[10.5px] font-extrabold text-[#1c2419] mb-1">🏛️ Pengadilan / Instansi Tujuan (Isi Manual — Opsional):</label>
+            <input id="skkCourtInput" type="text" oninput="generateLegalDoc(true)" placeholder="Contoh: Pengadilan Negeri Tangerang / PHI pada PN Serang" class="w-full rounded-lg border border-[#c5cdb5] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#1c2419]">
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -2060,8 +2060,8 @@
       }
       const fn = document.getElementById('skkFirmName');
       const fa = document.getElementById('skkFirmAddr');
-      if (fn && !fn.value.trim()) fn.value = (document.getElementById('cFirm') && document.getElementById('cFirm').value.trim()) || 'LAW OFFICE PRATAMA & REKAN';
-      if (fa && !fa.value.trim()) fa.value = (document.getElementById('cAddress') && document.getElementById('cAddress').value.trim()) || 'Gedung Graha Kirana Lt. 5, Jakarta Selatan';
+      if (fn && !fn.value.trim() && document.getElementById('cFirm') && document.getElementById('cFirm').value.trim()) fn.value = document.getElementById('cFirm').value.trim();
+      if (fa && !fa.value.trim() && document.getElementById('cAddress') && document.getElementById('cAddress').value.trim()) fa.value = document.getElementById('cAddress').value.trim();
       const skkNumEl = document.getElementById('skkNumberInput');
       const legNumEl = document.getElementById('legNumber');
       if (skkNumEl && !skkNumEl.value.trim()) {
@@ -3172,7 +3172,7 @@ ${currentText.slice(0, 12000)}`;
       const tpl = cat.templates.find(t => t.id === document.getElementById('legalTpl').value) || cat.templates[0];
       return {
         cat, tpl,
-        city: document.getElementById('legCity').value.trim() || 'Jakarta',
+        city: document.getElementById('legCity').value.trim() || (document.getElementById('useBlangkoMode').checked ? '................' : '[Kota Pembuatan]'),
         dateText: formatDateId(document.getElementById('legDate').value),
         number: document.getElementById('legNumber').value.trim(),
         court: isSkkFocusMode
@@ -3824,7 +3824,17 @@ ${currentText.slice(0, 12000)}`;
       }
       generateLegalDoc(true);
       const d = gatherLegalData();
-      const baseHtml = document.getElementById('legalPrintArea').innerText;
+      const kopHtmlSaved = renderKopSuratHtml();
+      const printElForAi = document.getElementById('legalPrintArea');
+      const bodyClone = printElForAi.cloneNode(true);
+      if (kopHtmlSaved && bodyClone.firstElementChild) {
+        const tmpKop = document.createElement('div');
+        tmpKop.innerHTML = kopHtmlSaved;
+        if (tmpKop.firstElementChild && bodyClone.firstElementChild.tagName === tmpKop.firstElementChild.tagName) {
+          bodyClone.removeChild(bodyClone.firstElementChild);
+        }
+      }
+      const baseHtml = bodyClone.innerText;
       const refParts = legalRefDocs.filter(x => x.text).map((x, idx) => `--- DOKUMEN SUMBER #${idx+1}: ${x.name} ---\n${x.text.slice(0, 4500)}`);
       const refContextText = refParts.length ? `DOKUMEN SUMBER PENDUKUNG (PERJANJIAN/AKTA/SOMASI):\n${refParts.join('\n\n').slice(0, 10000)}` : '';
       const evParts = d.evidence.filter(x => x.fileText).map(x => `--- BUKTI ${x.code}: ${x.title} (${x.fileName}) ---\n${x.fileText.slice(0, 2500)}`);
@@ -3841,6 +3851,7 @@ ATURAN WAJIB:
 - Pertahankan SELURUH identitas, tanggal, nomor, nilai Rupiah, dan daftar bukti persis seperti input — JANGAN mengarang fakta baru.
 - Perdalam argumentasi yuridis pada bagian Posita/Dasar Hukum sesuai UU/KUHPerdata/KUHAP/HIR/Perma terkait.
 - Pertahankan struktur blok tanda tangan rapi di bagian akhir (gunakan <table class="sig-table"> jika dua kolom).
+- JANGAN membuat ulang, menulis, atau mengubah Kop Surat / header kantor hukum (logo, nama firma, alamat, kontak). Mulai output langsung dari judul dokumen.
 
 DRAF DASAR:
 ${baseHtml.slice(0, 8000)}
@@ -3852,7 +3863,8 @@ Instruksi tambahan: Integrasikan klausul, tanggal, nominal, nomor akta/perjanjia
 
       const r = await callGeminiWithDiscovery(prompt, note);
       if (r.ok) {
-        document.getElementById('legalPrintArea').innerHTML = r.html;
+        const latestKopHtml = renderKopSuratHtml();
+        document.getElementById('legalPrintArea').innerHTML = latestKopHtml + r.html;
         applyLegalTypography();
         document.getElementById('legStatWords').textContent = document.getElementById('legalPrintArea').innerText.trim().split(/\s+/).length;
         document.getElementById('legModeBadge').textContent = `AI ✓ (${r.model})`;
@@ -4331,7 +4343,7 @@ ${raw.slice(0, 14000)}`;
       a.download = 'PPT_doelPro_v5.html'; a.click();
     }
   </script>
-  <script src="firebase-config.js?v=12"></script>
-  <script src="doelpro-auth-gate.js?v=12"></script>
+  <script src="firebase-config.js?v=13"></script>
+  <script src="doelpro-auth-gate.js?v=13"></script>
 </body>
 </html>
