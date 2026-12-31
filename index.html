@@ -271,6 +271,13 @@
                   <button type="button" data-kop-align="right" onclick="setKopAlign('right')" class="kop-align-btn px-2.5 py-1 rounded-lg text-[10px] font-bold bg-white text-[#1c2419] border border-[#c5cdb5]">Rata Kanan</button>
                 </div>
               </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 mt-1 border-t border-[#d6d3c4]">
+                <label class="flex items-center gap-2 cursor-pointer text-[10.5px] font-extrabold text-[#1c2419]">
+                  <input id="kopStandby" type="checkbox" onchange="toggleKopStandby()" class="w-4 h-4 accent-[#27351e]">
+                  <span>Standby (Selalu Terisi &amp; Tersimpan)</span>
+                </label>
+                <span id="kopStandbyBadge" class="hidden px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">● Standby Aktif</span>
+              </div>
             </div>
           </div>
 
@@ -1611,9 +1618,90 @@
       showToast(`${labelMap[target] || 'Kalimat'} berhasil diproses & dirangkai rapi!`);
     }
 
+    const KOP_STANDBY_KEY = 'doelpro_kop_standby_v1';
+
+    function saveKopStandbyIfOn() {
+      const sbEl = document.getElementById('kopStandby');
+      if (!sbEl || !sbEl.checked) return;
+      try {
+        const data = {
+          standby: true,
+          useKopSurat: document.getElementById('useKopSurat').checked,
+          kopName: document.getElementById('kopName').value,
+          kopTagline: document.getElementById('kopTagline').value,
+          kopAddr: document.getElementById('kopAddr').value,
+          kopContact: document.getElementById('kopContact').value,
+          kopAlignMode: kopAlignMode || 'left',
+          kopLogoDataUrl: kopLogoDataUrl || ''
+        };
+        localStorage.setItem(KOP_STANDBY_KEY, JSON.stringify(data));
+      } catch (e) {
+        try {
+          const dataNoLogo = {
+            standby: true,
+            useKopSurat: document.getElementById('useKopSurat').checked,
+            kopName: document.getElementById('kopName').value,
+            kopTagline: document.getElementById('kopTagline').value,
+            kopAddr: document.getElementById('kopAddr').value,
+            kopContact: document.getElementById('kopContact').value,
+            kopAlignMode: kopAlignMode || 'left',
+            kopLogoDataUrl: ''
+          };
+          localStorage.setItem(KOP_STANDBY_KEY, JSON.stringify(dataNoLogo));
+        } catch (_) {}
+      }
+    }
+
+    function updateKopStandbyBadge(on) {
+      const b = document.getElementById('kopStandbyBadge');
+      if (b) b.classList.toggle('hidden', !on);
+    }
+
+    function toggleKopStandby() {
+      const on = document.getElementById('kopStandby').checked;
+      updateKopStandbyBadge(on);
+      if (on) {
+        saveKopStandbyIfOn();
+        showToast('Kop Surat diatur Standby — selalu terisi otomatis.', 'info');
+      } else {
+        try { localStorage.removeItem(KOP_STANDBY_KEY); } catch (_) {}
+        showToast('Standby Kop Surat dimatikan.', 'info');
+      }
+    }
+
+    function loadKopStandby() {
+      try {
+        const raw = localStorage.getItem(KOP_STANDBY_KEY);
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        if (!d || !d.standby) return;
+        document.getElementById('kopStandby').checked = true;
+        updateKopStandbyBadge(true);
+        document.getElementById('useKopSurat').checked = d.useKopSurat !== false;
+        document.getElementById('kopSuratFields').classList.toggle('hidden', d.useKopSurat === false);
+        if (typeof d.kopName === 'string') document.getElementById('kopName').value = d.kopName;
+        if (typeof d.kopTagline === 'string') document.getElementById('kopTagline').value = d.kopTagline;
+        if (typeof d.kopAddr === 'string') document.getElementById('kopAddr').value = d.kopAddr;
+        if (typeof d.kopContact === 'string') document.getElementById('kopContact').value = d.kopContact;
+        if (d.kopLogoDataUrl) {
+          kopLogoDataUrl = d.kopLogoDataUrl;
+          const lbl = document.getElementById('kopLogoLabel');
+          if (lbl) lbl.textContent = '✓ Logo Terpasang';
+        }
+        if (d.kopAlignMode) {
+          kopAlignMode = d.kopAlignMode;
+          document.querySelectorAll('.kop-align-btn').forEach(btn => {
+            const active = btn.dataset.kopAlign === kopAlignMode;
+            btn.className = 'kop-align-btn px-2.5 py-1 rounded-lg text-[10px] font-bold border ' + (active ? 'bg-[#27351e] text-[#f6e27a] border-[#27351e]' : 'bg-white text-[#1c2419] border-[#c5cdb5]');
+          });
+        }
+      } catch (_) {}
+    }
+
     function toggleKopSurat() {
       const on = document.getElementById('useKopSurat').checked;
       document.getElementById('kopSuratFields').classList.toggle('hidden', !on);
+      saveKopStandbyIfOn();
       generateLegalDoc(true);
     }
 
@@ -1624,6 +1712,7 @@
       reader.onload = () => {
         kopLogoDataUrl = reader.result;
         document.getElementById('kopLogoLabel').textContent = '✓ Logo Terpasang';
+        saveKopStandbyIfOn();
         generateLegalDoc(true);
       };
       reader.readAsDataURL(f);
@@ -1637,6 +1726,7 @@
         const active = btn.dataset.kopAlign === kopAlignMode;
         btn.className = 'kop-align-btn px-2.5 py-1 rounded-lg text-[10px] font-bold border ' + (active ? 'bg-[#27351e] text-[#f6e27a] border-[#27351e]' : 'bg-white text-[#1c2419] border-[#c5cdb5]');
       });
+      saveKopStandbyIfOn();
       generateLegalDoc(true);
     }
 
@@ -2718,6 +2808,11 @@ ${currentText.slice(0, 12000)}`;
     }
 
     function initLegalStudio() {
+      loadKopStandby();
+      ['kopName','kopTagline','kopAddr','kopContact'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', () => { saveKopStandbyIfOn(); });
+      });
       const today = new Date().toISOString().slice(0, 10);
       document.getElementById('legDate').value = today;
       document.getElementById('cPoaDate').value = today;
@@ -4103,7 +4198,7 @@ ${raw.slice(0, 14000)}`;
       a.download = 'PPT_doelPro_v5.html'; a.click();
     }
   </script>
-  <script src="firebase-config.js?v=6"></script>
-  <script src="doelpro-auth-gate.js?v=6"></script>
+  <script src="firebase-config.js?v=7"></script>
+  <script src="doelpro-auth-gate.js?v=7"></script>
 </body>
 </html>
