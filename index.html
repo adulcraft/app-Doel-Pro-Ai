@@ -315,6 +315,15 @@
               <button type="button" onclick="setSkkFocusMode(false)" class="px-2 py-0.5 rounded-full bg-white border border-[#435733] text-[#1c2419] text-[9px] font-bold hover:bg-[#eef1e8]">← Semua Dokumen</button>
             </div>
           </div>
+          <!-- Nomor Surat SKK Otomatis (Bisa Diedit) -->
+          <div class="rounded-xl bg-white border border-[#c5cdb5] p-2.5 flex flex-wrap items-end gap-2">
+            <div class="flex-1 min-w-[200px]">
+              <label for="skkNumberInput" class="block text-[10px] font-bold text-[#27351e] mb-0.5">Nomor Surat SKK (Otomatis &amp; Bisa Diedit):</label>
+              <input id="skkNumberInput" type="text" oninput="syncSkkNumber(this.value)" placeholder="mis. 001/SKK/ACK/XII/2026" class="w-full rounded-lg border border-[#d6d3c4] bg-[#f8f7f2] px-2.5 py-1.5 text-[11px] font-semibold text-[#1c2419]">
+            </div>
+            <button type="button" onclick="autoGenerateSkkNumber()" class="px-2.5 py-1.5 rounded-lg bg-[#27351e] hover:bg-[#384b2c] text-[#f6e27a] text-[10px] font-bold shrink-0">↻ Nomor Auto</button>
+          </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
               <label for="skkVariant" class="block text-[10px] font-bold text-[#27351e] mb-0.5">Pilih Jenis / Contoh SKK Profesional:</label>
@@ -1624,14 +1633,14 @@
       const tag = document.getElementById('kopTagline').value.trim() || (isBlank ? 'Advokat · Mediator · Konsultan Hukum' : 'Advokat & Konsultan Hukum');
       const addr = document.getElementById('kopAddr').value.trim() || (isBlank ? 'Alamat Kantor: ................................................................' : '');
       const contact = document.getElementById('kopContact').value.trim() || (isBlank ? 'Telp: ....................  |  Email: ....................' : '');
-      const logoImg = kopLogoDataUrl ? `<td style="width:15%;text-align:center;vertical-align:middle;"><img src="${kopLogoDataUrl}" style="max-height:58px;max-width:58px;object-fit:contain;"></td>` : '';
+      const logoImg = kopLogoDataUrl ? `<td style="width:92px;padding:0 14px 0 0;text-align:left;vertical-align:middle;"><div style="width:78px;height:78px;display:flex;align-items:center;justify-content:center;border-radius:9999px;overflow:hidden;background:#ffffff;border:1px solid #d6d3c4;"><img src="${kopLogoDataUrl}" style="width:76px;height:76px;object-fit:contain;display:block;"></div></td>` : '';
       return `
-        <div style="border-bottom:3px double #182214;padding-bottom:8px;margin-bottom:14px;">
-          <table class="no-border" style="margin:0;">
+        <div class="kop-header-wrap" style="border-bottom:3px double #182214;padding-bottom:10px;margin-bottom:12px;">
+          <table class="no-border kop-table" style="margin:0;width:100%;border-collapse:collapse;">
             <tr>
               ${logoImg}
-              <td style="text-align:center;vertical-align:middle;">
-                <div style="font-size:1.15em;font-weight:800;letter-spacing:0.06em;color:#182214;">${escapeHtml(name.toUpperCase())}</div>
+              <td style="text-align:left;vertical-align:middle;line-height:1.35;">
+                <div style="font-size:1.18em;font-weight:800;letter-spacing:0.05em;color:#182214;text-align:left;">${escapeHtml(name.toUpperCase())}</div>
                 <div style="font-size:0.86em;font-weight:600;color:#435733;">${escapeHtml(tag)}</div>
                 ${addr ? `<div style="font-size:0.78em;color:#334155;">${escapeHtml(addr)}</div>` : ''}
                 ${contact ? `<div style="font-size:0.76em;color:#475569;">${escapeHtml(contact)}</div>` : ''}
@@ -1838,6 +1847,28 @@
     let skkGrantors = [];
     let skkAdvocates = [];
 
+    function toRomanMonth(m1to12) {
+      return ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'][(m1to12 - 1) % 12] || 'XII';
+    }
+
+    function autoGenerateSkkNumber() {
+      const now = new Date();
+      const roman = toRomanMonth(now.getMonth() + 1);
+      const yr = now.getFullYear();
+      const num = `001/SKK/ADV/${roman}/${yr}`;
+      const skkIn = document.getElementById('skkNumberInput');
+      const legIn = document.getElementById('legNumber');
+      if (skkIn) skkIn.value = num;
+      if (legIn) legIn.value = num;
+      generateLegalDoc(true);
+    }
+
+    function syncSkkNumber(val) {
+      const legIn = document.getElementById('legNumber');
+      if (legIn) legIn.value = val;
+      generateLegalDoc(true);
+    }
+
     function initSkkMultiDefaults() {
       if (!skkGrantors.length) {
         skkGrantors = [{
@@ -1860,6 +1891,18 @@
       const fa = document.getElementById('skkFirmAddr');
       if (fn && !fn.value.trim()) fn.value = (document.getElementById('cFirm') && document.getElementById('cFirm').value.trim()) || 'LAW OFFICE PRATAMA & REKAN';
       if (fa && !fa.value.trim()) fa.value = (document.getElementById('cAddress') && document.getElementById('cAddress').value.trim()) || 'Gedung Graha Kirana Lt. 5, Jakarta Selatan';
+      const skkNumEl = document.getElementById('skkNumberInput');
+      const legNumEl = document.getElementById('legNumber');
+      if (skkNumEl && !skkNumEl.value.trim()) {
+        if (legNumEl && legNumEl.value.trim() && !legNumEl.value.includes('0075')) {
+          skkNumEl.value = legNumEl.value.trim();
+        } else {
+          const now = new Date();
+          const gen = `001/SKK/ADV/${toRomanMonth(now.getMonth() + 1)}/${now.getFullYear()}`;
+          skkNumEl.value = gen;
+          if (legNumEl) legNumEl.value = gen;
+        }
+      }
       renderSkkGrantors();
       renderSkkAdvocates();
     }
@@ -2286,6 +2329,49 @@ ${currentText.slice(0, 12000)}`;
           const rows = Array.from(tbl.querySelectorAll('tr'));
           if (!rows.length) return;
           const tblCls = typeof tbl.className === 'string' ? tbl.className : '';
+          // Special Kop Surat Table (logo on left + ALL text left-aligned beside logo!)
+          if (tblCls.includes('kop-table')) {
+            const imgEl = tbl.querySelector('img');
+            let textX = mLeft;
+            const logoSz = 20;
+            const startY = y;
+            if (imgEl) {
+              const src = imgEl.getAttribute('src') || '';
+              if (src.startsWith('data:image/')) {
+                try {
+                  const fmt = src.includes('jpeg') || src.includes('jpg') ? 'JPEG' : 'PNG';
+                  doc.addImage(src, fmt, mLeft, startY, logoSz, logoSz);
+                } catch (e) {}
+              }
+              textX = mLeft + logoSz + 5;
+            }
+            const textW = pageW - mRight - textX;
+            const tdEl = imgEl ? tbl.querySelectorAll('td')[1] : tbl.querySelector('td');
+            let ty = startY + 4.2;
+            if (tdEl) {
+              const divs = Array.from(tdEl.querySelectorAll('div'));
+              divs.forEach((dv, idx) => {
+                const txt = normalizePdfText(dv.innerText || dv.textContent || '').trim();
+                if (!txt) return;
+                doc.setFont('times', idx === 0 ? 'bold' : (idx === 1 ? 'bolditalic' : 'normal'));
+                doc.setFontSize(idx === 0 ? 12.2 : (idx === 1 ? 9.5 : 8.6));
+                doc.setTextColor(idx === 0 ? 24 : 50, idx === 0 ? 34 : 58, idx === 0 ? 20 : 48);
+                const lines = doc.splitTextToSize(txt, Math.max(40, textW));
+                doc.text(lines, textX, ty, { align: 'left' });
+                ty += lines.length * (idx === 0 ? 4.8 : 3.9);
+              });
+            }
+            y = Math.max(startY + (imgEl ? logoSz : 0) + 2, ty + 1.5);
+            // Crisp double line below Kop Surat
+            doc.setDrawColor(24, 34, 20);
+            doc.setLineWidth(0.7);
+            doc.line(mLeft, y, pageW - mRight, y);
+            doc.setLineWidth(0.25);
+            doc.line(mLeft, y + 1.1, pageW - mRight, y + 1.1);
+            y += 5.5;
+            return;
+          }
+
           const isExplicitNoBorder = tblCls.includes('no-border') || tblCls.includes('sig-table') || tblCls.includes('sig-grid');
           const hasTh = tbl.querySelector('th') !== null;
           const maxCols = Math.max(...rows.map(r => r.querySelectorAll('th, td').length), 1);
@@ -2409,20 +2495,18 @@ ${currentText.slice(0, 12000)}`;
                 uNodes.forEach((uNode, ui) => {
                   const sigName = normalizePdfText(uNode.textContent).trim();
                   if (hasMeterai && ui === 0) {
-                    // Draw clean dashed Meterai box
+                    // Draw clean dashed Meterai box inside fixed 19mm slot
                     doc.setDrawColor(100, 116, 139);
                     doc.setLineWidth(0.25);
                     doc.setLineDashPattern([1.2, 1.0], 0);
-                    doc.rect(centerX - 16, cy + 1, 32, 11);
+                    doc.rect(centerX - 16, cy + 2, 32, 11);
                     doc.setLineDashPattern([], 0);
                     doc.setFont('times', 'normal');
                     doc.setFontSize(7.8);
                     doc.setTextColor(71, 85, 105);
-                    doc.text('Meterai Rp 10.000', centerX, cy + 7.5, { align: 'center' });
-                    cy += 19;
-                  } else {
-                    cy += 18;
+                    doc.text('Meterai Rp 10.000', centerX, cy + 8.5, { align: 'center' });
                   }
+                  cy += 19; // Identical slot height on BOTH columns so names NEVER zig-zag!
 
                   doc.setFont('times', 'bold');
                   doc.setFontSize(10.5);
@@ -3051,7 +3135,7 @@ ${currentText.slice(0, 12000)}`;
           </table>
         `).join('');
 
-        const advListHtml = `<div style="text-align:center;margin:10px 0;">${advocates.map((a, idx) => `<p style="text-align:center;margin:3px 0;font-weight:700;">${advocates.length > 1 ? `${idx + 1}. ` : ''}${e((a.name || '................................').toUpperCase())}${a.kta ? ` <span style="font-weight:400;font-size:0.88em;">(NIA/KTA: ${e(a.kta)})</span>` : ''}</p>`).join('')}</div>`;
+        const advListHtml = `<div style="text-align:center;margin:10px 0;">${advocates.map((a) => `<p style="text-align:center;margin:3px 0;font-weight:700;">${e((a.name || '................................').toUpperCase())}${a.kta ? ` <span style="font-weight:400;font-size:0.88em;">(NIA/KTA: ${e(a.kta)})</span>` : ''}</p>`).join('')}</div>`;
 
         const clauseText = skkClauseMode === 'full'
           ? `Demikian surat kuasa ini diberikan dengan <strong>Hak Substitusi</strong> (<em>recht van substitutie</em>), <strong>Hak Retensi</strong> (<em>recht van retentie</em>) sesuai Pasal 1812 KUHPerdata, dan melakukan segala upaya dan tindakan hukum hingga tingkat <strong>Banding, Kasasi, dan Peninjauan Kembali (PK)</strong> guna kepentingan <strong>${pluralGrantor.toUpperCase()}</strong>.`
@@ -3059,12 +3143,12 @@ ${currentText.slice(0, 12000)}`;
           ? `Demikian surat kuasa ini diberikan dengan <strong>Hak Substitusi</strong> (<em>recht van substitutie</em>) dan <strong>Hak Retensi</strong> (<em>recht van retentie</em>) guna kepentingan <strong>${pluralGrantor.toUpperCase()}</strong>.`
           : `Demikian surat kuasa ini diberikan dengan <strong>Hak Substitusi</strong> (<em>recht van substitutie</em>) guna kepentingan <strong>${pluralGrantor.toUpperCase()}</strong>.`;
 
-        const recvSigHtml = advocates.map(a => `<div style="margin-bottom:22px;padding:0 12px;"><br><br><br><strong><u>${e(a.name || '................................')}</u></strong></div>`).join('');
-        const grantSigHtml = grantors.map((g, i) => `<div style="margin-bottom:22px;padding:0 12px;">${i === 0 ? `<div style="height:52px;display:flex;align-items:center;justify-content:center;"><span style="font-size:0.75em;color:#475569;border:1px dashed #64748b;padding:4px 10px;">Meterai Rp 10.000</span></div>` : '<br><br><br>'}<strong><u>${e(g.name || '................................')}</u></strong></div>`).join('');
+        const recvSigHtml = advocates.map(a => `<div style="margin-bottom:14px;padding:0 12px;"><div style="height:62px;"></div><strong><u>${e(a.name || '................................')}</u></strong></div>`).join('');
+        const grantSigHtml = grantors.map((g, i) => `<div style="margin-bottom:14px;padding:0 12px;">${i === 0 ? `<div style="height:62px;display:flex;align-items:center;justify-content:center;"><span style="font-size:0.75em;color:#475569;border:1px dashed #64748b;padding:4px 10px;">Meterai Rp 10.000</span></div>` : `<div style="height:62px;"></div>`}<strong><u>${e(g.name || '................................')}</u></strong></div>`).join('');
 
         return `
-          <h1 style="text-align:center;text-decoration:underline;margin-bottom:2px;">SURAT KUASA KHUSUS</h1>
-          <p style="text-align:center;font-size:0.9em;margin-top:0;">Nomor : <strong>${e(d.number || '0075/SKK/ADV/XII/2026')}</strong></p>
+          <h1 style="text-align:center;text-decoration:underline;margin-top:4px;margin-bottom:0;line-height:1.15;">SURAT KUASA KHUSUS</h1>
+          <p style="text-align:center;font-size:0.92em;margin-top:2px;margin-bottom:12px;line-height:1.2;">Nomor : <strong>${e((document.getElementById('skkNumberInput') && document.getElementById('skkNumberInput').value.trim()) || d.number || '001/SKK/ADV/' + toRomanMonth(new Date().getMonth() + 1) + '/' + new Date().getFullYear())}</strong></p>
           <p>Yang bertanda tangan di bawah ini :</p>
           ${grantorBlocks}
           ${capTxt ? `<p>Dalam hal ini bertindak dalam kapasitasnya sebagai ${e(capTxt)}, untuk selanjutnya disebut sebagai <strong>"${pluralGrantor}"</strong>.</p>` : `<p>Untuk selanjutnya disebut sebagai <strong>"${pluralGrantor}"</strong>.</p>`}
