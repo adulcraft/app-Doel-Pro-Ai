@@ -1,4 +1,3 @@
-// Konfigurasi Firebase Live untuk @doelPro Studio & Super Admin
 window.DOELPRO_FIREBASE_CONFIG = {
   apiKey: "AIzaSyAtbj5jptFvtb2AwqZ9XekwMDjZKkNdTZA",
   authDomain: "doelpro-studio-prod.firebaseapp.com",
