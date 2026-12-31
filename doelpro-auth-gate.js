@@ -1,0 +1,741 @@
+(function () {
+  "use strict";
+
+  const SESSION_KEY = "doelpro_auth_session_v1";
+  const LOCAL_USERS_KEY = "doelpro_local_demo_users_v1";
+  const DEMO_MODE_KEY = "doelpro_demo_mode_v1";
+
+  const cfg = window.DOELPRO_FIREBASE_CONFIG || {};
+  const provider = window.DOELPRO_PROVIDER || {
+    brand: "@doelcraft",
+    whatsapp: "081298352951",
+    whatsappIntl: "6281298352951"
+  };
+
+  function isFirebaseConfigured() {
+    return (
+      cfg.apiKey &&
+      cfg.databaseURL &&
+      !String(cfg.apiKey).startsWith("ISI_") &&
+      !String(cfg.databaseURL).includes("ISI_PROJECT_ID")
+    );
+  }
+
+  function todayISO() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function formatDateID(iso) {
+    if (!iso) return "-";
+    const [y, m, d] = String(iso).split("-");
+    if (!y || !m || !d) return iso;
+    return `${d}/${m}/${y}`;
+  }
+
+  function saveSession(session) {
+    try {
+      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    } catch (_) {}
+  }
+
+  function loadSession() {
+    try {
+      const raw = localStorage.getItem(SESSION_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function clearSession() {
+    try {
+      localStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(DEMO_MODE_KEY);
+    } catch (_) {}
+  }
+
+  function isDemoMode() {
+    try {
+      return sessionStorage.getItem(DEMO_MODE_KEY) === "1";
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function dbBase() {
+    return String(cfg.databaseURL || "").replace(/\/+$/, "");
+  }
+
+  async function firebaseSignIn(email, password) {
+    const url = `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(cfg.apiKey)}`;
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password, returnSecureToken: true })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(mapAuthError(data?.error?.message));
+    }
+    return data;
+  }
+
+  async function firebaseSignUp(email, password) {
+    const url = `https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${encodeURIComponent(cfg.apiKey)}`;
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password, returnSecureToken: true })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(mapAuthError(data?.error?.message));
+    }
+    return data;
+  }
+
+  async function firebaseRefreshToken(refreshToken) {
+    const url = `https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(cfg.apiKey)}`;
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(refreshToken)}`
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error("Sesi berakhir, silakan login ulang.");
+    }
+    return {
+      idToken: data.id_token,
+      refreshToken: data.refresh_token,
+      localId: data.user_id
+    };
+  }
+
+  async function firebaseResetPassword(email) {
+    const url = `https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=${encodeURIComponent(cfg.apiKey)}`;
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ requestType: "PASSWORD_RESET", email })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(mapAuthError(data?.error?.message));
+    }
+    return true;
+  }
+
+  async function firebaseGetUserProfile(uid, idToken) {
+    const url = `${dbBase()}/users/${encodeURIComponent(uid)}.json?auth=${encodeURIComponent(idToken)}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("Gagal membaca status akun.");
+    return await res.json();
+  }
+
+  async function firebaseCreateUserProfile(uid, idToken, profile) {
+    const url = `${dbBase()}/users/${encodeURIComponent(uid)}.json?auth=${encodeURIComponent(idToken)}`;
+    const res = await fetch(url, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(profile)
+    });
+    if (!res.ok) throw new Error("Gagal menyimpan profil pengguna.");
+    return await res.json();
+  }
+
+  function mapAuthError(code) {
+    const c = String(code || "");
+    if (c.includes("INVALID_LOGIN_CREDENTIALS") || c.includes("EMAIL_NOT_FOUND") || c.includes("INVALID_PASSWORD")) {
+      return "Email atau kata sandi salah.";
+    }
+    if (c.includes("EMAIL_EXISTS")) return "Email ini sudah terdaftar. Silakan masuk di tab Login.";
+    if (c.includes("INVALID_EMAIL")) return "Format alamat email tidak valid.";
+    if (c.includes("WEAK_PASSWORD")) return "Kata sandi minimal 6 karakter.";
+    if (c.includes("TOO_MANY_ATTEMPTS")) return "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.";
+    if (c.includes("USER_DISABLED")) return "Akun ini telah dinonaktifkan oleh Admin.";
+    return "Gagal terhubung: " + (c || "Periksa koneksi internet Anda.");
+  }
+
+  function isProfileActive(profile) {
+    if (!profile) return { ok: false, reason: "Profil akun belum ditemukan. Hubungi Admin." };
+    if (profile.status === "pending") {
+      return { ok: false, reason: "Akun Anda masih menunggu aktivasi oleh Super Admin." };
+    }
+    if (profile.status_aktif === false || profile.status === "nonaktif") {
+      return { ok: false, reason: "Akun Anda sedang dinonaktifkan oleh Super Admin." };
+    }
+    if (profile.masa_berlaku && profile.masa_berlaku < todayISO()) {
+      return { ok: false, reason: `Masa aktif akun telah berakhir pada ${formatDateID(profile.masa_berlaku)}.` };
+    }
+    return { ok: true };
+  }
+
+  function waUrl(message) {
+    return `https://wa.me/${provider.whatsappIntl}?text=${encodeURIComponent(message)}`;
+  }
+
+  function injectStyles() {
+    if (document.getElementById("doelpro-auth-style")) return;
+    const style = document.createElement("style");
+    style.id = "doelpro-auth-style";
+    style.textContent = `
+      #dp-auth-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background:
+          radial-gradient(circle at top right, rgba(212, 175, 55, 0.16), transparent 45%),
+          radial-gradient(circle at bottom left, rgba(61, 82, 42, 0.35), transparent 50%),
+          linear-gradient(145deg, #0d140a 0%, #172212 52%, #11190e 100%);
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        overflow-y: auto;
+      }
+      .dp-card {
+        width: 100%;
+        max-width: 430px;
+        background: rgba(20, 29, 16, 0.96);
+        border: 1px solid rgba(212, 175, 55, 0.45);
+        border-radius: 18px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+        overflow: hidden;
+        color: #f3f4ed;
+        margin: auto;
+      }
+      .dp-head {
+        padding: 22px 22px 16px;
+        text-align: center;
+        border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+        background: linear-gradient(180deg, rgba(212,175,55,0.10), transparent);
+      }
+      .dp-logo {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid #d4af37;
+        margin: 0 auto 10px;
+        display: block;
+        background: #111;
+      }
+      .dp-title {
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        margin: 0;
+        color: #fff;
+      }
+      .dp-sub {
+        margin: 4px 0 0;
+        font-size: 12px;
+        color: #cbd5c0;
+      }
+      .dp-tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        padding: 14px 20px 0;
+      }
+      .dp-tab {
+        border: 1px solid rgba(212, 175, 55, 0.25);
+        background: rgba(0, 0, 0, 0.25);
+        color: #cbd5c0;
+        font-weight: 700;
+        font-size: 13px;
+        padding: 9px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+      .dp-tab.active {
+        background: #d4af37;
+        color: #131c0e;
+        border-color: #d4af37;
+      }
+      .dp-body {
+        padding: 16px 20px 20px;
+      }
+      .dp-field {
+        margin-bottom: 11px;
+      }
+      .dp-label {
+        display: block;
+        font-size: 11px;
+        font-weight: 700;
+        color: #e2e8d9;
+        margin-bottom: 5px;
+      }
+      .dp-input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid rgba(212, 175, 55, 0.28);
+        background: rgba(8, 12, 6, 0.72);
+        color: #fff;
+        font-size: 13.5px;
+        outline: none;
+      }
+      .dp-input:focus {
+        border-color: #d4af37;
+        box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.18);
+      }
+      .dp-btn {
+        width: 100%;
+        border: none;
+        border-radius: 11px;
+        padding: 11px 14px;
+        font-size: 14px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: transform 0.08s ease, opacity 0.15s ease;
+      }
+      .dp-btn:active { transform: scale(0.99); }
+      .dp-btn-gold {
+        background: linear-gradient(135deg, #e5c358, #c79f28);
+        color: #131c0e;
+        margin-top: 6px;
+      }
+      .dp-btn-ghost {
+        background: rgba(255,255,255,0.06);
+        color: #e5e9de;
+        border: 1px solid rgba(255,255,255,0.16);
+        margin-top: 8px;
+        font-size: 12.5px;
+        font-weight: 700;
+      }
+      .dp-btn-wa {
+        background: #16a34a;
+        color: #fff;
+        margin-top: 8px;
+        font-size: 12.5px;
+        font-weight: 700;
+        display: inline-block;
+        text-align: center;
+        text-decoration: none;
+        box-sizing: border-box;
+      }
+      .dp-alert {
+        padding: 10px 12px;
+        border-radius: 10px;
+        font-size: 12px;
+        line-height: 1.45;
+        margin-bottom: 12px;
+        display: none;
+      }
+      .dp-alert.error {
+        display: block;
+        background: rgba(220, 38, 38, 0.18);
+        border: 1px solid rgba(248, 113, 113, 0.45);
+        color: #fecaca;
+      }
+      .dp-alert.ok {
+        display: block;
+        background: rgba(22, 163, 74, 0.18);
+        border: 1px solid rgba(74, 222, 128, 0.45);
+        color: #bbf7d0;
+      }
+      .dp-alert.warn {
+        display: block;
+        background: rgba(217, 119, 6, 0.2);
+        border: 1px solid rgba(251, 191, 36, 0.45);
+        color: #fde68a;
+      }
+      .dp-row-link {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 8px;
+        font-size: 11.5px;
+      }
+      .dp-link {
+        color: #e5c358;
+        background: none;
+        border: none;
+        padding: 0;
+        cursor: pointer;
+        font-size: 11.5px;
+        text-decoration: underline;
+      }
+      .dp-foot {
+        padding: 12px 18px 16px;
+        text-align: center;
+        border-top: 1px solid rgba(212, 175, 55, 0.16);
+        font-size: 11px;
+        color: #a8b59a;
+      }
+      .dp-badge-mode {
+        display: inline-block;
+        margin-top: 6px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 700;
+        background: rgba(212, 175, 55, 0.15);
+        color: #f3d778;
+        border: 1px solid rgba(212, 175, 55, 0.35);
+      }
+      #dp-account-pill {
+        position: fixed;
+        right: 12px;
+        bottom: 12px;
+        z-index: 9990;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: rgba(19, 28, 14, 0.94);
+        border: 1px solid rgba(212, 175, 55, 0.55);
+        color: #f5f5ef;
+        font-size: 11.5px;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+      }
+      #dp-account-pill button {
+        border: none;
+        background: #d4af37;
+        color: #131c0e;
+        font-weight: 800;
+        font-size: 10.5px;
+        padding: 4px 8px;
+        border-radius: 999px;
+        cursor: pointer;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function removeOverlay() {
+    const el = document.getElementById("dp-auth-overlay");
+    if (el) el.remove();
+  }
+
+  function showAccountPill(label) {
+    const old = document.getElementById("dp-account-pill");
+    if (old) old.remove();
+    const pill = document.createElement("div");
+    pill.id = "dp-account-pill";
+    const span = document.createElement("span");
+    span.textContent = label;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = "Keluar";
+    btn.addEventListener("click", () => {
+      clearSession();
+      pill.remove();
+      renderGate();
+    });
+    pill.appendChild(span);
+    pill.appendChild(btn);
+    document.body.appendChild(pill);
+  }
+
+  function renderGate(initialAlert) {
+    injectStyles();
+    removeOverlay();
+
+    const firebaseReady = isFirebaseConfigured();
+    const wrap = document.createElement("div");
+    wrap.id = "dp-auth-overlay";
+    wrap.innerHTML = `
+      <div class="dp-card">
+        <div class="dp-head">
+          <img src="icon.png" alt="@doelPro Studio" class="dp-logo" onerror="this.style.display='none'">
+          <h2 class="dp-title">@doelPro Studio</h2>
+          <p class="dp-sub">Masuk atau daftar akun untuk mengakses studio</p>
+          ${firebaseReady ? "" : `<span class="dp-badge-mode">Mode Pratinjau Lokal (Firebase belum dihubungkan)</span>`}
+        </div>
+
+        <div class="dp-tabs">
+          <button type="button" class="dp-tab active" id="dpTabLogin">Masuk</button>
+          <button type="button" class="dp-tab" id="dpTabSignup">Daftar Akun</button>
+        </div>
+
+        <div class="dp-body">
+          <div id="dpAlert" class="dp-alert"></div>
+
+          <form id="dpLoginForm">
+            <div class="dp-field">
+              <label class="dp-label">Email</label>
+              <input type="email" id="dpLoginEmail" class="dp-input" placeholder="nama@email.com" required autocomplete="email">
+            </div>
+            <div class="dp-field">
+              <label class="dp-label">Kata Sandi</label>
+              <input type="password" id="dpLoginPass" class="dp-input" placeholder="Minimal 6 karakter" required autocomplete="current-password">
+            </div>
+            <button type="submit" id="dpLoginBtn" class="dp-btn dp-btn-gold">Masuk ke Studio</button>
+            <div class="dp-row-link">
+              <button type="button" id="dpForgotBtn" class="dp-link">Lupa kata sandi?</button>
+              <button type="button" id="dpGoSignup" class="dp-link">Belum punya akun?</button>
+            </div>
+          </form>
+
+          <form id="dpSignupForm" style="display:none;">
+            <div class="dp-field">
+              <label class="dp-label">Nama Lengkap</label>
+              <input type="text" id="dpSignupName" class="dp-input" placeholder="Nama Anda" required>
+            </div>
+            <div class="dp-field">
+              <label class="dp-label">Nomor WhatsApp</label>
+              <input type="tel" id="dpSignupWa" class="dp-input" placeholder="0812xxxxxxxx" required>
+            </div>
+            <div class="dp-field">
+              <label class="dp-label">Email</label>
+              <input type="email" id="dpSignupEmail" class="dp-input" placeholder="nama@email.com" required autocomplete="email">
+            </div>
+            <div class="dp-field">
+              <label class="dp-label">Kata Sandi</label>
+              <input type="password" id="dpSignupPass" class="dp-input" placeholder="Minimal 6 karakter" minlength="6" required autocomplete="new-password">
+            </div>
+            <div class="dp-field">
+              <label class="dp-label">Ulangi Kata Sandi</label>
+              <input type="password" id="dpSignupPass2" class="dp-input" placeholder="Ulangi kata sandi" minlength="6" required autocomplete="new-password">
+            </div>
+            <button type="submit" id="dpSignupBtn" class="dp-btn dp-btn-gold">Daftar Akun Baru</button>
+          </form>
+
+          <button type="button" id="dpDemoBtn" class="dp-btn dp-btn-ghost">Coba Mode Demo (Lihat Fitur)</button>
+          <a id="dpWaBtn" class="dp-btn dp-btn-wa" href="${waUrl("Halo @doelcraft, saya ingin aktivasi akun @doelPro Studio.")}" target="_blank" rel="noopener">
+            Hubungi Layanan Aktivasi (WA ${provider.whatsapp})
+          </a>
+        </div>
+
+        <div class="dp-foot">
+          Penyedia Layanan : ${provider.whatsapp} | ${provider.brand}
+        </div>
+      </div>
+    `;
+    document.body.appendChild(wrap);
+
+    const alertEl = wrap.querySelector("#dpAlert");
+    const tabLogin = wrap.querySelector("#dpTabLogin");
+    const tabSignup = wrap.querySelector("#dpTabSignup");
+    const loginForm = wrap.querySelector("#dpLoginForm");
+    const signupForm = wrap.querySelector("#dpSignupForm");
+
+    function setAlert(type, msg) {
+      alertEl.className = "dp-alert " + (type || "");
+      alertEl.textContent = msg || "";
+      if (!msg) alertEl.style.display = "none";
+      else alertEl.style.display = "block";
+    }
+
+    function switchMode(mode) {
+      const isLogin = mode === "login";
+      tabLogin.classList.toggle("active", isLogin);
+      tabSignup.classList.toggle("active", !isLogin);
+      loginForm.style.display = isLogin ? "block" : "none";
+      signupForm.style.display = isLogin ? "none" : "block";
+      setAlert("", "");
+    }
+
+    if (initialAlert) setAlert(initialAlert.type, initialAlert.msg);
+
+    tabLogin.addEventListener("click", () => switchMode("login"));
+    tabSignup.addEventListener("click", () => switchMode("signup"));
+    wrap.querySelector("#dpGoSignup").addEventListener("click", () => switchMode("signup"));
+
+    wrap.querySelector("#dpDemoBtn").addEventListener("click", () => {
+      try { sessionStorage.setItem(DEMO_MODE_KEY, "1"); } catch (_) {}
+      removeOverlay();
+      showAccountPill("Mode Demo");
+    });
+
+    wrap.querySelector("#dpForgotBtn").addEventListener("click", async () => {
+      const email = wrap.querySelector("#dpLoginEmail").value.trim();
+      if (!email) {
+        setAlert("warn", "Masukkan alamat email Anda terlebih dahulu, lalu tekan Lupa kata sandi.");
+        return;
+      }
+      if (!firebaseReady) {
+        setAlert("warn", "Hubungkan Firebase di firebase-config.js untuk mengaktifkan reset kata sandi email.");
+        return;
+      }
+      try {
+        await firebaseResetPassword(email);
+        setAlert("ok", `Link reset kata sandi telah dikirim ke ${email}.`);
+      } catch (err) {
+        setAlert("error", err.message);
+      }
+    });
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = wrap.querySelector("#dpLoginEmail").value.trim().toLowerCase();
+      const pass = wrap.querySelector("#dpLoginPass").value;
+      const btn = wrap.querySelector("#dpLoginBtn");
+      btn.disabled = true;
+      btn.textContent = "Memeriksa akun...";
+      setAlert("", "");
+
+      try {
+        if (!firebaseReady) {
+          const users = JSON.parse(localStorage.getItem(LOCAL_USERS_KEY) || "[]");
+          const found = users.find((u) => u.email === email && u.pass === pass);
+          if (!found) throw new Error("Email/sandi belum terdaftar di pratinjau lokal. Silakan tab Daftar Akun.");
+          saveSession({ uid: "local", email: found.email, nama: found.nama, mode: "local" });
+          removeOverlay();
+          showAccountPill(found.nama || found.email);
+          return;
+        }
+
+        const auth = await firebaseSignIn(email, pass);
+        const profile = await firebaseGetUserProfile(auth.localId, auth.idToken);
+        const check = isProfileActive(profile);
+        if (!check.ok) {
+          wrap.querySelector("#dpWaBtn").href = waUrl(
+            `Halo @doelcraft, mohon aktivasi akun @doelPro Studio saya.\nEmail: ${email}\nNama: ${profile?.nama || "-"}`
+          );
+          setAlert("warn", check.reason);
+          return;
+        }
+
+        saveSession({
+          uid: auth.localId,
+          email: auth.email,
+          nama: profile.nama || auth.email,
+          idToken: auth.idToken,
+          refreshToken: auth.refreshToken,
+          masa_berlaku: profile.masa_berlaku || ""
+        });
+        removeOverlay();
+        showAccountPill(profile.nama || auth.email);
+      } catch (err) {
+        setAlert("error", err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Masuk ke Studio";
+      }
+    });
+
+    signupForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nama = wrap.querySelector("#dpSignupName").value.trim();
+      const wa = wrap.querySelector("#dpSignupWa").value.trim();
+      const email = wrap.querySelector("#dpSignupEmail").value.trim().toLowerCase();
+      const pass = wrap.querySelector("#dpSignupPass").value;
+      const pass2 = wrap.querySelector("#dpSignupPass2").value;
+      const btn = wrap.querySelector("#dpSignupBtn");
+
+      if (pass !== pass2) {
+        setAlert("error", "Konfirmasi kata sandi tidak sama.");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Mendaftarkan...";
+      setAlert("", "");
+
+      try {
+        if (!firebaseReady) {
+          const users = JSON.parse(localStorage.getItem(LOCAL_USERS_KEY) || "[]");
+          if (users.some((u) => u.email === email)) throw new Error("Email ini sudah terdaftar.");
+          users.push({ nama, wa, email, pass, createdAt: todayISO() });
+          localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(users));
+          switchMode("login");
+          wrap.querySelector("#dpLoginEmail").value = email;
+          setAlert("ok", "Pendaftaran lokal berhasil! Silakan masuk menggunakan akun yang baru dibuat.");
+          return;
+        }
+
+        const auth = await firebaseSignUp(email, pass);
+        const profile = {
+          nama,
+          whatsapp: wa,
+          email,
+          role: "user",
+          status: "pending",
+          status_aktif: false,
+          masa_berlaku: "",
+          dibuat_pada: new Date().toISOString()
+        };
+        await firebaseCreateUserProfile(auth.localId, auth.idToken, profile);
+        wrap.querySelector("#dpWaBtn").href = waUrl(
+          `Halo @doelcraft, saya baru daftar @doelPro Studio.\nNama: ${nama}\nEmail: ${email}\nWA: ${wa}\nMohon aktivasi akun saya.`
+        );
+        switchMode("login");
+        wrap.querySelector("#dpLoginEmail").value = email;
+        setAlert(
+          "ok",
+          "Pendaftaran berhasil! Akun Anda berstatus menunggu aktivasi. Tekan tombol WhatsApp di bawah untuk mempercepat aktivasi oleh Admin."
+        );
+      } catch (err) {
+        setAlert("error", err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Daftar Akun Baru";
+      }
+    });
+  }
+
+  async function boot() {
+    if (isDemoMode()) {
+      injectStyles();
+      showAccountPill("Mode Demo");
+      return;
+    }
+
+    const session = loadSession();
+    if (!session) {
+      renderGate();
+      return;
+    }
+
+    if (!isFirebaseConfigured()) {
+      injectStyles();
+      showAccountPill(session.nama || session.email);
+      return;
+    }
+
+    // Re-validasi status akun di latar belakang
+    try {
+      let idToken = session.idToken;
+      let refreshToken = session.refreshToken;
+      let profile = null;
+
+      try {
+        profile = await firebaseGetUserProfile(session.uid, idToken);
+      } catch (_) {
+        const refreshed = await firebaseRefreshToken(refreshToken);
+        idToken = refreshed.idToken;
+        refreshToken = refreshed.refreshToken;
+        profile = await firebaseGetUserProfile(session.uid, idToken);
+      }
+
+      const check = isProfileActive(profile);
+      if (!check.ok) {
+        clearSession();
+        renderGate({ type: "warn", msg: check.reason });
+        return;
+      }
+
+      saveSession({
+        ...session,
+        nama: profile.nama || session.email,
+        idToken,
+        refreshToken,
+        masa_berlaku: profile.masa_berlaku || ""
+      });
+      injectStyles();
+      showAccountPill(profile.nama || session.email);
+    } catch (_) {
+      clearSession();
+      renderGate({ type: "warn", msg: "Sesi berakhir. Silakan login kembali." });
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
