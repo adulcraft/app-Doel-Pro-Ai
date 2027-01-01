@@ -239,6 +239,27 @@
             <p id="tplAnatomyDesc" class="text-slate-600 leading-relaxed"></p>
           </div>
 
+          <!-- Proses Pencarian & Analisis Sumber Data (Tepat di bawah Dasar & Anatomi) -->
+          <div id="docSourceAnalyzerPanel" class="rounded-xl bg-[#eef3e6] border-2 border-[#435733]/50 p-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="srcAnalyzerTitle" class="text-[11px] font-extrabold text-[#1c2419] flex items-center gap-1.5">
+                🔍 Proses Pencarian Sumber Data
+              </span>
+              <div class="flex items-center gap-1.5">
+                <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-white hover:bg-[#f8f7f2] border border-[#435733] text-[#1c2419] text-[10px] font-bold shrink-0">
+                  + Unggah Dokumen
+                  <input id="srcAnalyzerFileInput" type="file" multiple accept=".pdf,.docx,.doc,.jpg,.jpeg,.png,.txt,.md" class="hidden" onchange="onSrcAnalyzerFileSelected(this.files); this.value='';">
+                </label>
+                <button type="button" onclick="analyzeSourceDataForCurrentDoc()" class="px-2.5 py-1 rounded-lg bg-[#27351e] hover:bg-[#384b2c] text-[#f6e27a] text-[10px] font-extrabold shrink-0">
+                  Proses &amp; Sesuaikan
+                </button>
+              </div>
+            </div>
+            <p id="srcAnalyzerHint" class="text-[10px] text-[#27351e] leading-snug"></p>
+            <div id="srcAnalyzerFileStatus" class="hidden text-[10px] text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5 font-semibold"></div>
+            <div id="srcAnalyzerResult" class="hidden text-[10.5px] text-[#1c2419] bg-white border border-[#c5cdb5] rounded-lg p-2.5 space-y-1.5"></div>
+          </div>
+
           </div>
 
           <!-- Blangko Kop Surat Kantor Hukum (Opsional) -->
@@ -3265,6 +3286,174 @@ ${currentText.slice(0, 12000)}`;
       }
     }
 
+    function updateSourceAnalyzerPrompt(catKey, tpl) {
+      const titleEl = document.getElementById('srcAnalyzerTitle');
+      const hintEl = document.getElementById('srcAnalyzerHint');
+      const resEl = document.getElementById('srcAnalyzerResult');
+      if (!tpl || !hintEl) return;
+      const id = (tpl.id || '').toLowerCase();
+      const mode = tpl.mode || '';
+      let title = '🔍 Proses Pencarian Sumber Data';
+      let hint = 'Lampirkan dokumen sumber (PDF/Word/Foto/TXT) lalu tekan Proses & Sesuaikan agar kolom di bawah terisi relevan otomatis.';
+
+      if (id === 'jawaban_rek' || id === 'jawaban_biasa' || id === 'tun_jawaban' || id === 'phi_jawaban') {
+        title = '🔍 Lampirkan & Analisis Surat Gugatan';
+        hint = 'Unggah <strong>Surat Gugatan</strong> yang akan dijawab/dieksepsi. Sistem akan membaca dan memunculkan <strong>hal-hal yang perlu dijawab &amp; poin eksepsi</strong> untuk kolom di bawah.';
+      } else if (id === 'replik_pn' || id === 'replik_pid') {
+        title = '🔍 Lampirkan & Analisis Jawaban / Eksepsi';
+        hint = 'Unggah <strong>Surat Jawaban / Eksepsi</strong> (atau Pledoi) yang akan ditanggapi agar muncul poin tanggapan yang relevan.';
+      } else if (id === 'duplik_pn') {
+        title = '🔍 Lampirkan & Analisis Replik';
+        hint = 'Unggah <strong>Surat Replik</strong> Penggugat untuk memetakan poin bantahan lanjutan pada Duplik.';
+      } else if (id === 'kesimpulan_pn') {
+        title = '🔍 Lampirkan & Analisis Berkas / Bukti Sidang';
+        hint = 'Unggah <strong>Gugatan, Jawaban, atau Daftar Bukti</strong> untuk merangkum fakta terbukti pada Kesimpulan.';
+      } else if (id === 'eksepsi_pid' || id === 'pledoi') {
+        title = '🔍 Lampirkan & Analisis Dakwaan / Tuntutan JPU';
+        hint = 'Unggah <strong>Surat Dakwaan / Tuntutan JPU</strong> agar pasal, kelemahan dakwaan, dan poin pembelaan langsung terpetakan.';
+      } else if (id === 'banding') {
+        title = '🔍 Lampirkan & Analisis Putusan Pengadilan';
+        hint = 'Unggah <strong>Putusan Pengadilan</strong> untuk mengekstrak nomor/tanggal putusan, pertimbangan hakim, dan alasan keberatan.';
+      } else if (id === 'somasi' || mode === 'notice') {
+        title = '🔍 Lampirkan & Analisis Perjanjian / Tagihan';
+        hint = 'Unggah <strong>Perjanjian, Invoice, atau Bukti Kewajiban</strong> agar dasar somasi/permohonan dan nominal langsung terisi.';
+      } else if (mode === 'contract') {
+        title = '🔍 Lampirkan & Analisis Draf / Penawaran Awal';
+        hint = 'Unggah <strong>Draf Sebelumnya, MoU, atau Penawaran</strong> untuk melengkapi pasal hak &amp; kewajiban secara akurat.';
+      } else if (mode === 'opinion') {
+        title = '🔍 Lampirkan & Analisis Dokumen Kasus';
+        hint = 'Unggah <strong>Kontrak, Somasi, atau Kronologi Kasus</strong> untuk merumuskan isu hukum, risiko, dan rekomendasi.';
+      }
+
+      if (titleEl) titleEl.textContent = title;
+      hintEl.innerHTML = hint;
+      if (resEl && !legalRefDocs.length) resEl.classList.add('hidden');
+      syncSrcAnalyzerFileStatus();
+    }
+
+    function syncSrcAnalyzerFileStatus() {
+      const st = document.getElementById('srcAnalyzerFileStatus');
+      if (!st) return;
+      if (!legalRefDocs.length) {
+        st.classList.add('hidden');
+        st.textContent = '';
+        return;
+      }
+      st.classList.remove('hidden');
+      const ready = legalRefDocs.filter(d => !d.loading && d.text);
+      const loading = legalRefDocs.filter(d => d.loading);
+      if (loading.length) {
+        st.textContent = `⏳ Memproses ${loading.length} dokumen... (${loading[0].meta || 'membaca isi'})`;
+      } else {
+        const names = ready.map(d => `${d.name} (${d.words} kata)`).join(' · ');
+        st.textContent = `✓ ${ready.length} dokumen siap dianalisis: ${names}`;
+      }
+    }
+
+    async function onSrcAnalyzerFileSelected(files) {
+      await handleLegalRefFiles(files);
+      syncSrcAnalyzerFileStatus();
+    }
+
+    async function analyzeSourceDataForCurrentDoc() {
+      const resEl = document.getElementById('srcAnalyzerResult');
+      if (!resEl) return;
+      if (!legalRefDocs.length) {
+        resEl.classList.remove('hidden');
+        resEl.innerHTML = '<span class="text-amber-800 font-semibold">⚠ Unggah dulu dokumen sumber (klik <strong>+ Unggah Dokumen</strong> di kanan atas kotak ini).</span>';
+        return;
+      }
+      if (legalRefDocs.some(d => d.loading)) {
+        resEl.classList.remove('hidden');
+        resEl.innerHTML = '<span class="text-slate-600">⏳ Tunggu sebentar, dokumen masih sedang dibaca...</span>';
+        return;
+      }
+      const catKey = document.getElementById('legalCat').value;
+      const cat = LEGAL_LIBRARY[catKey];
+      const tplId = document.getElementById('legalTpl').value;
+      const tpl = cat.templates.find(t => t.id === tplId) || cat.templates[0];
+      const combined = legalRefDocs.filter(d => d.text).map(d => `--- ${d.name} ---\n${d.text.slice(0, 6000)}`).join('\n\n').slice(0, 12000);
+
+      resEl.classList.remove('hidden');
+      resEl.innerHTML = '<span class="text-[#27351e] font-semibold">⏳ Menganalisis sumber data &amp; menyesuaikan kolom...</span>';
+
+      const numMatch = combined.match(/\d{1,5}\/[A-Za-z0-9.\-]+\/\d{4}\/[A-Za-z0-9.\-]+/);
+      const courtMatch = combined.match(/(Pengadilan\s+(?:Negeri|Agama|Tata Usaha Negara|Hubungan Industrial|Tinggi)[^\n,;.]*)/i);
+      const rpMatch = combined.match(/Rp\.?\s*([\d.]+)/i);
+
+      if (!getAiKey()) {
+        if (numMatch && document.getElementById('legNumber')) document.getElementById('legNumber').value = numMatch[0];
+        if (courtMatch && document.getElementById('legCourt')) document.getElementById('legCourt').value = courtMatch[1].trim();
+        if (rpMatch && document.getElementById('legValue')) {
+          const cleanVal = rpMatch[1].replace(/\./g, '');
+          if (cleanVal) document.getElementById('legValue').value = cleanVal;
+        }
+        resEl.innerHTML = `<div class="font-bold text-[#1c2419]">✓ Ekstraksi cepat selesai (${legalRefDocs.length} dokumen):</div>
+          <ul class="list-disc pl-4 space-y-0.5 text-slate-700">
+            <li>Nomor ditemukan: <strong>${numMatch ? escapeHtml(numMatch[0]) : '— (isi manual)'}</strong></li>
+            <li>Pengadilan/Instansi: <strong>${courtMatch ? escapeHtml(courtMatch[1].trim()) : '— (isi manual)'}</strong></li>
+            <li>Nominal Rp: <strong>${rpMatch ? 'Rp ' + escapeHtml(rpMatch[1]) : '—'}</strong></li>
+          </ul>
+          <p class="text-[9.5px] text-amber-800 pt-1">Masukkan <strong>Gemini API Key</strong> di tombol <strong>AI Engine</strong> agar sistem otomatis membaca seluruh poin yang harus dijawab &amp; mengisi kolom di bawah.</p>`;
+        generateLegalDoc(true);
+        return;
+      }
+
+      const prompt = `Anda adalah asisten hukum Indonesia. Analisis dokumen sumber berikut untuk menyiapkan draf "${tpl.name}" (Kategori: ${cat.name}).
+Jawab HANYA dalam format JSON valid (tanpa markdown backtick) dengan struktur:
+{
+  "nomor": "nomor perkara/surat/SK jika ada, atau kosong",
+  "pengadilan": "nama pengadilan/instansi jika ada, atau kosong",
+  "perihal": "perihal singkat dokumen ini",
+  "nilai_rp": "angka saja tanpa titik jika ada nominal, atau kosong",
+  "pihak1": "nama pihak I / klien / penggugat/pemohon jika terdeteksi",
+  "pihak2": "nama pihak II / lawan / tergugat/termohon jika terdeteksi",
+  "hal_perlu_dijawab": ["poin 1 yang harus dijawab/dilengkapi", "poin 2", "poin 3", "poin 4"],
+  "draf_posita": "ringkasan 2-4 kalimat kronologi/tanggapan awal berdasarkan sumber",
+  "draf_petitum": "2-4 poin tuntutan/permohonan dipisahkan baris baru"
+}
+
+DOKUMEN SUMBER:
+${combined}`;
+
+      const noteDummy = document.createElement('div');
+      const r = await callGeminiWithDiscovery(prompt, noteDummy);
+      if (!r.ok) {
+        resEl.innerHTML = `<span class="text-rose-700 font-semibold">⚠ Gagal analisis AI: ${escapeHtml(r.error || 'cek API Key')}</span>`;
+        return;
+      }
+      let data = null;
+      try {
+        const raw = (r.html || r.text || '').replace(/```json|```/gi, '').trim();
+        const m = raw.match(/\{[\s\S]*\}/);
+        data = JSON.parse(m ? m[0] : raw);
+      } catch (e) {
+        resEl.innerHTML = `<span class="text-amber-800">⚠ Hasil AI belum terformat rapi. Coba ulangi tombol Proses &amp; Sesuaikan.</span>`;
+        return;
+      }
+
+      if (data.nomor && document.getElementById('legNumber')) document.getElementById('legNumber').value = data.nomor;
+      if (data.pengadilan && document.getElementById('legCourt')) document.getElementById('legCourt').value = data.pengadilan;
+      if (data.perihal && document.getElementById('legSubject')) document.getElementById('legSubject').value = data.perihal;
+      if (data.nilai_rp && document.getElementById('legValue')) {
+        const digits = String(data.nilai_rp).replace(/[^\d]/g, '');
+        if (digits) document.getElementById('legValue').value = digits;
+      }
+      if (data.pihak1 && document.getElementById('p1Name')) document.getElementById('p1Name').value = data.pihak1;
+      if (data.pihak2 && document.getElementById('p2Name')) document.getElementById('p2Name').value = data.pihak2;
+      if (data.draf_posita && document.getElementById('legFacts')) document.getElementById('legFacts').value = data.draf_posita;
+      if (data.draf_petitum && document.getElementById('legPetitum')) document.getElementById('legPetitum').value = data.draf_petitum;
+
+      const pts = Array.isArray(data.hal_perlu_dijawab) ? data.hal_perlu_dijawab.filter(Boolean) : [];
+      resEl.innerHTML = `
+        <div class="font-extrabold text-emerald-800">✓ Sumber data dianalisis (${escapeHtml(r.model)}) — kolom di bawah sudah disesuaikan:</div>
+        ${pts.length ? `<div class="text-[10px] font-bold text-[#1c2419] pt-0.5">Hal-hal yang perlu dijawab / dilengkapi:</div>
+          <ul class="list-disc pl-4 space-y-0.5 text-slate-700">${pts.map(p => `<li>${escapeHtml(p)}</li>`).join('')}</ul>` : ''}
+      `;
+      generateLegalDoc(true);
+      showToast('Sumber data berhasil dianalisis & kolom disesuaikan!');
+    }
+
     function onLegalTemplateChange() {
       const catKey = document.getElementById('legalCat').value;
       const cat = LEGAL_LIBRARY[catKey];
@@ -3276,6 +3465,7 @@ ${currentText.slice(0, 12000)}`;
       document.getElementById('legSubject').placeholder = tpl.name.replace(/^\d+\.\s*/, '');
       updateRelevantLegalFields(catKey, tpl);
       renderDynamicKeyPoints();
+      updateSourceAnalyzerPrompt(catKey, tpl);
     }
 
     function toggleCounselFields() {
@@ -3415,6 +3605,7 @@ ${currentText.slice(0, 12000)}`;
         box.innerHTML = '';
         return;
       }
+      syncSrcAnalyzerFileStatus();
       box.innerHTML = legalRefDocs.map(doc => `
         <div class="flex items-center justify-between gap-2 bg-white border border-[#d6d3c4] rounded-lg px-2.5 py-1.5 text-[11px]">
           <div class="min-w-0">
@@ -4681,7 +4872,7 @@ ${raw.slice(0, 14000)}`;
       a.download = 'PPT_doelPro_v5.html'; a.click();
     }
   </script>
-  <script src="firebase-config.js?v=16"></script>
-  <script src="doelpro-auth-gate.js?v=16"></script>
+  <script src="firebase-config.js?v=17"></script>
+  <script src="doelpro-auth-gate.js?v=17"></script>
 </body>
 </html>
