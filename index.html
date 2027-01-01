@@ -494,29 +494,29 @@
           <!-- Dynamic Poin Penting Builder (Otomatis Merangkai Kalimat Posita, Petitum & Pasal) -->
           <div class="rounded-xl bg-[#f4f6ef] border border-[#435733]/40 p-3 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-[11px] font-extrabold text-[#1c2419] flex items-center gap-1.5">
+              <span id="dynamicKeyPointsTitle" class="text-[11px] font-extrabold text-[#1c2419] flex items-center gap-1.5">
                 <i data-lucide="list-checks" class="w-3.5 h-3.5 text-[#2f3e24]"></i>
-                Poin Penting Dinamis (Cukup Isi Singkat)
+                Kolom Kelengkapan Dokumen (Sesuai Template Master)
               </span>
               <button type="button" onclick="composeFromKeyPoints()" class="px-2.5 py-1 rounded-lg bg-[#27351e] hover:bg-[#384b2c] text-[#f6e27a] text-[10px] font-extrabold shadow-sm">
                 ✨ Rangkai Otomatis ke Posita &amp; Petitum
               </button>
             </div>
-            <p class="text-[10px] text-slate-600 leading-snug">Tidak perlu merangkai kalimat panjang. Isi poin singkat sesuai kategori yang dipilih, lalu tekan <strong>Rangkai Otomatis</strong> — kalimat <em>Duduk Perkara</em>, <em>Petitum</em>, &amp; <em>Pasal Hukum</em> langsung terisi rapi.</p>
+            <p id="dynamicKeyPointsDesc" class="text-[10px] text-slate-600 leading-snug">Kolom di bawah otomatis menyesuaikan <strong>Master Dokumen</strong> yang dipilih. Cukup lengkapi bagian yang diperlukan, lalu tekan <strong>Rangkai Otomatis</strong>.</p>
             <div id="dynamicKeyPoints" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
           </div>
 
-          <div>
+          <div id="legFactsWrap">
             <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1">
-              <label for="legFacts" class="text-[11px] font-semibold text-slate-600">Duduk Perkara / Kronologi / Pokok Kesepakatan (Posita):</label>
+              <label id="legFactsLabel" for="legFacts" class="text-[11px] font-semibold text-slate-600">Duduk Perkara / Kronologi / Pokok Kesepakatan (Posita):</label>
               <button type="button" onclick="composeFromKeyPoints('facts')" class="px-2.5 py-1 rounded-lg bg-[#27351e] hover:bg-[#384b2c] text-[#f6e27a] text-[10px] font-extrabold shadow-sm">✨ Proses Posita</button>
             </div>
             <textarea id="legFacts" rows="5" placeholder="Tulis kronologi kejadian, tanggal penting, perjanjian yang dilanggar, atau klik ✨ Proses Posita untuk merangkai otomatis dari poin di atas..." class="w-full rounded-xl border border-[#d6d3c4] p-2.5 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#435733]/40 custom-scroll"></textarea>
           </div>
 
-          <div>
+          <div id="legPetitumWrap">
             <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1">
-              <label for="legPetitum" class="text-[11px] font-semibold text-slate-600">Tuntutan / Petitum / Klausul Tambahan (1 poin per baris):</label>
+              <label id="legPetitumLabel" for="legPetitum" class="text-[11px] font-semibold text-slate-600">Tuntutan / Petitum / Klausul Tambahan (1 poin per baris):</label>
               <button type="button" onclick="composeFromKeyPoints('petitum')" class="px-2.5 py-1 rounded-lg bg-[#27351e] hover:bg-[#384b2c] text-[#f6e27a] text-[10px] font-extrabold shadow-sm">✨ Proses Petitum</button>
             </div>
             <textarea id="legPetitum" rows="4" placeholder="Klik ✨ Proses Petitum untuk mengisi rincian tuntutan/hak secara otomatis dari poin &amp; kalkulator di atas..." class="w-full rounded-xl border border-[#d6d3c4] p-2.5 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#435733]/40 custom-scroll"></textarea>
@@ -1509,12 +1509,248 @@
       `;
     }
 
+    const TEMPLATE_KEY_FIELDS = {
+      // Daftar Alat Bukti
+      alat_bukti: {
+        title: 'Kelengkapan Daftar Inventaris Alat Bukti',
+        desc: 'Cukup lengkapi Nomor Perkara, Pengadilan, dan daftar bukti surat (P-1 s.d. P-n) di bawah.',
+        hideFacts: true, hidePetitum: true,
+        fields: [
+          { k:'pihak_pengaju', label:'Pihak yang Mengajukan Bukti', ph:'Penggugat / Tergugat / Pemohon' },
+          { k:'status_bukti', label:'Status Legalisasi / Meterai', ph:'Semua bermeterai cukup & dicocokkan asli' }
+        ]
+      },
+      // Replik
+      replik_pn: {
+        title: 'Kelengkapan Replik Perdata',
+        desc: 'Tanggapan Penggugat atas Eksepsi dan Jawaban Tergugat.',
+        factsLabel: 'Tanggapan atas Eksepsi & Jawaban Tergugat:',
+        petitumLabel: 'Penegasan Petitum Replik (1 poin per baris):',
+        fields: [
+          { k:'tgl_jawaban', label:'Tanggal Jawaban yang Ditanggapi', ph:'mis. 12 Desember 2026' },
+          { k:'poin_eksepsi', label:'Eksepsi yang Ditolak', ph:'mis. Kewenangan relatif / Obscuur libel' },
+          { k:'dalil_tetap', label:'Dalil Gugatan yang Dipertahankan', ph:'mis. Bukti kepemilikan & wanprestasi' },
+          { k:'tuntutan_replik', label:'Permohonan Akhir Replik', ph:'Menolak eksepsi & mengabulkan gugatan' }
+        ]
+      },
+      replik_pid: {
+        title: 'Kelengkapan Replik / Duplik Pidana',
+        desc: 'Tanggapan Penuntut Umum atas Pledoi atau Duplik Penasihat Hukum.',
+        factsLabel: 'Tanggapan Yuridis & Fakta Persidangan:',
+        petitumLabel: 'Permohonan Akhir (1 poin per baris):',
+        fields: [
+          { k:'tgl_pledoi', label:'Tanggal Pledoi / Replik yang Ditanggapi', ph:'mis. 18 Desember 2026' },
+          { k:'pasal_dakwa', label:'Pasal yang Dipertahankan / Dibantah', ph:'mis. Pasal 378 KUHP' },
+          { k:'fakta_kunci', label:'Fakta Persidangan / Saksi Kunci', ph:'mis. Keterangan saksi & barang bukti' },
+          { k:'sikap_akhir', label:'Kesimpulan Sikap Akhir', ph:'Tetap pada tuntutan / pembelaan' }
+        ]
+      },
+      // Kesimpulan
+      kesimpulan_pn: {
+        title: 'Kelengkapan Kesimpulan Perdata',
+        desc: 'Ringkasan seluruh fakta persidangan, bukti surat, dan saksi sebelum putusan.',
+        factsLabel: 'Ringkasan Fakta & Analisis Alat Bukti:',
+        petitumLabel: 'Permohonan Putusan Akhir (1 poin per baris):',
+        fields: [
+          { k:'tgl_sidang_akhir', label:'Tanggal Sidang Kesimpulan', ph:'mis. 20 Januari 2027' },
+          { k:'bukti_utama', label:'Alat Bukti Surat & Saksi Kunci', ph:'mis. Bukti P-1 s.d. P-5 & 2 saksi' },
+          { k:'fakta_terbukti', label:'Fakta Hukum yang Terbukti', ph:'mis. Wanprestasi & kerugian materiil' },
+          { k:'simpulan', label:'Ringkasan Permohonan Akhir', ph:'Mengabulkan gugatan seluruhnya' }
+        ]
+      },
+      // Pledoi
+      pledoi: {
+        title: 'Kelengkapan Pledoi / Nota Pembelaan',
+        desc: 'Pembelaan atas surat dakwaan & tuntutan Jaksa Penuntut Umum.',
+        factsLabel: 'Analisis Fakta Persidangan & Pembelaan Yuridis:',
+        petitumLabel: 'Permohonan Putusan Pembelaan (1 poin per baris):',
+        fields: [
+          { k:'pasal_tuntut', label:'Pasal Dakwaan / Tuntutan JPU', ph:'mis. Pasal 378 KUHP (2 tahun)' },
+          { k:'bantahan_unsur', label:'Unsur Pasal yang Tidak Terbukti', ph:'mis. Tidak ada niat jahat / tipu muslihat' },
+          { k:'hal_meringankan', label:'Hal-Hal yang Meringankan Terdakwa', ph:'mis. Bersikap sopan, tulang punggung keluarga' },
+          { k:'permohonan_vonis', label:'Permohonan Amar Putusan', ph:'Bebas (vrijspraak) / hukuman seringan-ringannya' }
+        ]
+      },
+      // Dakwaan
+      dakwaan: {
+        title: 'Kelengkapan Surat Dakwaan (Pasal 143 KUHAP)',
+        desc: 'Wajib memuat identitas lengkap terdakwa, waktu & tempat kejadian, serta uraian perbuatan.',
+        factsLabel: 'Uraian Cermat, Jelas & Lengkap Perbuatan Pidana:',
+        petitumLabel: 'Rumusan Pasal yang Didakwakan:',
+        fields: [
+          { k:'tempus', label:'Waktu Kejadian (Tempus Delicti)', ph:'mis. Sekira bulan Mei 2026' },
+          { k:'locus', label:'Tempat Kejadian (Locus Delicti)', ph:'mis. Jl. Raya Serang Km 12, Tangerang' },
+          { k:'perbuatan', label:'Ringkasan Perbuatan Pidana', ph:'mis. Melakukan penipuan jual beli' },
+          { k:'pasal_dakwa', label:'Pasal yang Didakwakan', ph:'mis. Pasal 378 KUHP' }
+        ]
+      },
+      // Upaya Hukum / Banding / Kasasi
+      banding: {
+        title: 'Kelengkapan Memori Banding / Kasasi / Verzet',
+        desc: 'Keberatan yuridis atas pertimbangan hukum (ratio decidendi) putusan tingkat sebelumnya.',
+        factsLabel: 'Keberatan atas Pertimbangan Hukum Putusan:',
+        petitumLabel: 'Petitum Banding / Kasasi (1 poin per baris):',
+        fields: [
+          { k:'no_putusan', label:'Nomor & Tgl Putusan yang Dibanding', ph:'mis. 123/Pdt.G/2026 tgl 10 Des 2026' },
+          { k:'tgl_nyata', label:'Tanggal Pernyataan Banding / Kasasi', ph:'mis. 18 Des 2026 (masih tenggang waktu)' },
+          { k:'alasan_keberatan', label:'Alasan Keberatan Hakim / Judex Facti', ph:'mis. Salah menerapkan hukum pembuktian' },
+          { k:'amar_dimohon', label:'Amar yang Dimohonkan', ph:'Membatalkan putusan PN & mengadili sendiri' }
+        ]
+      },
+      // Somasi
+      somasi: {
+        title: 'Kelengkapan Somasi / Surat Teguran Hukum',
+        desc: 'Teguran resmi sebelum upaya hukum pidana/perdata dengan batas waktu pemenuhan.',
+        factsLabel: 'Kronologi Kewajiban & Wanprestasi:',
+        petitumLabel: 'Tuntutan Pemenuhan & Konsekuensi Hukum:',
+        fields: [
+          { k:'dasar_tagihan', label:'Dasar Perjanjian / Invoice / Akta', ph:'mis. Perjanjian Pinjaman tgl 10 Jan 2026' },
+          { k:'nominal', label:'Total Kewajiban / Tagihan (Rp)', ph:'mis. Rp 150.000.000' },
+          { k:'batas_hari', label:'Batas Waktu Tanggapan (Hari Kerja)', ph:'mis. 7 (tujuh) hari kalender' },
+          { k:'tindak_lanjut', label:'Langkah Hukum Jika Diabaikan', ph:'Gugatan PMH/Wanprestasi atau Laporan Polisi' }
+        ]
+      },
+      // Surat Peringatan
+      sp: {
+        title: 'Kelengkapan Surat Peringatan (SP I / II / III)',
+        desc: 'Peringatan tertulis sesuai Peraturan Perusahaan / PKB & UU Ketenagakerjaan.',
+        factsLabel: 'Uraian Pelanggaran Disiplin / Tata Tertib:',
+        petitumLabel: 'Sanksi, Masa Berlaku & Pembinaan:',
+        fields: [
+          { k:'tingkat_sp', label:'Tingkat SP', ph:'SP I / SP II / SP III' },
+          { k:'pelanggaran', label:'Bentuk & Tanggal Pelanggaran', ph:'mis. Mangkir kerja 3 hari berturut-turut' },
+          { k:'pasal_pp', label:'Pasal PP / PKB yang Dilanggar', ph:'mis. Pasal 24 ayat (2) PP Perusahaan' },
+          { k:'masa_berlaku', label:'Masa Berlaku SP', ph:'6 (enam) bulan sejak diterbitkan' }
+        ]
+      },
+      // Cerai Gugat / Talak
+      cerai_gugat: {
+        title: 'Kelengkapan Permohonan Cerai Gugat / Talak',
+        desc: 'Data Akta Nikah, alasan perceraian, anak, serta nafkah bila diminta.',
+        factsLabel: 'Kronologi Rumah Tangga & Alasan Perceraian:',
+        petitumLabel: 'Petitum Perceraian / Hadhanah / Nafkah:',
+        fields: [
+          { k:'no_nikah', label:'No. & Tanggal Akta Nikah / KUA', ph:'mis. 123/45/VI/2019 KUA Rajeg' },
+          { k:'alasan_cerai', label:'Alasan Perceraian (Pasal 116 KHI)', ph:'mis. Perselisihan terus-menerus sejak 2024' },
+          { k:'data_anak', label:'Nama & Umur Anak (jika ada)', ph:'mis. A (6 thn), tinggal bersama Ibu' },
+          { k:'nafkah', label:'Permintaan Nafkah / Hak Asuh', ph:'mis. Hak asuh & nafkah anak Rp 2 jt/bln' }
+        ]
+      },
+      // Blokir / Keberatan Tanah
+      agr_blokir: {
+        title: 'Kelengkapan Permohonan Blokir / Keberatan Tanah',
+        desc: 'Identitas sertifikat, luas, letak bidang tanah, dan alasan sengketa/blokir.',
+        factsLabel: 'Uraian Kepemilikan & Alasan Keberatan/Blokir:',
+        petitumLabel: 'Permohonan kepada Kepala Kantor Pertanahan:',
+        fields: [
+          { k:'no_shm', label:'Jenis & Nomor Hak (SHM/HGB/Girik)', ph:'mis. SHM No. 01234/Rajeg' },
+          { k:'luas_letak', label:'Luas & Letak Tanah', ph:'mis. 250 m² di Ds. Rajeg Mulya' },
+          { k:'dasar_klaim', label:'Dasar Hak / Sengketa', ph:'mis. Akta Jual Beli / gugatan terdaftar' },
+          { k:'jangka_blokir', label:'Tujuan Permohonan', ph:'Pencatatan blokir / penundaan penerbitan SHM' }
+        ]
+      },
+      // Itsbat / Dispensasi
+      itsbat: {
+        title: 'Kelengkapan Permohonan Itsbat Nikah / Dispensasi',
+        desc: 'Data peristiwa pernikahan atau alasan mendesak dispensasi kawin.',
+        factsLabel: 'Uraian Peristiwa & Alasan Permohonan:',
+        petitumLabel: 'Permohonan Penetapan Pengadilan:',
+        fields: [
+          { k:'tgl_peristiwa', label:'Tanggal Pernikahan / Rencana Nikah', ph:'mis. 10 Januari 2020' },
+          { k:'wali_saksi', label:'Nama Wali & 2 Saksi Nikah', ph:'mis. Wali ayah kandung; saksi Bpk. A & B' },
+          { k:'alasan_perm', label:'Alasan Pengajuan ke PA', ph:'mis. Belum tercatat di KUA / untuk akta anak' },
+          { k:'kua_tujuan', label:'KUA Tujuan Pencatatan', ph:'mis. KUA Kec. Rajeg' }
+        ]
+      },
+      // Generic per mode fallback
+      _contract: {
+        title: 'Kelengkapan Draf Perjanjian / Kontrak',
+        desc: 'Rincian inti kesepakatan yang wajib masuk ke pasal-pasal perjanjian.',
+        factsLabel: 'Ruang Lingkup, Hak & Kewajiban Para Pihak:',
+        petitumLabel: 'Ketentuan Khusus, Sanksi & Penyelesaian Sengketa:',
+        fields: [
+          { k:'objek_pks', label:'Objek / Ruang Lingkup Perjanjian', ph:'mis. Jasa konsultasi / jual beli / sewa ruko' },
+          { k:'jangka_waktu', label:'Jangka Waktu / Tanggal Mulai–Akhir', ph:'mis. 12 bulan (1 Jan – 31 Des 2027)' },
+          { k:'skema_bayar', label:'Skema Pembayaran / Nilai', ph:'mis. Termin 50% DP & 50% selesai' },
+          { k:'sanksi_batal', label:'Sanksi Wanprestasi / Pengakhiran', ph:'mis. Denda 1‰/hari & musyawarah/PN' }
+        ]
+      },
+      _jawaban: {
+        title: 'Kelengkapan Jawaban / Eksepsi / Duplik',
+        desc: 'Tanggapan pihak Tergugat / Termohon atas gugatan atau dakwaan yang terdaftar.',
+        factsLabel: 'Eksepsi & Jawaban atas Pokok Perkara:',
+        petitumLabel: 'Petitum Tergugat / Permohonan Penolakan:',
+        fields: [
+          { k:'tgl_gugatan', label:'Tanggal Gugatan / Dakwaan yang Ditanggapi', ph:'mis. 05 Januari 2027' },
+          { k:'poin_eksepsi', label:'Poin Eksepsi (jika ada)', ph:'mis. Kompetensi absolut/relatif, kurang pihak' },
+          { k:'bantahan_pokok', label:'Dalil Bantahan Pokok Perkara', ph:'mis. Tidak ada wanprestasi / sudah lunas' },
+          { k:'rekonvensi', label:'Gugat Balik / Rekonvensi (opsional)', ph:'Kosongkan jika tidak ada rekonvensi' }
+        ]
+      },
+      _opinion: {
+        title: 'Kelengkapan Legal Opinion (Pendapat Hukum)',
+        desc: 'Struktur analisis yuridis: posisi kasus, isu hukum, dasar hukum, risiko & rekomendasi.',
+        factsLabel: 'Posisi Kasus & Fakta Hukum Utama:',
+        petitumLabel: 'Kesimpulan, Analisis Risiko & Rekomendasi:',
+        fields: [
+          { k:'isu_hukum', label:'Isu Hukum Utama (Legal Issues)', ph:'mis. Apakah klien dapat digugat wanprestasi?' },
+          { k:'dasar_aturan', label:'UU / Yurisprudensi Acuan', ph:'mis. Pasal 1243 KUHPerdata, Putusan MA...' },
+          { k:'risiko_hukum', label:'Tingkat & Peta Risiko', ph:'mis. Sedang — potensi tuntutan ganti rugi' },
+          { k:'rekomendasi', label:'Rekomendasi Langkah Strategis', ph:'mis. Mediasi terlebih dahulu & addendum' }
+        ]
+      }
+    };
+
+    function getTemplateFieldConfig(catKey, tpl) {
+      const id = (tpl && tpl.id) || '';
+      const mode = (tpl && tpl.mode) || '';
+      if (TEMPLATE_KEY_FIELDS[id]) return TEMPLATE_KEY_FIELDS[id];
+      if (id === 'dakwaan_sub' || id === 'dakwaan_alt') return TEMPLATE_KEY_FIELDS.dakwaan;
+      if (id === 'cerai_talak') return TEMPLATE_KEY_FIELDS.cerai_gugat;
+      if (id === 'agr_keberatan') return TEMPLATE_KEY_FIELDS.agr_blokir;
+      if (id === 'dispensasi') return TEMPLATE_KEY_FIELDS.itsbat;
+      if (mode === 'contract') return TEMPLATE_KEY_FIELDS._contract;
+      if (mode === 'opinion') return TEMPLATE_KEY_FIELDS._opinion;
+      if (mode === 'court_jawaban') return TEMPLATE_KEY_FIELDS._jawaban;
+      if (mode === 'notice' && id !== 'phi_bipartit' && id !== 'phi_tripartit' && id !== 'phi_phk') return TEMPLATE_KEY_FIELDS.somasi;
+      return CATEGORY_KEY_FIELDS[catKey] || CATEGORY_KEY_FIELDS.pn_perdata;
+    }
+
     function renderDynamicKeyPoints() {
       const catKey = document.getElementById('legalCat').value;
-      const cfg = CATEGORY_KEY_FIELDS[catKey] || CATEGORY_KEY_FIELDS.pn_perdata;
+      const cat = LEGAL_LIBRARY[catKey];
+      const tplId = document.getElementById('legalTpl') ? document.getElementById('legalTpl').value : '';
+      const tpl = cat && cat.templates ? (cat.templates.find(t => t.id === tplId) || cat.templates[0]) : null;
+      const cfg = getTemplateFieldConfig(catKey, tpl);
       const box = document.getElementById('dynamicKeyPoints');
+      const titleEl = document.getElementById('dynamicKeyPointsTitle');
+      const descEl = document.getElementById('dynamicKeyPointsDesc');
+      const factsWrap = document.getElementById('legFactsWrap');
+      const petWrap = document.getElementById('legPetitumWrap');
+      const factsLbl = document.getElementById('legFactsLabel');
+      const petLbl = document.getElementById('legPetitumLabel');
       if (!box) return;
-      box.innerHTML = cfg.fields.map(f => {
+
+      if (titleEl) {
+        titleEl.innerHTML = `<i data-lucide="list-checks" class="w-3.5 h-3.5 text-[#2f3e24]"></i> ${escapeHtml(cfg.title || 'Kolom Kelengkapan Dokumen (Sesuai Template Master)')}`;
+      }
+      if (descEl) {
+        descEl.textContent = cfg.desc || (tpl ? `Mengacu pada master "${tpl.ref}". Lengkapi poin di bawah sesuai kebutuhan dokumen ini.` : 'Lengkapi poin singkat di bawah sesuai dokumen yang dipilih.');
+      }
+      if (factsWrap) factsWrap.classList.toggle('hidden', !!cfg.hideFacts);
+      if (petWrap) petWrap.classList.toggle('hidden', !!cfg.hidePetitum);
+      if (factsLbl) factsLbl.textContent = cfg.factsLabel || 'Duduk Perkara / Kronologi / Pokok Kesepakatan (Posita):';
+      if (petLbl) petLbl.textContent = cfg.petitumLabel || 'Tuntutan / Petitum / Klausul Tambahan (1 poin per baris):';
+
+      const poaJump = (tpl && tpl.mode === 'poa')
+        ? `<div class="sm:col-span-2 rounded-xl bg-amber-50 border border-[#d4af37]/70 p-2.5 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[10.5px] font-bold text-[#1c2419]">📜 Dokumen ini adalah <strong>Surat Kuasa Khusus</strong> — gunakan panel khusus agar kolom Pemberi Kuasa, Advokat &amp; Tahapan Kuasa lebih lengkap.</span>
+            <button type="button" onclick="openMasterQuick('skk')" class="px-2.5 py-1 rounded-lg bg-[#27351e] text-[#f6e27a] text-[10px] font-bold shrink-0">Buka Mode SKK</button>
+          </div>`
+        : '';
+
+      const isPhiCalc = (catKey === 'phi' && (!TEMPLATE_KEY_FIELDS[tplId]));
+      box.innerHTML = poaJump + cfg.fields.map(f => {
         if (f.type === 'select') {
           return `<div class="sm:col-span-2">
             <label for="kp_${f.k}" class="block text-[10px] font-bold text-[#27351e] mb-0.5">${escapeHtml(f.label)}</label>
@@ -1523,13 +1759,14 @@
             </select>
           </div>`;
         }
-        const ev = catKey === 'phi' ? ' oninput="updatePhiCalcPreview()"' : '';
+        const ev = isPhiCalc ? ' oninput="updatePhiCalcPreview()"' : '';
         return `<div>
           <label for="kp_${f.k}" class="block text-[10px] font-bold text-[#27351e] mb-0.5">${escapeHtml(f.label)}</label>
           <input id="kp_${f.k}" type="text"${ev} placeholder="${escapeHtml(f.ph)}" class="w-full rounded-lg border border-[#c5cdb5] bg-white px-2.5 py-1.5 text-[11px] focus:outline-none focus:ring-2 focus:ring-[#435733]/40">
         </div>`;
-      }).join('') + (catKey === 'phi' ? `<div id="phiCalcSummary" class="sm:col-span-2 mt-1 rounded-xl bg-white border border-[#435733]/40 p-2.5"></div>` : '');
-      if (catKey === 'phi') updatePhiCalcPreview();
+      }).join('') + (isPhiCalc ? `<div id="phiCalcSummary" class="sm:col-span-2 mt-1 rounded-xl bg-white border border-[#435733]/40 p-2.5"></div>` : '');
+      if (isPhiCalc) updatePhiCalcPreview();
+      if (window.lucide) lucide.createIcons();
     }
 
     function kpVal(k) {
@@ -4444,7 +4681,7 @@ ${raw.slice(0, 14000)}`;
       a.download = 'PPT_doelPro_v5.html'; a.click();
     }
   </script>
-  <script src="firebase-config.js?v=15"></script>
-  <script src="doelpro-auth-gate.js?v=15"></script>
+  <script src="firebase-config.js?v=16"></script>
+  <script src="doelpro-auth-gate.js?v=16"></script>
 </body>
 </html>
