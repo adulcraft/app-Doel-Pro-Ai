@@ -198,8 +198,8 @@
             <button type="button" onclick="openMasterQuick('skk')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 border border-white/30 text-white text-[11px] font-bold transition">
               📜 Surat Kuasa Khusus
             </button>
-            <button type="button" onclick="openMasterQuick('somasi')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-500/25 hover:bg-amber-500/35 border border-[#f6e27a]/60 text-[#f6e27a] text-[11px] font-bold transition">
-              ⚠ Master Somasi
+            <button type="button" onclick="openMasterQuick('proses')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-500/25 hover:bg-amber-500/35 border border-[#f6e27a]/60 text-[#f6e27a] text-[11px] font-bold transition">
+              ⚖️ Proses Perkara
             </button>
             <button type="button" onclick="resetLegalForm()" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[11px] font-semibold transition">
               <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
@@ -299,23 +299,23 @@
 
           <div id="legalCatTplBottomGroup" class="space-y-3">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div>
-              <label for="legNumber" class="block text-[11px] font-semibold text-slate-600 mb-1">Nomor Surat / Perkara</label>
+            <div id="legNumberWrap">
+              <label id="legNumberLabel" for="legNumber" class="block text-[11px] font-semibold text-slate-600 mb-1">Nomor Surat / Perkara</label>
               <input id="legNumber" type="text" placeholder="Contoh: 042/PDT.G/2026/PN.Jkt.Sel" class="w-full rounded-xl border border-[#d6d3c4] px-2.5 py-1.5 text-xs">
             </div>
-            <div>
-              <label for="legCourt" class="block text-[11px] font-semibold text-slate-600 mb-1">Pengadilan / Instansi Tujuan</label>
+            <div id="legCourtWrap">
+              <label id="legCourtLabel" for="legCourt" class="block text-[11px] font-semibold text-slate-600 mb-1">Pengadilan / Instansi Tujuan</label>
               <input id="legCourt" type="text" placeholder="Contoh: Pengadilan Negeri Jakarta Selatan" class="w-full rounded-xl border border-[#d6d3c4] px-2.5 py-1.5 text-xs">
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div>
-              <label for="legSubject" class="block text-[11px] font-semibold text-slate-600 mb-1">Perihal / Objek Sengketa</label>
+            <div id="legSubjectWrap">
+              <label id="legSubjectLabel" for="legSubject" class="block text-[11px] font-semibold text-slate-600 mb-1">Perihal / Objek Sengketa</label>
               <input id="legSubject" type="text" placeholder="Contoh: Gugatan Perbuatan Melawan Hukum" class="w-full rounded-xl border border-[#d6d3c4] px-2.5 py-1.5 text-xs">
             </div>
-            <div>
-              <label for="legValue" class="block text-[11px] font-semibold text-slate-600 mb-1">Nilai Sengketa / Kontrak (Rp)</label>
+            <div id="legValueWrap">
+              <label id="legValueLabel" for="legValue" class="block text-[11px] font-semibold text-slate-600 mb-1">Nilai Sengketa / Kontrak (Rp)</label>
               <input id="legValue" type="number" step="100000" placeholder="0 (opsional)" class="w-full rounded-xl border border-[#d6d3c4] px-2.5 py-1.5 text-xs">
             </div>
           </div>
@@ -483,10 +483,13 @@
 
         <!-- C. Penambahan Perkara / Posita / Petitum / Alat Bukti -->
         <div id="legalCardMatter" class="bg-white rounded-2xl border border-[#d6d3c4] p-4 shadow-sm space-y-3">
-          <h2 class="text-xs sm:text-sm font-bold text-[#1c2419] flex items-center gap-2 border-b border-[#ecebe2] pb-2">
-            <i data-lucide="file-plus-2" class="w-4 h-4 text-[#2f3e24]"></i>
-            3. Penambahan Perkara, Tuntutan &amp; Alat Bukti
-          </h2>
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#ecebe2] pb-2">
+            <h2 class="text-xs sm:text-sm font-bold text-[#1c2419] flex items-center gap-2">
+              <i data-lucide="file-plus-2" class="w-4 h-4 text-[#2f3e24]"></i>
+              3. Penambahan Perkara, Tuntutan &amp; Alat Bukti
+            </h2>
+            <span id="legalMatterContextBadge" class="text-[9.5px] font-bold px-2 py-0.5 rounded-full bg-[#f4f6ef] border border-[#c5cdb5] text-[#27351e]">Menyesuaikan Kategori</span>
+          </div>
 
           <!-- Dynamic Poin Penting Builder (Otomatis Merangkai Kalimat Posita, Petitum & Pasal) -->
           <div class="rounded-xl bg-[#f4f6ef] border border-[#435733]/40 p-3 space-y-2">
@@ -2221,18 +2224,19 @@
         setSkkFocusMode(true);
         applySkkVariant(curV, true);
         showToast('Master Surat Kuasa Khusus Profesional (6 Contoh + Sumber Resmi) aktif!');
-      } else if (type === 'somasi') {
+      } else if (type === 'proses' || type === 'somasi') {
         setSkkFocusMode(false);
-        document.getElementById('legalCat').value = 'opinion_upaya';
-        onLegalCategoryChange(true);
-        document.getElementById('legalTpl').value = 'somasi';
+        if (type === 'somasi') {
+          document.getElementById('legalCat').value = 'opinion_upaya';
+          onLegalCategoryChange(true);
+          document.getElementById('legalTpl').value = 'somasi';
+        }
         onLegalTemplateChange();
-        document.getElementById('useKopSurat').checked = true;
-        document.getElementById('kopSuratFields').classList.remove('hidden');
-        document.getElementById('legSubject').value = 'Somasi I (Surat Teguran Hukum Resmi)';
         renderDynamicKeyPoints();
         generateLegalDoc(true);
-        showToast('Master Somasi & Kop Kantor Hukum aktif!');
+        const catCard = document.getElementById('legalCardCategory');
+        if (catCard) catCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        showToast('Mode Proses Perkara aktif — kolom menyesuaikan Kategori & Jenis Dokumen.');
       }
     }
 
@@ -2930,14 +2934,111 @@ ${currentText.slice(0, 12000)}`;
       if (!silent) { if (isSkkFocusMode) setSkkFocusMode(false); showToast(`Kategori beralih ke ${cat.name}`, 'info'); }
     }
 
+    function updateRelevantLegalFields(catKey, tpl) {
+      const cat = LEGAL_LIBRARY[catKey];
+      if (!cat || !tpl) return;
+      const numLbl = document.getElementById('legNumberLabel');
+      const numEl = document.getElementById('legNumber');
+      const courtWrap = document.getElementById('legCourtWrap');
+      const courtLbl = document.getElementById('legCourtLabel');
+      const courtEl = document.getElementById('legCourt');
+      const subLbl = document.getElementById('legSubjectLabel');
+      const subEl = document.getElementById('legSubject');
+      const valWrap = document.getElementById('legValueWrap');
+      const valLbl = document.getElementById('legValueLabel');
+      const badge = document.getElementById('legalMatterContextBadge');
+
+      // Reset visibility first
+      if (courtWrap) courtWrap.classList.remove('hidden');
+      if (valWrap) valWrap.classList.remove('hidden');
+
+      const tName = (tpl.name || '').replace(/^\d+\.\s*/, '');
+      const tId = (tpl.id || '').toLowerCase();
+      const isContract = tpl.mode === 'contract' || tId.includes('perjanjian') || tId.includes('mou') || tId.includes('pks') || tId.includes('kontrak');
+      const isSomasi = tpl.mode === 'notice' || tId.includes('somasi') || tId.includes('teguran');
+
+      if (isContract) {
+        if (numLbl) numLbl.textContent = 'Nomor Perjanjian / Akta';
+        if (numEl) numEl.placeholder = 'Contoh: 012/PKS/2027';
+        if (courtWrap) courtWrap.classList.add('hidden');
+        if (subLbl) subLbl.textContent = 'Judul / Objek Perjanjian';
+        if (subEl) subEl.placeholder = tName || 'Contoh: Perjanjian Kerja Sama';
+        if (valLbl) valLbl.textContent = 'Nilai Kontrak / Transaksi (Rp)';
+      } else if (isSomasi) {
+        if (numLbl) numLbl.textContent = 'Nomor Surat Somasi';
+        if (numEl) numEl.placeholder = 'Contoh: 015/SOM-I/2027';
+        if (courtLbl) courtLbl.textContent = 'Tujuan / Pihak yang Disomasi';
+        if (courtEl) courtEl.placeholder = 'Contoh: Direktur PT Maju Jaya';
+        if (subLbl) subLbl.textContent = 'Perihal Somasi / Teguran';
+        if (subEl) subEl.placeholder = tName || 'Somasi I (Surat Teguran Hukum Resmi)';
+        if (valLbl) valLbl.textContent = 'Nilai Tagihan / Kewajiban (Rp)';
+      } else if (catKey === 'pn_pidana') {
+        if (numLbl) numLbl.textContent = 'Nomor LP / Reg. Perkara';
+        if (numEl) numEl.placeholder = 'Contoh: 215/Pid.B/2027/PN...';
+        if (courtLbl) courtLbl.textContent = 'Pengadilan / Penyidik Tujuan';
+        if (courtEl) courtEl.placeholder = 'Contoh: Pengadilan Negeri Tangerang / Polda Metro Jaya';
+        if (subLbl) subLbl.textContent = 'Dugaan Tindak Pidana / Pasal';
+        if (subEl) subEl.placeholder = tName || 'Contoh: Pasal 378 jo. 372 KUHP';
+        if (valWrap) valWrap.classList.add('hidden');
+      } else if (catKey === 'ptun') {
+        if (numLbl) numLbl.textContent = 'Nomor Perkara / SK KTUN';
+        if (numEl) numEl.placeholder = 'Contoh: SK No. 123/2027';
+        if (courtLbl) courtLbl.textContent = 'Pengadilan TUN / Pejabat Tujuan';
+        if (courtEl) courtEl.placeholder = 'Contoh: Pengadilan Tata Usaha Negara Serang';
+        if (subLbl) subLbl.textContent = 'Objek Sengketa KTUN';
+        if (subEl) subEl.placeholder = tName || 'Contoh: Pembatalan SK / Izin';
+        if (valWrap) valWrap.classList.add('hidden');
+      } else if (catKey === 'pa') {
+        if (numLbl) numLbl.textContent = 'Nomor Perkara / Surat';
+        if (numEl) numEl.placeholder = 'Contoh: 456/Pdt.G/2027/PA...';
+        if (courtLbl) courtLbl.textContent = 'Pengadilan Agama Tujuan';
+        if (courtEl) courtEl.placeholder = 'Contoh: Pengadilan Agama Tangerang';
+        if (subLbl) subLbl.textContent = 'Jenis Perkara (Cerai / Waris / Harta)';
+        if (subEl) subEl.placeholder = tName || 'Contoh: Cerai Gugat';
+        if (valLbl) valLbl.textContent = 'Nilai Harta / Nafkah (Rp — Opsional)';
+      } else if (catKey === 'phi') {
+        if (numLbl) numLbl.textContent = 'Nomor Surat / Perkara PHI';
+        if (numEl) numEl.placeholder = 'Contoh: 012/Pdt.Sus-PHI/2027/PN...';
+        if (courtLbl) courtLbl.textContent = 'Disnaker / Pengadilan HI Tujuan';
+        if (courtEl) courtEl.placeholder = 'Contoh: Disnaker Kab. Tangerang / PHI pada PN Serang';
+        if (subLbl) subLbl.textContent = 'Jenis Perselisihan (PHK / Hak / Upah)';
+        if (subEl) subEl.placeholder = tName || 'Contoh: Perselisihan PHK & Hak Normatif';
+        if (valLbl) valLbl.textContent = 'Nilai Hak Normatif / Pesangon (Rp)';
+      } else if (catKey === 'opinion_upaya') {
+        if (numLbl) numLbl.textContent = 'Nomor Perkara Tingkat Sebelumnya';
+        if (numEl) numEl.placeholder = 'Contoh: Putusan No. 123/Pdt.G/2026/PN...';
+        if (courtLbl) courtLbl.textContent = 'Pengadilan Tinggi / MA / Instansi Tujuan';
+        if (courtEl) courtEl.placeholder = 'Contoh: Pengadilan Tinggi Banten / Mahkamah Agung RI';
+        if (subLbl) subLbl.textContent = 'Perihal / Upaya Hukum';
+        if (subEl) subEl.placeholder = tName || 'Contoh: Memori Banding / Kasasi';
+        if (valLbl) valLbl.textContent = 'Nilai Sengketa (Rp — Opsional)';
+      } else {
+        if (numLbl) numLbl.textContent = 'Nomor Surat / Perkara';
+        if (numEl) numEl.placeholder = 'Contoh: 042/PDT.G/2027/PN...';
+        if (courtLbl) courtLbl.textContent = 'Pengadilan Negeri Tujuan';
+        if (courtEl) courtEl.placeholder = 'Contoh: Pengadilan Negeri Tangerang';
+        if (subLbl) subLbl.textContent = 'Perihal / Objek Sengketa';
+        if (subEl) subEl.placeholder = tName || 'Contoh: Gugatan Perbuatan Melawan Hukum';
+        if (valLbl) valLbl.textContent = 'Nilai Sengketa / Kerugian (Rp)';
+      }
+
+      if (badge) {
+        const shortCat = (cat.name || '').split('—')[0].trim();
+        badge.textContent = `Sesuai: ${shortCat} · ${tName.slice(0, 28)}${tName.length > 28 ? '…' : ''}`;
+      }
+    }
+
     function onLegalTemplateChange() {
-      const cat = LEGAL_LIBRARY[document.getElementById('legalCat').value];
+      const catKey = document.getElementById('legalCat').value;
+      const cat = LEGAL_LIBRARY[catKey];
       const tplId = document.getElementById('legalTpl').value;
       const tpl = cat.templates.find(t => t.id === tplId) || cat.templates[0];
       document.getElementById('tplBasisBadge').textContent = 'Dasar: ' + tpl.basis;
       document.getElementById('tplDriveRef').textContent = tpl.ref;
       document.getElementById('tplAnatomyDesc').textContent = 'Anatomi: ' + tpl.anatomy;
       document.getElementById('legSubject').placeholder = tpl.name.replace(/^\d+\.\s*/, '');
+      updateRelevantLegalFields(catKey, tpl);
+      renderDynamicKeyPoints();
     }
 
     function toggleCounselFields() {
@@ -4343,7 +4444,7 @@ ${raw.slice(0, 14000)}`;
       a.download = 'PPT_doelPro_v5.html'; a.click();
     }
   </script>
-  <script src="firebase-config.js?v=14"></script>
-  <script src="doelpro-auth-gate.js?v=14"></script>
+  <script src="firebase-config.js?v=15"></script>
+  <script src="doelpro-auth-gate.js?v=15"></script>
 </body>
 </html>
