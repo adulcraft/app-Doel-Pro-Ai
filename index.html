@@ -299,13 +299,27 @@
                 <input id="kopTagline" type="text" placeholder="Sub-judul (Advokat & Konsultan Hukum)" class="w-full rounded-lg border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-[11px]">
               </div>
               <input id="kopAddr" type="text" placeholder="Alamat lengkap kantor hukum..." class="w-full rounded-lg border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-[11px]">
+              <input id="kopContact" type="text" placeholder="Telp / Email / Website" class="w-full rounded-lg border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-[11px]">
               <div class="grid grid-cols-2 gap-1.5 items-center">
-                <input id="kopContact" type="text" placeholder="Telp / Email / Website" class="w-full rounded-lg border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-[11px]">
-                <label class="cursor-pointer text-center px-2 py-1.5 rounded-lg bg-white border border-dashed border-[#435733] text-[10px] font-bold text-[#27351e] hover:bg-[#ecebe2]">
-                  <span id="kopLogoLabel">Upload Logo Kop</span>
-                  <input type="file" accept="image/*" class="hidden" onchange="handleKopLogo(this)">
-                </label>
+                <div class="flex items-center gap-1">
+                  <label class="flex-1 cursor-pointer text-center px-2 py-1.5 rounded-lg bg-white border border-dashed border-[#435733] text-[10px] font-bold text-[#27351e] hover:bg-[#ecebe2]">
+                    <span id="kopLogoLabel">Logo Kiri</span>
+                    <input type="file" accept="image/*" class="hidden" onchange="handleKopLogo(this)">
+                  </label>
+                  <button type="button" id="kopLogoLeftClear" onclick="clearKopLogo('left')" class="hidden px-1.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-[10px] font-bold" title="Hapus Logo Kiri">✕</button>
+                </div>
+                <div class="flex items-center gap-1">
+                  <label class="flex-1 cursor-pointer text-center px-2 py-1.5 rounded-lg bg-white border border-dashed border-[#435733] text-[10px] font-bold text-[#27351e] hover:bg-[#ecebe2]">
+                    <span id="kopLogoRightLabel">Logo Kanan</span>
+                    <input type="file" accept="image/*" class="hidden" onchange="handleKopLogoRight(this)">
+                  </label>
+                  <button type="button" id="kopLogoRightClear" onclick="clearKopLogo('right')" class="hidden px-1.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-[10px] font-bold" title="Hapus Logo Kanan">✕</button>
+                </div>
               </div>
+              <details class="rounded-lg bg-white border border-[#d6d3c4] px-2.5 py-1.5">
+                <summary class="cursor-pointer text-[10px] font-bold text-[#27351e]">Atur Font, Ukuran &amp; Spasi Tiap Baris Kop</summary>
+                <div id="kopFieldStylesLegal" class="pt-2 space-y-1.5"></div>
+              </details>
               <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                 <span class="text-[10px] font-bold text-[#27351e]">Perataan Teks Header Kop:</span>
                 <div class="flex items-center gap-1">
@@ -784,13 +798,27 @@
                 <input id="genKopTagline" type="text" oninput="syncKopFromGeneral()" placeholder="Sub-judul / Unit Kerja / Bidang" class="w-full rounded-lg border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-[11px]">
               </div>
               <input id="genKopAddr" type="text" oninput="syncKopFromGeneral()" placeholder="Alamat lengkap instansi / kantor..." class="w-full rounded-lg border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-[11px]">
+              <input id="genKopContact" type="text" oninput="syncKopFromGeneral()" placeholder="Telp / Email / Website" class="w-full rounded-lg border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-[11px]">
               <div class="grid grid-cols-2 gap-1.5 items-center">
-                <input id="genKopContact" type="text" oninput="syncKopFromGeneral()" placeholder="Telp / Email / Website" class="w-full rounded-lg border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-[11px]">
-                <label class="cursor-pointer text-center px-2 py-1.5 rounded-lg bg-white border border-dashed border-[#435733] text-[10px] font-bold text-[#27351e] hover:bg-[#ecebe2]">
-                  <span id="genKopLogoLabel">Upload Logo Kop</span>
-                  <input type="file" accept="image/*" class="hidden" onchange="handleKopLogo(this)">
-                </label>
+                <div class="flex items-center gap-1">
+                  <label class="flex-1 cursor-pointer text-center px-2 py-1.5 rounded-lg bg-white border border-dashed border-[#435733] text-[10px] font-bold text-[#27351e] hover:bg-[#ecebe2]">
+                    <span id="genKopLogoLabel">Logo Kiri</span>
+                    <input type="file" accept="image/*" class="hidden" onchange="handleKopLogo(this)">
+                  </label>
+                  <button type="button" id="genKopLogoLeftClear" onclick="clearKopLogo('left')" class="hidden px-1.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-[10px] font-bold" title="Hapus Logo Kiri">✕</button>
+                </div>
+                <div class="flex items-center gap-1">
+                  <label class="flex-1 cursor-pointer text-center px-2 py-1.5 rounded-lg bg-white border border-dashed border-[#435733] text-[10px] font-bold text-[#27351e] hover:bg-[#ecebe2]">
+                    <span id="genKopLogoRightLabel">Logo Kanan</span>
+                    <input type="file" accept="image/*" class="hidden" onchange="handleKopLogoRight(this)">
+                  </label>
+                  <button type="button" id="genKopLogoRightClear" onclick="clearKopLogo('right')" class="hidden px-1.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-[10px] font-bold" title="Hapus Logo Kanan">✕</button>
+                </div>
               </div>
+              <details class="rounded-lg bg-white border border-[#d6d3c4] px-2.5 py-1.5">
+                <summary class="cursor-pointer text-[10px] font-bold text-[#27351e]">Atur Font, Ukuran &amp; Spasi Tiap Baris Kop</summary>
+                <div id="kopFieldStylesGeneral" class="pt-2 space-y-1.5"></div>
+              </details>
               <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                 <span class="text-[10px] font-bold text-[#27351e]">Perataan Teks Header Kop:</span>
                 <div class="flex items-center gap-1">
@@ -2202,34 +2230,96 @@
 
     const KOP_STANDBY_KEY = 'doelpro_kop_standby_v1';
 
+    let kopLogoRightDataUrl = '';
+    const KOP_FONT_OPTIONS = [
+      ["'Times New Roman', Times, serif", 'Times New Roman'],
+      ['Arial, sans-serif', 'Arial'],
+      ['Calibri, Arial, sans-serif', 'Calibri'],
+      ['Georgia, serif', 'Georgia'],
+      ['Garamond, serif', 'Garamond']
+    ];
+    const KOP_SIZE_OPTIONS = ['8', '9', '9.5', '10', '11', '12', '13', '14', '15', '16', '18', '20', '22'];
+    const KOP_SPACE_OPTIONS = ['1.0', '1.1', '1.15', '1.2', '1.25', '1.3', '1.5', '1.8', '2.0'];
+    const KOP_FIELD_META = [
+      ['name', 'Nama Instansi / Kantor'],
+      ['tag', 'Sub-judul / Unit Kerja'],
+      ['addr', 'Alamat Lengkap'],
+      ['contact', 'Telp / Email / Web']
+    ];
+    const defaultKopFieldStyles = () => ({
+      name: { font: "'Times New Roman', Times, serif", size: '15', spacing: '1.2' },
+      tag: { font: "'Times New Roman', Times, serif", size: '12', spacing: '1.2' },
+      addr: { font: "'Times New Roman', Times, serif", size: '10', spacing: '1.25' },
+      contact: { font: "'Times New Roman', Times, serif", size: '9.5', spacing: '1.2' }
+    });
+    let kopFieldStyles = defaultKopFieldStyles();
+
+    function updateKopLogoUi() {
+      const hasL = !!kopLogoDataUrl;
+      const hasR = !!kopLogoRightDataUrl;
+      ['kopLogoLabel', 'genKopLogoLabel'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = hasL ? '✓ Logo Kiri' : 'Logo Kiri';
+      });
+      ['kopLogoRightLabel', 'genKopLogoRightLabel'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = hasR ? '✓ Logo Kanan' : 'Logo Kanan';
+      });
+      ['kopLogoLeftClear', 'genKopLogoLeftClear'].forEach(id => document.getElementById(id)?.classList.toggle('hidden', !hasL));
+      ['kopLogoRightClear', 'genKopLogoRightClear'].forEach(id => document.getElementById(id)?.classList.toggle('hidden', !hasR));
+    }
+
+    function renderKopStyleControls() {
+      const htmlStr = KOP_FIELD_META.map(([k, lbl]) => {
+        const st = kopFieldStyles[k] || defaultKopFieldStyles()[k];
+        const fOpts = KOP_FONT_OPTIONS.map(([v, n]) => `<option value="${v.replace(/"/g, '&quot;')}" ${st.font === v ? 'selected' : ''}>${n}</option>`).join('');
+        const sOpts = KOP_SIZE_OPTIONS.map(sz => `<option value="${sz}" ${String(st.size) === sz ? 'selected' : ''}>${sz} pt</option>`).join('');
+        const lOpts = KOP_SPACE_OPTIONS.map(sp => `<option value="${sp}" ${String(st.spacing) === sp ? 'selected' : ''}>${sp}</option>`).join('');
+        return `<div class="space-y-1 border-b border-slate-100 pb-1.5 last:border-b-0 last:pb-0">
+          <div class="text-[9.5px] font-bold text-slate-600">${lbl}</div>
+          <div class="grid grid-cols-3 gap-1">
+            <select onchange="setKopFieldStyle('${k}','font',this.value)" class="rounded border border-[#d6d3c4] bg-[#f8f7f2] px-1.5 py-1 text-[10px]">${fOpts}</select>
+            <select onchange="setKopFieldStyle('${k}','size',this.value)" class="rounded border border-[#d6d3c4] bg-[#f8f7f2] px-1.5 py-1 text-[10px]">${sOpts}</select>
+            <select onchange="setKopFieldStyle('${k}','spacing',this.value)" class="rounded border border-[#d6d3c4] bg-[#f8f7f2] px-1.5 py-1 text-[10px]">${lOpts}</select>
+          </div>
+        </div>`;
+      }).join('');
+      ['kopFieldStylesLegal', 'kopFieldStylesGeneral'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = htmlStr;
+      });
+    }
+
+    function setKopFieldStyle(field, prop, val) {
+      if (!kopFieldStyles[field]) kopFieldStyles[field] = defaultKopFieldStyles()[field];
+      kopFieldStyles[field][prop] = val;
+      renderKopStyleControls();
+      saveKopStandbyIfOn();
+      generateLegalDoc(true);
+    }
+
     function saveKopStandbyIfOn() {
       const sbEl = document.getElementById('kopStandby');
       if (!sbEl || !sbEl.checked) return;
+      const base = {
+        standby: true,
+        useKopSurat: document.getElementById('useKopSurat').checked,
+        kopName: document.getElementById('kopName').value,
+        kopTagline: document.getElementById('kopTagline').value,
+        kopAddr: document.getElementById('kopAddr').value,
+        kopContact: document.getElementById('kopContact').value,
+        kopAlignMode: kopAlignMode || 'left',
+        kopFieldStyles
+      };
       try {
-        const data = {
-          standby: true,
-          useKopSurat: document.getElementById('useKopSurat').checked,
-          kopName: document.getElementById('kopName').value,
-          kopTagline: document.getElementById('kopTagline').value,
-          kopAddr: document.getElementById('kopAddr').value,
-          kopContact: document.getElementById('kopContact').value,
-          kopAlignMode: kopAlignMode || 'left',
-          kopLogoDataUrl: kopLogoDataUrl || ''
-        };
-        localStorage.setItem(KOP_STANDBY_KEY, JSON.stringify(data));
+        localStorage.setItem(KOP_STANDBY_KEY, JSON.stringify({
+          ...base,
+          kopLogoDataUrl: kopLogoDataUrl || '',
+          kopLogoRightDataUrl: kopLogoRightDataUrl || ''
+        }));
       } catch (e) {
         try {
-          const dataNoLogo = {
-            standby: true,
-            useKopSurat: document.getElementById('useKopSurat').checked,
-            kopName: document.getElementById('kopName').value,
-            kopTagline: document.getElementById('kopTagline').value,
-            kopAddr: document.getElementById('kopAddr').value,
-            kopContact: document.getElementById('kopContact').value,
-            kopAlignMode: kopAlignMode || 'left',
-            kopLogoDataUrl: ''
-          };
-          localStorage.setItem(KOP_STANDBY_KEY, JSON.stringify(dataNoLogo));
+          localStorage.setItem(KOP_STANDBY_KEY, JSON.stringify({ ...base, kopLogoDataUrl: '', kopLogoRightDataUrl: '' }));
         } catch (_) {}
       }
     }
@@ -2237,6 +2327,8 @@
     function updateKopStandbyBadge(on) {
       const b = document.getElementById('kopStandbyBadge');
       if (b) b.classList.toggle('hidden', !on);
+      const gb = document.getElementById('genKopStandbyBadge');
+      if (gb) gb.classList.toggle('hidden', !on);
     }
 
     function toggleKopStandby() {
@@ -2254,9 +2346,9 @@
     function loadKopStandby() {
       try {
         const raw = localStorage.getItem(KOP_STANDBY_KEY);
-        if (!raw) return;
+        if (!raw) { renderKopStyleControls(); updateKopLogoUi(); return; }
         const d = JSON.parse(raw);
-        if (!d || !d.standby) return;
+        if (!d || !d.standby) { renderKopStyleControls(); updateKopLogoUi(); return; }
         document.getElementById('kopStandby').checked = true;
         updateKopStandbyBadge(true);
         document.getElementById('useKopSurat').checked = d.useKopSurat !== false;
@@ -2265,11 +2357,9 @@
         if (typeof d.kopTagline === 'string') document.getElementById('kopTagline').value = d.kopTagline;
         if (typeof d.kopAddr === 'string') document.getElementById('kopAddr').value = d.kopAddr;
         if (typeof d.kopContact === 'string') document.getElementById('kopContact').value = d.kopContact;
-        if (d.kopLogoDataUrl) {
-          kopLogoDataUrl = d.kopLogoDataUrl;
-          const lbl = document.getElementById('kopLogoLabel');
-          if (lbl) lbl.textContent = '✓ Logo Terpasang'; const _gl = document.getElementById('genKopLogoLabel'); if (_gl) _gl.textContent = '✓ Logo Terpasang';
-        }
+        if (d.kopLogoDataUrl) kopLogoDataUrl = d.kopLogoDataUrl;
+        if (d.kopLogoRightDataUrl) kopLogoRightDataUrl = d.kopLogoRightDataUrl;
+        if (d.kopFieldStyles) kopFieldStyles = Object.assign(defaultKopFieldStyles(), d.kopFieldStyles);
         if (d.kopAlignMode) {
           kopAlignMode = d.kopAlignMode;
           document.querySelectorAll('.kop-align-btn').forEach(btn => {
@@ -2278,6 +2368,8 @@
           });
         }
       } catch (_) {}
+      renderKopStyleControls();
+      updateKopLogoUi();
     }
 
     function toggleKopSurat() {
@@ -2293,11 +2385,32 @@
       const reader = new FileReader();
       reader.onload = () => {
         kopLogoDataUrl = reader.result;
-        document.getElementById('kopLogoLabel').textContent = '✓ Logo Terpasang'; const _gl = document.getElementById('genKopLogoLabel'); if (_gl) _gl.textContent = '✓ Logo Terpasang';
+        updateKopLogoUi();
         saveKopStandbyIfOn();
         generateLegalDoc(true);
       };
       reader.readAsDataURL(f);
+    }
+
+    function handleKopLogoRight(inputEl) {
+      const f = inputEl.files && inputEl.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        kopLogoRightDataUrl = reader.result;
+        updateKopLogoUi();
+        saveKopStandbyIfOn();
+        generateLegalDoc(true);
+      };
+      reader.readAsDataURL(f);
+    }
+
+    function clearKopLogo(side) {
+      if (side === 'right') kopLogoRightDataUrl = '';
+      else kopLogoDataUrl = '';
+      updateKopLogoUi();
+      saveKopStandbyIfOn();
+      generateLegalDoc(true);
     }
 
     let kopAlignMode = 'left';
@@ -2312,6 +2425,31 @@
       generateLegalDoc(true);
     }
 
+    function buildKopTableHtml({ name, tag, addr, contact }) {
+      const st = kopFieldStyles || defaultKopFieldStyles();
+      const sName = st.name || { font: "'Times New Roman', Times, serif", size: '15', spacing: '1.2' };
+      const sTag = st.tag || { font: "'Times New Roman', Times, serif", size: '12', spacing: '1.2' };
+      const sAddr = st.addr || { font: "'Times New Roman', Times, serif", size: '10', spacing: '1.25' };
+      const sContact = st.contact || { font: "'Times New Roman', Times, serif", size: '9.5', spacing: '1.2' };
+      const logoLeft = kopLogoDataUrl ? `<td style="width:86px;padding:0 10px 0 0;text-align:left;vertical-align:middle;"><img src="${kopLogoDataUrl}" style="width:74px;height:74px;object-fit:contain;display:block;margin:0 auto 0 0;"></td>` : '';
+      const logoRight = kopLogoRightDataUrl ? `<td style="width:86px;padding:0 0 0 10px;text-align:right;vertical-align:middle;"><img src="${kopLogoRightDataUrl}" style="width:74px;height:74px;object-fit:contain;display:block;margin:0 0 0 auto;"></td>` : '';
+      return `
+        <div class="kop-header-wrap" style="border-bottom:3px double #182214;padding-bottom:10px;margin-bottom:12px;">
+          <table class="no-border kop-table" style="margin:0;width:100%;border-collapse:collapse;">
+            <tr>
+              ${logoLeft}
+              <td style="text-align:${kopAlignMode};vertical-align:middle;">
+                <div style="font-family:${sName.font};font-size:${sName.size}pt;line-height:${sName.spacing};font-weight:800;letter-spacing:0.04em;color:#182214;text-align:${kopAlignMode};">${escapeHtml(name.toUpperCase())}</div>
+                ${tag ? `<div style="font-family:${sTag.font};font-size:${sTag.size}pt;line-height:${sTag.spacing};font-weight:600;color:#1e293b;text-align:${kopAlignMode};">${escapeHtml(tag)}</div>` : ''}
+                ${addr ? `<div style="font-family:${sAddr.font};font-size:${sAddr.size}pt;line-height:${sAddr.spacing};color:#334155;text-align:${kopAlignMode};">${escapeHtml(addr)}</div>` : ''}
+                ${contact ? `<div style="font-family:${sContact.font};font-size:${sContact.size}pt;line-height:${sContact.spacing};color:#475569;text-align:${kopAlignMode};">${escapeHtml(contact)}</div>` : ''}
+              </td>
+              ${logoRight}
+            </tr>
+          </table>
+        </div>`;
+    }
+
     function renderKopSuratHtml() {
       if (!document.getElementById('useKopSurat').checked) return '';
       const isBlank = document.getElementById('useBlangkoMode').checked;
@@ -2319,21 +2457,7 @@
       const tag = document.getElementById('kopTagline').value.trim() || (isBlank ? 'Advokat · Mediator · Konsultan Hukum' : 'Advokat & Konsultan Hukum');
       const addr = document.getElementById('kopAddr').value.trim() || (isBlank ? 'Alamat Kantor: ................................................................' : '');
       const contact = document.getElementById('kopContact').value.trim() || (isBlank ? 'Telp: ....................  |  Email: ....................' : '');
-      const logoImg = kopLogoDataUrl ? `<td style="width:92px;padding:0 14px 0 0;text-align:left;vertical-align:middle;"><div style="width:78px;height:78px;display:flex;align-items:center;justify-content:center;border-radius:9999px;overflow:hidden;background:#ffffff;border:1px solid #d6d3c4;"><img src="${kopLogoDataUrl}" style="width:76px;height:76px;object-fit:contain;display:block;"></div></td>` : '';
-      return `
-        <div class="kop-header-wrap" style="border-bottom:3px double #182214;padding-bottom:10px;margin-bottom:12px;">
-          <table class="no-border kop-table" style="margin:0;width:100%;border-collapse:collapse;">
-            <tr>
-              ${logoImg}
-              <td style="text-align:${kopAlignMode};vertical-align:middle;line-height:1.35;">
-                <div style="font-size:1.18em;font-weight:800;letter-spacing:0.05em;color:#182214;text-align:${kopAlignMode};">${escapeHtml(name.toUpperCase())}</div>
-                <div style="font-size:0.86em;font-weight:600;color:#435733;">${escapeHtml(tag)}</div>
-                ${addr ? `<div style="font-size:0.78em;color:#334155;">${escapeHtml(addr)}</div>` : ''}
-                ${contact ? `<div style="font-size:0.76em;color:#475569;">${escapeHtml(contact)}</div>` : ''}
-              </td>
-            </tr>
-          </table>
-        </div>`;
+      return buildKopTableHtml({ name, tag, addr, contact });
     }
 
     const SKK_CASE_FIELDS = {
@@ -5494,10 +5618,8 @@ Instruksi tambahan: Integrasikan klausul, tanggal, nominal, nomor akta/perjanjia
       document.getElementById('genKopSuratFields')?.classList.toggle('hidden', !on);
       const st = document.getElementById('genKopStandby')?.checked;
       document.getElementById('genKopStandbyBadge')?.classList.toggle('hidden', !st);
-      if (kopLogoDataUrl) {
-        const gl = document.getElementById('genKopLogoLabel');
-        if (gl) gl.textContent = '✓ Logo Terpasang';
-      }
+      updateKopLogoUi();
+      renderKopStyleControls();
     }
 
     function toggleGenKopSurat() {
@@ -5537,21 +5659,7 @@ Instruksi tambahan: Integrasikan klausul, tanggal, nominal, nomor akta/perjanjia
       const tag = (document.getElementById('genKopTagline')?.value || '').trim() || (isBlank ? 'Sub-judul / Unit Kerja / Bidang' : '');
       const addr = (document.getElementById('genKopAddr')?.value || '').trim() || (isBlank ? 'Alamat: ................................................................' : '');
       const contact = (document.getElementById('genKopContact')?.value || '').trim() || (isBlank ? 'Telp: ....................  |  Email: ....................' : '');
-      const logoImg = kopLogoDataUrl ? `<td style="width:92px;padding:0 14px 0 0;text-align:left;vertical-align:middle;"><div style="width:78px;height:78px;display:flex;align-items:center;justify-content:center;border-radius:9999px;overflow:hidden;background:#ffffff;border:1px solid #d6d3c4;"><img src="${kopLogoDataUrl}" style="width:76px;height:76px;object-fit:contain;display:block;"></div></td>` : '';
-      return `
-        <div class="kop-header-wrap" style="border-bottom:3px double #182214;padding-bottom:10px;margin-bottom:12px;">
-          <table class="no-border kop-table" style="margin:0;width:100%;border-collapse:collapse;">
-            <tr>
-              ${logoImg}
-              <td style="text-align:${kopAlignMode};vertical-align:middle;line-height:1.35;">
-                <div style="font-size:1.18em;font-weight:800;letter-spacing:0.05em;color:#182214;text-align:${kopAlignMode};">${escapeHtml(name.toUpperCase())}</div>
-                ${tag ? `<div style="font-size:0.86em;font-weight:600;color:#435733;">${escapeHtml(tag)}</div>` : ''}
-                ${addr ? `<div style="font-size:0.78em;color:#334155;">${escapeHtml(addr)}</div>` : ''}
-                ${contact ? `<div style="font-size:0.76em;color:#475569;">${escapeHtml(contact)}</div>` : ''}
-              </td>
-            </tr>
-          </table>
-        </div>`;
+      return buildKopTableHtml({ name, tag, addr, contact });
     }
 
     async function processDocument() {
@@ -6225,7 +6333,7 @@ ${raw.slice(0, 14000)}`;
       a.download = 'PPT_doelPro_v5.html'; a.click();
     }
   </script>
-  <script src="firebase-config.js?v=26"></script>
-  <script src="doelpro-auth-gate.js?v=26"></script>
+  <script src="firebase-config.js?v=27"></script>
+  <script src="doelpro-auth-gate.js?v=27"></script>
 </body>
 </html>
