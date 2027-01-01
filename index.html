@@ -3270,6 +3270,8 @@ ${currentText.slice(0, 12000)}`;
             return;
           }
 
+          const hasTh = tbl.querySelector('th') !== null;
+          const maxCols = Math.max(...rows.map(r => r.querySelectorAll('th, td').length), 1);
           const rawTblTxt = (tbl.innerText || tbl.textContent || '').toLowerCase();
           const looksLikeSigTable = !tblCls.includes('kop-table') && rows.length <= 5 && maxCols <= 3 && /pimpinan rapat|notulis|saksi|mengetahui|hormat kami|pihak pertama|pihak kedua|yang menyatakan|bakal calon|\(\.{4,}\)/i.test(rawTblTxt) && !/\bdaftar hadir\b/i.test(rawTblTxt);
           const isExplicitNoBorder = tblCls.includes('no-border') || tblCls.includes('sig-table') || tblCls.includes('sig-grid') || looksLikeSigTable;
@@ -3277,8 +3279,6 @@ ${currentText.slice(0, 12000)}`;
             const estH = rows.length * 14 + 22;
             ensureSpace(Math.min(70, estH));
           }
-          const hasTh = tbl.querySelector('th') !== null;
-          const maxCols = Math.max(...rows.map(r => r.querySelectorAll('th, td').length), 1);
 
           // Check 3-column or 4-column colon key-value table (ALWAYS borderless!)
           const isColon3 = !hasTh && maxCols === 3 && rows.some(r => {
@@ -6355,7 +6355,7 @@ ${raw.slice(0, 14000)}`;
       a.download = 'PPT_doelPro_v5.html'; a.click();
     }
   </script>
-  <script src="firebase-config.js?v=28"></script>
-  <script src="doelpro-auth-gate.js?v=28"></script>
+  <script src="firebase-config.js?v=29"></script>
+  <script src="doelpro-auth-gate.js?v=29"></script>
 </body>
 </html>
