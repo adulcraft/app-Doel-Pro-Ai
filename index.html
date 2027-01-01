@@ -150,6 +150,11 @@
           <span class="hidden sm:inline">Dokumen Umum</span>
           <span class="sm:hidden">Umum</span>
         </button>
+        <button id="tabBtnBundle" onclick="switchTab('bundle')" class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-[#e6e9da] hover:text-white flex items-center gap-1 transition">
+          <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Gabung &amp; Arsip</span>
+          <span class="sm:hidden">Arsip</span>
+        </button>
         <button id="tabBtnProposal" onclick="switchTab('proposal')" class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-[#e6e9da] hover:text-white flex items-center gap-1 transition">
           <i data-lucide="briefcase" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">Proposal &amp; RAB</span>
@@ -738,15 +743,28 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
               <label for="genCat" class="block text-[11px] font-semibold text-slate-600 mb-1">Kategori Dokumen Umum</label>
-              <select id="genCat" onchange="onGenCatChange()" class="w-full rounded-xl border border-[#d6d3c4] bg-[#f8f7f2] px-2.5 py-2 text-xs font-medium"></select>
+              <select id="genCat" onchange="onGenCatChange()" class="w-full rounded-xl border border-[#d6d3c4] bg-[#f8f7f2] px-2.5 py-2 text-xs font-medium">
+                <option value="berita_acara">Berita Acara (BA)</option>
+                <option value="surat_resmi">Surat Resmi &amp; Korespondensi (SR)</option>
+                <option value="pernyataan_kuasa">Surat Pernyataan &amp; Kuasa Umum (SP)</option>
+                <option value="keterangan">Surat Keterangan &amp; Rekomendasi (SK)</option>
+                <option value="sdm_org">Administrasi SDM &amp; Organisasi (SDM)</option>
+                <option value="publikasi">Makalah, Laporan &amp; Publikasi (ML)</option>
+              </select>
             </div>
             <div>
               <label for="genTpl" class="block text-[11px] font-semibold text-slate-600 mb-1">Jenis Dokumen Umum</label>
-              <select id="genTpl" onchange="onGenTplChange()" class="w-full rounded-xl border border-[#d6d3c4] bg-[#f8f7f2] px-2.5 py-2 text-xs font-medium"></select>
+              <select id="genTpl" onchange="onGenTplChange()" class="w-full rounded-xl border border-[#d6d3c4] bg-[#f8f7f2] px-2.5 py-2 text-xs font-medium">
+                <option value="ba_rapat">1. Berita Acara Rapat / Musyawarah</option>
+                <option value="ba_serah_terima">2. Berita Acara Serah Terima (BAST)</option>
+                <option value="ba_pemeriksaan">3. Berita Acara Pemeriksaan / Verifikasi</option>
+                <option value="ba_kejadian">4. Berita Acara Kejadian / Klarifikasi</option>
+                <option value="ba_kehilangan">5. Berita Acara Kehilangan / Kerusakan</option>
+              </select>
             </div>
           </div>
 
-          <div id="genTplInfo" class="rounded-xl bg-[#f4f6ef] border border-[#c5cdb5] px-3 py-2 text-[11px] text-[#27351e] leading-relaxed"></div>
+          <div id="genTplInfo" class="rounded-xl bg-[#f4f6ef] border border-[#c5cdb5] px-3 py-2 text-[11px] text-[#27351e] leading-relaxed"><strong>Berita Acara · Berita Acara Rapat / Musyawarah</strong><br><span class="text-slate-600">Struktur: Kop Surat → Judul &amp; Nomor → Hari/Tanggal/Tempat/Pimpinan → Daftar Hadir → Pokok Pembahasan → Kesimpulan/Keputusan → Tanda Tangan</span></div>
 
           <!-- Kop Surat & Mode Blangko Kosong (Dokumen Umum) -->
           <div class="rounded-xl bg-[#f4f6ef] border border-[#c5cdb5] p-3 space-y-2">
@@ -805,47 +823,20 @@
               <input id="genDate" type="date" class="w-full rounded-xl border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-xs">
             </div>
           </div>
-        </div>
 
-        <div class="bg-white rounded-2xl border border-[#d6d3c4] p-4 shadow-sm space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-bold text-[#1c2419] flex items-center gap-2">
-              <i data-lucide="upload-cloud" class="w-4 h-4 text-[#2f3e24]"></i>
-              2. Lampirkan Dokumen
-            </h2>
-            <button type="button" onclick="loadSample('general')" class="text-[11px] font-bold px-2 py-1 rounded-md bg-[#ecebe2] text-[#27351e] hover:bg-[#dfddd0]">Contoh Umum</button>
-          </div>
-
-          <div id="dropZone" class="border-2 border-dashed border-[#a3ab95] hover:border-[#2f3e24] rounded-xl p-4 text-center cursor-pointer bg-[#f8f7f2] transition">
-            <input id="fileInput" type="file" accept=".docx,.doc,.pdf,.jpg,.jpeg,.png,.txt,.md" class="hidden">
-            <div class="flex flex-col items-center gap-1">
-              <i data-lucide="file-up" class="w-6 h-6 text-[#2f3e24]"></i>
-              <p class="text-xs font-bold text-[#1c2419]">Pilih file PDF, Word (.docx), JPG/PNG, atau TXT</p>
-              <p class="text-[11px] text-slate-500">Ekstraksi asli otomatis (PDF.js · Mammoth · OCR)</p>
+          <div id="genDynamicFieldsWrap" class="rounded-xl bg-[#f8f7f2] border border-[#d6d3c4] p-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span id="genDynamicTitle" class="text-[11px] font-extrabold text-[#27351e]">Isian Khusus Sesuai Jenis Dokumen</span>
+              <span class="text-[9.5px] font-bold px-2 py-0.5 rounded-full bg-[#ecebe2] text-[#435733]">Otomatis</span>
             </div>
-          </div>
-
-          <div id="fileInfo" class="hidden p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <p id="fileName" class="text-xs font-bold text-slate-900 truncate"></p>
-              <p id="fileMeta" class="text-[10px] text-emerald-800"></p>
-            </div>
-            <button type="button" onclick="clearFile()" class="p-1 rounded hover:bg-emerald-100 text-emerald-800"><i data-lucide="x" class="w-4 h-4"></i></button>
-          </div>
-
-          <div>
-            <div class="flex items-center justify-between mb-1">
-              <label for="sourceText" class="text-[11px] font-semibold text-slate-600">Teks Sumber (Otomatis terisi dari file):</label>
-              <span id="sourceWords" class="text-[10px] font-semibold text-[#435733]">0 kata</span>
-            </div>
-            <textarea id="sourceText" rows="5" oninput="updateSourceWords()" placeholder="Unggah dokumen atau tempel teks di sini..." class="w-full rounded-xl border border-[#d6d3c4] p-3 text-xs leading-relaxed text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#435733]/40 custom-scroll"></textarea>
+            <div id="genDynamicFields" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
           </div>
         </div>
 
         <div class="bg-white rounded-2xl border border-[#d6d3c4] p-4 shadow-sm space-y-3.5">
           <h2 class="text-sm font-bold text-[#1c2419] flex items-center gap-2">
             <i data-lucide="sliders-horizontal" class="w-4 h-4 text-[#2f3e24]"></i>
-            3. Standar, Gaya Bahasa &amp; Tipografi
+            2. Standar, Gaya Bahasa &amp; Tipografi
           </h2>
 
           <div>
@@ -963,6 +954,193 @@
     </section>
 
     <!-- ======================= VIEW: PROPOSAL & RAB ======================= -->
+    <!-- ==================== TAB: GABUNG & ARSIP DOKUMEN ==================== -->
+    <section id="viewBundle" class="hidden grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+      <div class="xl:col-span-5 space-y-4">
+        <div class="rounded-2xl p-4 tni-camo-bar text-white shadow-md border-l-4 border-[#d4af37] flex items-start justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <i data-lucide="layers" class="w-4 h-4 text-[#d4af37]"></i>
+              <span class="text-sm font-bold">Pusat Gabung &amp; Arsip Dokumen</span>
+            </div>
+            <p class="text-xs text-[#e2e7d5] mt-1 leading-relaxed">
+              Unggah dokumen terpisah satu per satu, pilih <strong>Pertahankan Asli</strong> atau <strong>Rapihkan Dokumen</strong> di tiap file, lalu simpan sebagai <strong>Arsip</strong> atau gabungkan menjadi 1 dokumen utuh.
+            </p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-[#d4af37] text-[#161f12] shrink-0">ARSIP</span>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-[#d6d3c4] p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-[#1c2419] flex items-center gap-2">
+              <i data-lucide="file-plus-2" class="w-4 h-4 text-[#2f3e24]"></i>
+              1. Tambah Dokumen (Satu per Satu)
+            </h2>
+            <button type="button" onclick="addManualBundleItem()" class="text-[11px] font-bold px-2.5 py-1 rounded-md bg-[#ecebe2] text-[#27351e] hover:bg-[#dfddd0]">+ Teks Manual</button>
+          </div>
+
+          <div id="bundleDropZone" onclick="document.getElementById('bundleFileInput').click()" class="border-2 border-dashed border-[#a3ab95] hover:border-[#2f3e24] rounded-xl p-4 text-center cursor-pointer bg-[#f8f7f2] transition">
+            <input id="bundleFileInput" type="file" multiple accept=".docx,.doc,.pdf,.jpg,.jpeg,.png,.txt,.md" class="hidden" onchange="handleBundleFiles(this.files); this.value='';">
+            <div class="flex flex-col items-center gap-1">
+              <i data-lucide="folder-plus" class="w-6 h-6 text-[#2f3e24]"></i>
+              <p class="text-xs font-bold text-[#1c2419]">Unggah PDF, Word (.docx), JPG/PNG, atau TXT</p>
+              <p class="text-[11px] text-slate-500">Bisa klik berkali-kali atau pilih banyak file sekaligus</p>
+            </div>
+          </div>
+          <div id="bundleUploadStatus" class="hidden text-[11px] font-semibold px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-700"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-[#d6d3c4] p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-[#1c2419] flex items-center gap-2">
+              <i data-lucide="list-checks" class="w-4 h-4 text-[#2f3e24]"></i>
+              2. Daftar Dokumen &amp; Pilihan Per File
+            </h2>
+            <span id="bundleCountBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#ecebe2] text-[#27351e]">0 dok</span>
+          </div>
+          <div id="bundleItemsList" class="space-y-2.5">
+            <p class="text-xs italic text-slate-400 text-center py-4">Belum ada dokumen. Unggah file di atas untuk memulai.</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-[#d6d3c4] p-4 shadow-sm space-y-3.5">
+          <h2 class="text-sm font-bold text-[#1c2419] flex items-center gap-2">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-[#2f3e24]"></i>
+            3. Standar, Gaya Bahasa &amp; Tipografi
+          </h2>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1.5">Gaya Bahasa Output</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-btone="formal" onclick="setBundleTone('formal')" class="btone-btn py-2 rounded-xl text-xs font-bold bg-[#27351e] text-[#f6e27a] border border-[#27351e]">Formal</button>
+              <button type="button" data-btone="semiformal" onclick="setBundleTone('semiformal')" class="btone-btn py-2 rounded-xl text-xs font-semibold bg-[#f4f3ec] text-slate-700 border border-[#d6d3c4]">Semi Formal</button>
+              <button type="button" data-btone="informal" onclick="setBundleTone('informal')" class="btone-btn py-2 rounded-xl text-xs font-semibold bg-[#f4f3ec] text-slate-700 border border-[#d6d3c4]">Informal</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="bundleWritingStandard" class="block text-[11px] font-semibold text-slate-600 mb-1">Standar Penulisan</label>
+              <select id="bundleWritingStandard" onchange="onBundleStandardChange()" class="w-full rounded-xl border border-[#d6d3c4] bg-[#f8f7f2] px-2.5 py-2 text-xs font-medium">
+                <option value="SLI-2023 (Badan Bahasa)" selected>Pedoman Makalah SLI-2023 (Badan Bahasa)</option>
+                <option value="EYD V / KBBI VI">EYD V / KBBI VI (Resmi ID)</option>
+                <option value="Tata Naskah Dinas RI">Tata Naskah Dinas / Surat Resmi</option>
+                <option value="APA 7th Edition">APA 7th Edition</option>
+                <option value="Legal Drafting Standard">Legal Drafting (Kontrak/UU)</option>
+              </select>
+            </div>
+            <div>
+              <label for="bundleTargetLang" class="block text-[11px] font-semibold text-slate-600 mb-1">Bahasa Hasil</label>
+              <select id="bundleTargetLang" class="w-full rounded-xl border border-[#d6d3c4] bg-[#f8f7f2] px-2.5 py-2 text-xs font-medium">
+                <option value="id">Bahasa Indonesia (KBBI)</option>
+                <option value="en">English (International)</option>
+                <option value="ar">Bahasa Arab (العربية)</option>
+                <option value="ja">Bahasa Jepang (日本語)</option>
+                <option value="zh">Bahasa Mandarin (中文)</option>
+                <option value="fr">Bahasa Prancis</option>
+                <option value="de">Bahasa Jerman</option>
+                <option value="es">Bahasa Spanyol</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label for="bundleFontFamily" class="block text-[11px] font-semibold text-slate-600 mb-1">Font</label>
+              <select id="bundleFontFamily" onchange="applyBundleTypography()" class="w-full rounded-xl border border-[#d6d3c4] bg-[#f8f7f2] px-2 py-2 text-xs">
+                <option value="'Times New Roman', Times, serif" selected>Times New Roman</option>
+                <option value="Calibri, Arial, sans-serif">Calibri</option>
+                <option value="Arial, sans-serif">Arial</option>
+                <option value="Georgia, serif">Georgia</option>
+                <option value="Garamond, serif">Garamond</option>
+              </select>
+            </div>
+            <div>
+              <label for="bundleFontSize" class="block text-[11px] font-semibold text-slate-600 mb-1">Ukuran</label>
+              <select id="bundleFontSize" onchange="applyBundleTypography()" class="w-full rounded-xl border border-[#d6d3c4] bg-[#f8f7f2] px-2 py-2 text-xs">
+                <option value="10">10 pt</option>
+                <option value="11">11 pt</option>
+                <option value="12" selected>12 pt</option>
+                <option value="13">13 pt</option>
+                <option value="14">14 pt</option>
+              </select>
+            </div>
+            <div>
+              <label for="bundleLineSpacing" class="block text-[11px] font-semibold text-slate-600 mb-1">Spasi</label>
+              <select id="bundleLineSpacing" onchange="applyBundleTypography()" class="w-full rounded-xl border border-[#d6d3c4] bg-[#f8f7f2] px-2 py-2 text-xs">
+                <option value="1.15">1.15</option>
+                <option value="1.5" selected>1.5</option>
+                <option value="2">2.0</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-[#d6d3c4] p-4 shadow-sm space-y-3">
+          <h2 class="text-sm font-bold text-[#1c2419] flex items-center gap-2">
+            <i data-lucide="archive" class="w-4 h-4 text-[#2f3e24]"></i>
+            4. Tindakan Akhir
+          </h2>
+          <div>
+            <label for="bundleNameInput" class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Bundel / Arsip</label>
+            <input id="bundleNameInput" type="text" placeholder="mis. Bundel Pemilihan Ketua RT 009" class="w-full rounded-xl border border-[#d6d3c4] bg-[#f8f7f2] px-3 py-2 text-xs font-medium">
+          </div>
+          <div class="flex flex-wrap gap-3 text-[11px] font-semibold text-[#27351e]">
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input id="bundleUseKop" type="checkbox" class="accent-[#27351e]">
+              Sertakan Kop Surat
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input id="bundleIncludeToc" type="checkbox" checked class="accent-[#27351e]">
+              Sertakan Daftar Isi
+            </label>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button type="button" onclick="saveBundleToArchive()" class="py-2.5 px-3 rounded-xl border border-[#27351e] bg-[#f4f6ef] hover:bg-[#e7ecdc] text-[#27351e] font-bold text-xs flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="archive" class="w-4 h-4"></i>
+              Arsipkan
+            </button>
+            <button type="button" onclick="mergeBundleToPreview()" class="py-2.5 px-3 rounded-xl bg-[#27351e] hover:bg-[#1f2b17] text-[#f6e27a] font-bold text-xs flex items-center justify-center gap-1.5 shadow transition">
+              <i data-lucide="combine" class="w-4 h-4"></i>
+              Gabungkan Jadi 1 Dokumen
+            </button>
+          </div>
+          <p id="bundleActionNote" class="hidden text-[11px] font-semibold text-[#27351e] text-center"></p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-[#d6d3c4] p-4 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#27351e]">Arsip Tersimpan</h3>
+            <span id="archiveCountBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#ecebe2] text-[#27351e]">0 arsip</span>
+          </div>
+          <div id="bundleArchiveList" class="space-y-2 max-h-60 overflow-y-auto custom-scroll">
+            <p class="text-[11px] italic text-slate-400">Belum ada arsip tersimpan.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="xl:col-span-7 space-y-3">
+        <div class="bg-white rounded-2xl border border-[#d6d3c4] p-3 shadow-sm flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 text-xs font-bold text-[#27351e]">
+            <i data-lucide="file-stack" class="w-4 h-4 text-[#435733]"></i>
+            <span>Pratinjau Dokumen Gabungan (A4)</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="exportBundleWord()" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold">Word</button>
+            <button type="button" onclick="exportBundlePdf()" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold">PDF</button>
+            <button type="button" onclick="window.print()" class="px-2.5 py-1.5 rounded-lg bg-[#27351e] hover:bg-[#1b2514] text-[#f6e27a] text-[11px] font-bold">Cetak</button>
+          </div>
+        </div>
+
+        <div class="bg-[#e8e6db] rounded-2xl p-3 sm:p-5 border border-[#d6d3c4] overflow-x-auto">
+          <div id="bundlePrintArea" class="paper-sheet mx-auto shadow-lg" style="font-family:'Times New Roman', Times, serif;font-size:12pt;line-height:1.5;">
+            <div style="text-align:center;border-bottom:2.5px double #182214;padding-bottom:10px;margin-bottom:14px;">
+              <h1>GABUNGAN &amp; ARSIP DOKUMEN</h1>
+              <p style="text-align:center;font-size:0.85em;color:#475569;">@doelPro Studio · Pusat Gabung &amp; Arsip Dokumen</p>
+            </div>
+            <p>Unggah dokumen terpisah satu per satu di panel kiri, pilih <strong>Pertahankan Asli</strong> atau <strong>Rapihkan Dokumen</strong> pada masing-masing file, lalu klik <strong>Arsipkan</strong> atau <strong>Gabungkan Jadi 1 Dokumen</strong>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="viewProposal" class="hidden grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
       <div class="xl:col-span-4 space-y-4">
         <div class="bg-white rounded-2xl border border-[#d6d3c4] p-4 shadow-sm space-y-3">
@@ -1378,13 +1556,13 @@
     let legalRefDocs = [];
 
     window.addEventListener('DOMContentLoaded', () => {
-      lucide.createIcons();
-      setupDrop();
-      updateAiLabel();
-      initLegalStudio();
-      initGeneralStudio();
-      initDefaultRab();
-      generateProposal(true);
+      try { lucide.createIcons(); } catch (e) { console.error('lucide init:', e); }
+      try { setupDrop(); } catch (e) { console.error('setupDrop:', e); }
+      try { updateAiLabel(); } catch (e) { console.error('updateAiLabel:', e); }
+      try { initLegalStudio(); } catch (e) { console.error('initLegalStudio:', e); }
+      try { initGeneralStudio(); } catch (e) { console.error('initGeneralStudio:', e); }
+      try { initDefaultRab(); } catch (e) { console.error('initDefaultRab:', e); }
+      try { generateProposal(true); } catch (e) { console.error('generateProposal:', e); }
     });
 
     function showToast(msg, type = 'success') {
@@ -1431,18 +1609,20 @@
     // Tab Navigation
     function switchTab(tab) {
       currentTab = tab;
-      ['tabBtnLegal','tabBtnGeneral','tabBtnProposal'].forEach(id => {
+      ['tabBtnLegal','tabBtnGeneral','tabBtnBundle','tabBtnProposal'].forEach(id => {
         const b = document.getElementById(id);
         b.classList.remove('active');
         b.classList.add('text-[#e6e9da]');
       });
-      const activeId = tab === 'legal' ? 'tabBtnLegal' : tab === 'general' ? 'tabBtnGeneral' : 'tabBtnProposal';
+      const activeId = tab === 'legal' ? 'tabBtnLegal' : tab === 'general' ? 'tabBtnGeneral' : tab === 'bundle' ? 'tabBtnBundle' : 'tabBtnProposal';
       document.getElementById(activeId).classList.add('active');
       document.getElementById(activeId).classList.remove('text-[#e6e9da]');
 
       document.getElementById('viewLegal').classList.toggle('hidden', tab !== 'legal');
       document.getElementById('viewProcessor').classList.toggle('hidden', tab !== 'general');
+      document.getElementById('viewBundle')?.classList.toggle('hidden', tab !== 'bundle');
       document.getElementById('viewProposal').classList.toggle('hidden', tab !== 'proposal');
+      if (tab === 'bundle') { try { renderBundleItems(); renderBundleArchives(); } catch (e) { console.error(e); } }
       if (tab === 'proposal') setTimeout(renderRabChart, 60);
     }
 
@@ -4903,10 +5083,17 @@ Instruksi tambahan: Integrasikan klausul, tanggal, nominal, nomor akta/perjanjia
     }
     function setupDrop() {
       const dz = document.getElementById('dropZone'), inp = document.getElementById('fileInput');
-      dz.onclick = () => inp.click();
-      inp.onchange = e => { if (e.target.files[0]) handleFile(e.target.files[0]); };
-      dz.ondragover = e => e.preventDefault();
-      dz.ondrop = e => { e.preventDefault(); if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); };
+      if (dz && inp) {
+        dz.onclick = () => inp.click();
+        inp.onchange = e => { if (e.target.files[0]) handleFile(e.target.files[0]); };
+        dz.ondragover = e => e.preventDefault();
+        dz.ondrop = e => { e.preventDefault(); if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); };
+      }
+      const bdz = document.getElementById('bundleDropZone');
+      if (bdz) {
+        bdz.ondragover = e => e.preventDefault();
+        bdz.ondrop = e => { e.preventDefault(); if (e.dataTransfer.files && e.dataTransfer.files.length) handleBundleFiles(e.dataTransfer.files); };
+      }
     }
     async function handleFile(file) {
       const ext = (file.name.split('.').pop() || '').toLowerCase();
@@ -5048,10 +5235,20 @@ Instruksi tambahan: Integrasikan klausul, tanggal, nominal, nomor akta/perjanjia
     function initGeneralStudio() {
       const catSel = document.getElementById('genCat');
       if (!catSel) return;
-      catSel.innerHTML = Object.entries(GENERAL_LIBRARY).map(([k, v]) => `<option value="${k}">${escapeHtml(v.name)} (${v.code})</option>`).join('');
+      const prevCat = catSel.value;
+      const prevTpl = (document.getElementById('genTpl') && document.getElementById('genTpl').value) || '';
+      if (catSel.options.length !== Object.keys(GENERAL_LIBRARY).length || !catSel.value) {
+        catSel.innerHTML = Object.entries(GENERAL_LIBRARY).map(([k, v]) => `<option value="${k}">${escapeHtml(v.name)} (${v.code})</option>`).join('');
+        if (prevCat && GENERAL_LIBRARY[prevCat]) catSel.value = prevCat;
+      }
       const dateEl = document.getElementById('genDate');
       if (dateEl && !dateEl.value) dateEl.value = new Date().toISOString().slice(0, 10);
-      onGenCatChange();
+      const tplSel = document.getElementById('genTpl');
+      if (!tplSel || tplSel.options.length === 0 || !prevTpl) {
+        onGenCatChange();
+      } else {
+        onGenTplChange();
+      }
       syncKopToGeneral();
     }
 
@@ -5062,12 +5259,221 @@ Instruksi tambahan: Integrasikan klausul, tanggal, nominal, nomor akta/perjanjia
       onGenTplChange();
     }
 
+    const GENERAL_FIELD_SCHEMAS = {
+      ba_rapat: [
+        { k: 'waktu', label: 'Hari / Tanggal / Waktu', ph: 'mis. Senin, 1 Jan 2027 · 09.00 WIB' },
+        { k: 'tempat', label: 'Tempat / Lokasi Rapat', ph: 'mis. Balai Warga RT 009' },
+        { k: 'pimpinan', label: 'Pimpinan Rapat & Notulis', ph: 'mis. Ketua RT / Sekretaris' },
+        { k: 'hadir', label: 'Daftar Hadir / Peserta', ph: 'mis. 25 orang warga & pengurus' },
+        { k: 'pembahasan', label: 'Pokok Pembahasan / Agenda', type: 'textarea', full: true, ph: 'Tuliskan poin-poin pembahasan rapat...' },
+        { k: 'keputusan', label: 'Kesimpulan / Keputusan Rapat', type: 'textarea', full: true, ph: 'Tuliskan hasil keputusan atau tindak lanjut...' },
+        { k: 'ttd', label: 'Penandatangan (Pimpinan / Notulis / Saksi)', full: true, ph: 'mis. Nama Ketua Rapat & Nama Notulis' }
+      ],
+      ba_serah_terima: [
+        { k: 'pihak1', label: 'Identitas Pihak I (Yang Menyerahkan)', type: 'textarea', full: true, ph: 'Nama, Jabatan/NIK, Instansi/Alamat' },
+        { k: 'pihak2', label: 'Identitas Pihak II (Yang Menerima)', type: 'textarea', full: true, ph: 'Nama, Jabatan/NIK, Instansi/Alamat' },
+        { k: 'barang', label: 'Rincian Barang / Pekerjaan & Kondisi', type: 'textarea', full: true, ph: 'mis. 1 unit laptop Lenovo (kondisi baik & lengkap)...' },
+        { k: 'pernyataan', label: 'Pernyataan Serah Terima', type: 'textarea', full: true, ph: 'mis. Barang/pekerjaan telah diperiksa dan diterima dalam keadaan baik.' },
+        { k: 'saksi', label: 'Saksi-Saksi (Opsional)', full: true, ph: 'mis. Saksi 1: ..., Saksi 2: ...' }
+      ],
+      ba_pemeriksaan: [
+        { k: 'dasar', label: 'Dasar Pemeriksaan / Verifikasi', full: true, ph: 'mis. Surat Tugas No. ...' },
+        { k: 'tim', label: 'Tim Pemeriksa / Verifikator', full: true, ph: 'Nama & jabatan pemeriksa' },
+        { k: 'objek', label: 'Objek / Dokumen Yang Diperiksa', ph: 'mis. Berkas LPJ / Fisik Barang' },
+        { k: 'waktu_lokasi', label: 'Waktu & Lokasi Pemeriksaan', ph: 'mis. 1 Jan 2027 · Kantor' },
+        { k: 'temuan', label: 'Temuan & Catatan', type: 'textarea', full: true, ph: 'Uraikan hasil pemeriksaan...' },
+        { k: 'rekomendasi', label: 'Rekomendasi / Tindak Lanjut', type: 'textarea', full: true, ph: 'Langkah perbaikan yang disarankan...' }
+      ],
+      ba_kejadian: [
+        { k: 'waktu_lokasi', label: 'Waktu & Lokasi Kejadian', full: true, ph: 'mis. Jumat, 1 Jan 2027 pukul 14.00 WIB di ...' },
+        { k: 'pihak', label: 'Pihak Terlibat & Saksi', full: true, ph: 'Nama pihak terkait dan saksi mata' },
+        { k: 'kronologi', label: 'Kronologi Kejadian', type: 'textarea', full: true, ph: 'Jelaskan urutan kejadian secara objektif...' },
+        { k: 'tindak_lanjut', label: 'Tindak Lanjut / Penyelesaian', type: 'textarea', full: true, ph: 'Kesepakatan atau tindakan yang diambil...' }
+      ],
+      ba_kehilangan: [
+        { k: 'pelapor', label: 'Identitas Pelapor (Nama / NIK / Alamat)', type: 'textarea', full: true, ph: 'Nama lengkap, NIK, alamat, kontak' },
+        { k: 'barang', label: 'Rincian Barang / Dokumen Hilang atau Rusak', type: 'textarea', full: true, ph: 'Jenis, merek/nomor seri, perkiraan nilai' },
+        { k: 'kronologi', label: 'Waktu, Lokasi & Kronologi', type: 'textarea', full: true, ph: 'Jelaskan kronologi kehilangan/kerusakan...' },
+        { k: 'pernyataan', label: 'Pernyataan Pelapor', full: true, ph: 'Menyatakan laporan dibuat sebenar-benarnya' }
+      ],
+      sr_undangan: [
+        { k: 'tujuan', label: 'Kepada / Tujuan Undangan', full: true, ph: 'mis. Yth. Bapak/Ibu Pengurus & Warga' },
+        { k: 'lampiran', label: 'Lampiran / Perihal', ph: 'mis. 1 berkas / Undangan Rapat' },
+        { k: 'waktu', label: 'Hari / Tanggal / Waktu Acara', ph: 'mis. Minggu, 3 Jan 2027 · 19.30 WIB' },
+        { k: 'tempat', label: 'Tempat / Link Acara', ph: 'mis. Aula Serbaguna / Zoom' },
+        { k: 'agenda', label: 'Agenda / Isi Undangan', type: 'textarea', full: true, ph: 'Rincian agenda acara...' },
+        { k: 'ttd', label: 'Penandatangan (Nama & Jabatan)', full: true, ph: 'mis. Ketua Panitia / Direktur' }
+      ],
+      sr_pemberitahuan: [
+        { k: 'tujuan', label: 'Ditujukan Kepada', ph: 'mis. Seluruh Karyawan / Warga' },
+        { k: 'perihal', label: 'Perihal Pemberitahuan', ph: 'mis. Jadwal Libur / Perubahan Aturan' },
+        { k: 'isi', label: 'Latar Belakang & Isi Pemberitahuan', type: 'textarea', full: true, ph: 'Tuliskan informasi utama dan ketentuan...' },
+        { k: 'berlaku', label: 'Tanggal Mulai Berlaku / Batas Waktu', ph: 'mis. Mulai 5 Jan 2027' },
+        { k: 'ttd', label: 'Penandatangan (Nama & Jabatan)', ph: 'mis. Kepala Unit / Ketua' }
+      ],
+      sr_permohonan: [
+        { k: 'tujuan', label: 'Tujuan Permohonan', ph: 'mis. Kepala Dinas / Pimpinan PT ...' },
+        { k: 'perihal', label: 'Perihal / Jenis Permohonan', ph: 'mis. Permohonan Izin Kegiatan' },
+        { k: 'alasan', label: 'Alasan & Rincian Permohonan', type: 'textarea', full: true, ph: 'Uraikan maksud, tujuan, dan rincian permohonan...' },
+        { k: 'lampiran', label: 'Daftar Lampiran', full: true, ph: 'mis. Fotokopi KTP, Proposal, Surat Pengantar' },
+        { k: 'ttd', label: 'Pemohon (Nama & Kontak)', full: true, ph: 'Nama pemohon & nomor HP' }
+      ],
+      sr_pengantar: [
+        { k: 'tujuan', label: 'Tujuan Pengiriman', full: true, ph: 'Yth. Nama / Instansi penerima' },
+        { k: 'rincian', label: 'Daftar Berkas / Jumlah / Keterangan', type: 'textarea', full: true, ph: '1. Laporan Bulanan — 1 rangkap — Disampaikan dengan hormat' },
+        { k: 'ttd', label: 'Pengirim (Nama & Jabatan)', full: true, ph: 'Nama pengirim' }
+      ],
+      sr_tugas: [
+        { k: 'dasar', label: 'Dasar Penugasan', full: true, ph: 'mis. Undangan / Disposisi Pimpinan' },
+        { k: 'penerima', label: 'Identitas Penerima Tugas (Nama/NIP/Jabatan)', type: 'textarea', full: true, ph: 'Daftar pegawai yang ditugaskan...' },
+        { k: 'tugas', label: 'Uraian Tugas / Tujuan Perjalanan', type: 'textarea', full: true, ph: 'Tugas yang harus dilaksanakan...' },
+        { k: 'periode', label: 'Lokasi & Periode Tugas', full: true, ph: 'mis. Bandung, 5–7 Jan 2027' },
+        { k: 'ttd', label: 'Pemberi Tugas (Nama & Jabatan)', full: true, ph: 'Nama pejabat' }
+      ],
+      sp_umum: [
+        { k: 'identitas', label: 'Identitas Yang Menyatakan (Nama/NIK/Alamat)', type: 'textarea', full: true, ph: 'Nama lengkap, TTL, NIK, pekerjaan, alamat' },
+        { k: 'isi', label: 'Isi / Butir Pernyataan', type: 'textarea', full: true, ph: '1. ... \n2. ...' },
+        { k: 'sanksi', label: 'Klausul Pertanggungjawaban / Materai', full: true, ph: 'Siap bertanggung jawab apabila pernyataan tidak benar.' }
+      ],
+      sp_kesanggupan: [
+        { k: 'identitas', label: 'Identitas Yang Menyatakan', type: 'textarea', full: true, ph: 'Nama, NIK, jabatan/alamat' },
+        { k: 'kewajiban', label: 'Uraian Kewajiban & Tenggat Waktu', type: 'textarea', full: true, ph: 'Kewajiban yang disanggupi beserta batas waktu...' },
+        { k: 'sanksi', label: 'Konsekuensi / Sanksi Jika Wanprestasi', full: true, ph: 'Sanksi yang disepakati...' }
+      ],
+      sp_bebas_sengketa: [
+        { k: 'identitas', label: 'Identitas Pemilik / Yang Menyatakan', type: 'textarea', full: true, ph: 'Nama, NIK, alamat' },
+        { k: 'objek', label: 'Rincian Objek (Tanah / Kendaraan / Aset)', type: 'textarea', full: true, ph: 'SHM/BPKB, luas/spesifikasi, lokasi' },
+        { k: 'saksi', label: 'Saksi-Saksi (Opsional)', full: true, ph: 'Nama saksi 1 & saksi 2' }
+      ],
+      sp_kuasa_umum: [
+        { k: 'pemberi', label: 'Identitas Pemberi Kuasa (Nama/NIK/Alamat)', type: 'textarea', full: true, ph: 'Nama lengkap, NIK, alamat' },
+        { k: 'penerima', label: 'Identitas Penerima Kuasa (Nama/NIK/Alamat)', type: 'textarea', full: true, ph: 'Nama lengkap, NIK, alamat' },
+        { k: 'kewenangan', label: 'Batas Kewenangan / Keperluan Kuasa', type: 'textarea', full: true, ph: 'mis. Mengurus pengambilan dokumen STNK/BPKB...' },
+        { k: 'substitusi', label: 'Hak Substitusi', ph: 'Dengan / Tanpa hak substitusi' }
+      ],
+      sp_izin: [
+        { k: 'pemberi', label: 'Identitas Pemberi Izin', ph: 'Nama, jabatan/hubungan, kontak' },
+        { k: 'penerima', label: 'Identitas Penerima Izin', ph: 'Nama, NIK/jabatan' },
+        { k: 'detail', label: 'Tujuan, Waktu & Lokasi Izin', type: 'textarea', full: true, ph: 'Kegiatan/izin yang diberikan beserta jadwal & tempat...' }
+      ],
+      sk_kerja: [
+        { k: 'pimpinan', label: 'Identitas Pimpinan / HRD', ph: 'Nama & jabatan penandatangan' },
+        { k: 'pegawai', label: 'Identitas Pegawai (Nama/NIP/Jabatan)', type: 'textarea', full: true, ph: 'Nama lengkap, jabatan, divisi, sejak tanggal...' },
+        { k: 'tujuan', label: 'Tujuan Penggunaan Surat', full: true, ph: 'mis. Persyaratan administrasi bank / visa' }
+      ],
+      sk_domisili: [
+        { k: 'pejabat', label: 'Pejabat / Pengurus Yang Menerangkan', ph: 'Nama & jabatan' },
+        { k: 'pemohon', label: 'Identitas Pemohon / Nama Usaha', type: 'textarea', full: true, ph: 'Nama/NIK atau Nama Usaha & bidang usaha' },
+        { k: 'alamat', label: 'Alamat Domisili / Lokasi Usaha', type: 'textarea', full: true, ph: 'Alamat lengkap RT/RW Kel/Desa Kec Kota/Kab' }
+      ],
+      sk_rekomendasi: [
+        { k: 'pemberi', label: 'Pemberi Rekomendasi (Nama/Jabatan)', ph: 'Nama & hubungan profesional' },
+        { k: 'kandidat', label: 'Nama Yang Direkomendasikan', ph: 'Nama lengkap' },
+        { k: 'penilaian', label: 'Kompetensi, Prestasi & Integritas', type: 'textarea', full: true, ph: 'Uraikan kelebihan dan alasan rekomendasi...' }
+      ],
+      sk_paklaring: [
+        { k: 'pimpinan', label: 'Pejabat Penandatangan (HRD/Direktur)', ph: 'Nama & jabatan' },
+        { k: 'karyawan', label: 'Identitas Eks-Karyawan', ph: 'Nama lengkap & NIK/NIP' },
+        { k: 'masa_kerja', label: 'Posisi & Masa Kerja', ph: 'mis. Staff Admin · 2023 s.d. 2026' },
+        { k: 'catatan', label: 'Catatan Performa / Alasan Berhenti', full: true, ph: 'mis. Berkinerja baik & mengundurkan diri baik-baik' }
+      ],
+      sdm_sk: [
+        { k: 'menimbang', label: 'Menimbang (Alasan Penetapan)', type: 'textarea', full: true, ph: 'a. bahwa...\nb. bahwa...' },
+        { k: 'mengingat', label: 'Mengingat (Dasar Hukum / AD-ART)', type: 'textarea', full: true, ph: '1. ...\n2. ...' },
+        { k: 'diktum', label: 'Memutuskan / Menetapkan (KESATU s.d. KETIGA)', type: 'textarea', full: true, ph: 'KESATU: Mengangkat Saudara/i...' },
+        { k: 'ttd', label: 'Pejabat Penetap', full: true, ph: 'Nama & jabatan' }
+      ],
+      sdm_sp: [
+        { k: 'karyawan', label: 'Identitas Karyawan (Nama/NIK/Jabatan)', ph: 'Nama, jabatan, divisi' },
+        { k: 'level', label: 'Tingkat Peringatan', ph: 'SP I / SP II / SP III' },
+        { k: 'pelanggaran', label: 'Rincian Pelanggaran & Tanggal', type: 'textarea', full: true, ph: 'Jelaskan pelanggaran yang dilakukan...' },
+        { k: 'masa_berlaku', label: 'Masa Berlaku & Sanksi Lanjutan', full: true, ph: 'mis. Berlaku 6 bulan sejak tanggal diterbitkan' }
+      ],
+      sdm_mou: [
+        { k: 'pihak1', label: 'Identitas Pihak Pertama', type: 'textarea', full: true, ph: 'Nama, jabatan, nama perusahaan/organisasi, alamat' },
+        { k: 'pihak2', label: 'Identitas Pihak Kedua', type: 'textarea', full: true, ph: 'Nama, jabatan, nama perusahaan/organisasi, alamat' },
+        { k: 'tujuan', label: 'Maksud & Tujuan Kerja Sama', type: 'textarea', full: true, ph: 'Tujuan kerja sama para pihak...' },
+        { k: 'ruang_lingkup', label: 'Ruang Lingkup, Hak & Kewajiban', type: 'textarea', full: true, ph: 'Hak dan kewajiban masing-masing pihak...' },
+        { k: 'jangka_waktu', label: 'Jangka Waktu Berlaku', full: true, ph: 'mis. 1 (satu) tahun sejak ditandatangani' }
+      ],
+      sdm_notula: [
+        { k: 'waktu_tempat', label: 'Hari / Tanggal / Tempat', ph: 'mis. Senin, 1 Jan 2027 · Ruang Rapat' },
+        { k: 'pimpinan', label: 'Pimpinan Rapat & Notulis', ph: 'Nama pimpinan & notulis' },
+        { k: 'peserta', label: 'Peserta Hadir', full: true, ph: 'Daftar nama / jumlah peserta' },
+        { k: 'agenda', label: 'Agenda & Ringkasan Diskusi', type: 'textarea', full: true, ph: 'Poin pembahasan utama...' },
+        { k: 'action_items', label: 'Action Items, PIC & Tenggat', type: 'textarea', full: true, ph: '1. Tugas — PIC — Deadline' }
+      ],
+      sdm_resign: [
+        { k: 'tujuan', label: 'Ditujukan Kepada (Atasan / HRD)', ph: 'Yth. Manager HRD PT ...' },
+        { k: 'identitas', label: 'Nama, Jabatan & Divisi', ph: 'Nama lengkap / posisi' },
+        { k: 'efektif', label: 'Tanggal Efektif Pengunduran Diri', ph: 'mis. 31 Januari 2027' },
+        { k: 'alasan', label: 'Alasan & Pesan Penutup', type: 'textarea', full: true, ph: 'Alasan singkat & ucapan terima kasih...' }
+      ],
+      ml_makalah: [
+        { k: 'judul', label: 'Judul Makalah / Karya Tulis', full: true, ph: 'Judul lengkap makalah' },
+        { k: 'penulis', label: 'Nama Penulis & Afiliasi', full: true, ph: 'Nama, institusi, email' },
+        { k: 'abstrak', label: 'Abstrak / Ringkasan Singkat', type: 'textarea', full: true, ph: 'Ringkasan masalah, metode, dan hasil...' },
+        { k: 'isi', label: 'Poin Pendahuluan & Pembahasan', type: 'textarea', full: true, ph: 'Latar belakang, rumusan masalah, pembahasan utama...' },
+        { k: 'simpulan', label: 'Simpulan, Saran & Daftar Pustaka', type: 'textarea', full: true, ph: 'Simpulan utama dan sumber rujukan...' }
+      ],
+      ml_laporan: [
+        { k: 'judul', label: 'Judul Laporan Kegiatan', full: true, ph: 'mis. Laporan Pelaksanaan Kegiatan ...' },
+        { k: 'latar', label: 'Latar Belakang & Tujuan', type: 'textarea', full: true, ph: 'Alasan dan sasaran kegiatan...' },
+        { k: 'pelaksanaan', label: 'Pelaksanaan & Hasil Kegiatan', type: 'textarea', full: true, ph: 'Waktu, tempat, peserta, dan capaian...' },
+        { k: 'evaluasi', label: 'Evaluasi / Kendala & Saran', type: 'textarea', full: true, ph: 'Kendala di lapangan dan rekomendasi...' }
+      ],
+      ml_artikel: [
+        { k: 'headline', label: 'Judul / Headline', full: true, ph: 'Judul artikel atau siaran pers' },
+        { k: 'dateline', label: 'Kota / Tanggal / Penulis', full: true, ph: 'mis. Tangerang, 1 Jan 2027' },
+        { k: 'lead', label: 'Teras Berita / Lead', type: 'textarea', full: true, ph: 'Ringkasan 5W+1H di paragraf pembuka...' },
+        { k: 'isi', label: 'Isi & Kutipan Narasumber', type: 'textarea', full: true, ph: 'Uraian utama & kutipan...' },
+        { k: 'kontak', label: 'Kontak Media (Opsional)', full: true, ph: 'Nama, email, nomor HP' }
+      ],
+      ml_ringkasan: [
+        { k: 'judul', label: 'Judul Dokumen / Ringkasan', full: true, ph: 'Judul ringkasan eksekutif' },
+        { k: 'ringkasan', label: 'Ringkasan Utama', type: 'textarea', full: true, ph: 'Intisari utama dokumen...' },
+        { k: 'poin', label: 'Poin-Poin Kunci & Rekomendasi', type: 'textarea', full: true, ph: '1. ...\n2. ...' }
+      ]
+    };
+
+    const genDynamicValues = {};
+
+    function renderGenDynamicFields() {
+      const { cat, tpl } = getSelectedGenMeta();
+      const wrap = document.getElementById('genDynamicFields');
+      const titleEl = document.getElementById('genDynamicTitle');
+      if (!wrap) return;
+      const schema = GENERAL_FIELD_SCHEMAS[tpl.id] || [
+        { k: 'uraian', label: 'Isi / Uraian Utama Dokumen', type: 'textarea', full: true, ph: 'Tuliskan informasi utama dokumen...' }
+      ];
+      if (titleEl) titleEl.textContent = `Isian Khusus: ${tpl.name.replace(/^\d+\.\s*/, '')} (${tpl.code})`;
+      wrap.innerHTML = schema.map(f => {
+        const key = `${tpl.id}__${f.k}`;
+        const val = genDynamicValues[key] || '';
+        const colCls = f.full ? 'sm:col-span-2' : '';
+        if (f.type === 'textarea') {
+          return `<div class="${colCls}"><label class="block text-[10.5px] font-bold text-slate-600 mb-1">${escapeHtml(f.label)}</label><textarea rows="2" oninput="genDynamicValues['${key}']=this.value" placeholder="${escapeHtml(f.ph || '')}" class="w-full rounded-lg border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#435733]/30 custom-scroll">${escapeHtml(val)}</textarea></div>`;
+        }
+        return `<div class="${colCls}"><label class="block text-[10.5px] font-bold text-slate-600 mb-1">${escapeHtml(f.label)}</label><input type="text" value="${escapeHtml(val)}" oninput="genDynamicValues['${key}']=this.value" placeholder="${escapeHtml(f.ph || '')}" class="w-full rounded-lg border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#435733]/30"></div>`;
+      }).join('');
+    }
+
+    function gatherGenDynamicEntries() {
+      const { tpl } = getSelectedGenMeta();
+      const schema = GENERAL_FIELD_SCHEMAS[tpl.id] || [];
+      return schema.map(f => {
+        const key = `${tpl.id}__${f.k}`;
+        return { label: f.label, value: String(genDynamicValues[key] || '').trim() };
+      });
+    }
+
     function onGenTplChange() {
       const { cat, tpl } = getSelectedGenMeta();
       const badge = document.getElementById('genCodeBadge');
       const info = document.getElementById('genTplInfo');
       if (badge) badge.textContent = `Kode: ${tpl.code}`;
       if (info) info.innerHTML = `<strong>${escapeHtml(cat.name)} · ${escapeHtml(tpl.name.replace(/^\d+\.\s*/, ''))}</strong><br><span class="text-slate-600">Struktur: ${escapeHtml(tpl.structure)}</span>`;
+      renderGenDynamicFields();
     }
 
     function syncKopToGeneral() {
@@ -5149,8 +5555,12 @@ Instruksi tambahan: Integrasikan klausul, tanggal, nominal, nomor akta/perjanjia
     }
 
     async function processDocument() {
-      const raw = document.getElementById('sourceText').value.trim();
-      if (!raw) { showToast('Mohon unggah file atau isi teks terlebih dahulu.', 'warn'); return; }
+      const srcEl = document.getElementById('sourceText');
+      const { cat: _cat0, tpl: _tpl0 } = getSelectedGenMeta();
+      const _dynEntries = gatherGenDynamicEntries();
+      const _isBlank0 = !!document.getElementById('genUseBlangkoMode')?.checked;
+      const _dynText = _dynEntries.map(e => `${e.label}: ${e.value || (_isBlank0 ? '....................' : '(belum diisi)')}`).join('\n');
+      const raw = (srcEl ? srcEl.value.trim() : '') || `Buat draf lengkap ${_tpl0.name.replace(/^\d+\.\s*/, '')} dalam kategori ${_cat0.name} (Kode: ${_tpl0.code}) sesuai struktur: ${_tpl0.structure}.\n\nData yang telah diisi:\n${_dynText}`;
       const note = document.getElementById('processNote');
       let aiErrorMsg = '';
       if (getAiKey()) {
@@ -5246,6 +5656,13 @@ ${raw.slice(0, 14000)}`;
         }
       }
       flushP(); flushL();
+      if (_dynEntries && _dynEntries.length) {
+        const dynHtml = _dynEntries.map(e => `<div style="margin-bottom:8px;"><p style="margin:0;"><strong>${escapeHtml(e.label)}:</strong> ${escapeHtml(e.value || (isGenBlank ? '............................................................' : '(belum diisi)')).replace(/\n/g, '<br>')}</p></div>`).join('');
+        parts = [parts[0], dynHtml];
+        if (genCity || isGenBlank) {
+          parts.push(`<div style="margin-top:26px;text-align:right;"><p style="margin:0;">${escapeHtml(genCity || '................')}, ${escapeHtml(genDateText)}</p><p style="margin:48px 0 0;">( ........................................ )</p></div>`);
+        }
+      }
       document.getElementById('printArea').innerHTML = parts.join('\n');
       applyTypography();
       document.getElementById('statWords').textContent = document.getElementById('printArea').innerText.trim().split(/\s+/).length;
@@ -5469,6 +5886,299 @@ ${raw.slice(0, 14000)}`;
     function exportProposalWord() { buildRealDocxFromElement(document.getElementById('proposalPreviewSheet'), 'Proposal_RAB_doelPro'); }
     function exportProposalPDF() { exportElementAsPdf(document.getElementById('proposalPreviewSheet'), 'Proposal_RAB_doelPro'); }
 
+
+    /* ==================== GABUNG & ARSIP DOKUMEN ==================== */
+    const BUNDLE_ARCHIVE_KEY = 'doelpro_bundle_archives_v1';
+    let bundleDocs = [];
+    let bundleTone = 'formal';
+
+    function setBundleTone(t) {
+      bundleTone = t;
+      document.querySelectorAll('.btone-btn').forEach(b => {
+        const on = b.dataset.btone === t;
+        b.className = on ? 'btone-btn py-2 rounded-xl text-xs font-bold bg-[#27351e] text-[#f6e27a] border border-[#27351e]' : 'btone-btn py-2 rounded-xl text-xs font-semibold bg-[#f4f3ec] text-slate-700 border border-[#d6d3c4]';
+      });
+    }
+    function onBundleStandardChange() {
+      if (document.getElementById('bundleWritingStandard')?.value === 'SLI-2023 (Badan Bahasa)') {
+        const f = document.getElementById('bundleFontFamily'); if (f) f.value = "'Times New Roman', Times, serif";
+        const s = document.getElementById('bundleFontSize'); if (s) s.value = '12';
+        const l = document.getElementById('bundleLineSpacing'); if (l) l.value = '1.5';
+        applyBundleTypography();
+      }
+    }
+    function applyBundleTypography() {
+      const sheet = document.getElementById('bundlePrintArea');
+      if (!sheet) return;
+      const f = document.getElementById('bundleFontFamily')?.value;
+      const s = document.getElementById('bundleFontSize')?.value;
+      const l = document.getElementById('bundleLineSpacing')?.value;
+      if (f) sheet.style.fontFamily = f;
+      if (s) sheet.style.fontSize = s + 'pt';
+      if (l) sheet.style.lineHeight = l;
+    }
+
+    function extractTextFromUploadedFile(file) {
+      return (async () => {
+        const ext = (file.name.split('.').pop() || '').toLowerCase();
+        if (['txt','md','csv'].includes(ext)) {
+          return (await file.text()).trim();
+        }
+        if (ext === 'pdf' && typeof pdfjsLib !== 'undefined') {
+          pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+          const pages = [];
+          for (let p = 1; p <= pdf.numPages; p++) {
+            const pg = await pdf.getPage(p);
+            const tc = await pg.getTextContent();
+            let lines = [], cur = '', lastY = null;
+            for (const it of tc.items) {
+              const y = it.transform ? it.transform[5] : null;
+              if (lastY !== null && y !== null && Math.abs(y - lastY) > 6) {
+                if (cur.trim()) lines.push(cur.trim());
+                cur = it.str;
+              } else {
+                cur += (cur && !cur.endsWith(' ') && !it.str.startsWith(' ') ? ' ' : '') + it.str;
+              }
+              if (y !== null) lastY = y;
+            }
+            if (cur.trim()) lines.push(cur.trim());
+            pages.push(lines.join('\n'));
+          }
+          return pages.join('\n\n').trim();
+        }
+        if (ext === 'docx' && typeof mammoth !== 'undefined') {
+          const r = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
+          return (r.value || '').trim();
+        }
+        if (['jpg','jpeg','png','webp'].includes(ext) && typeof Tesseract !== 'undefined') {
+          const r = await Tesseract.recognize(file, 'ind+eng');
+          return (r.data.text || '').trim();
+        }
+        throw new Error('Format file belum didukung: ' + ext);
+      })();
+    }
+
+    async function handleBundleFiles(fileList) {
+      const files = [...(fileList || [])];
+      if (!files.length) return;
+      const st = document.getElementById('bundleUploadStatus');
+      if (st) { st.classList.remove('hidden'); st.textContent = `⏳ Membaca ${files.length} dokumen...`; }
+      let added = 0;
+      for (const f of files) {
+        try {
+          if (st) st.textContent = `⏳ Membaca: ${f.name}...`;
+          const text = await extractTextFromUploadedFile(f);
+          bundleDocs.push({
+            id: 'bd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            title: f.name.replace(/\.[^.]+$/, ''),
+            fileName: f.name,
+            mode: 'keep', // 'keep' = Pertahankan Asli, 'clean' = Rapihkan Dokumen
+            text: text || '(File kosong atau tidak terbaca)'
+          });
+          added++;
+        } catch (err) {
+          showToast(`Gagal baca ${f.name}: ${err.message}`, 'error');
+        }
+      }
+      if (st) {
+        st.textContent = `✓ ${added} dokumen ditambahkan.`;
+        setTimeout(() => st.classList.add('hidden'), 2500);
+      }
+      renderBundleItems();
+    }
+
+    function addManualBundleItem() {
+      bundleDocs.push({
+        id: 'bd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        title: `Dokumen Bagian ${bundleDocs.length + 1}`,
+        fileName: 'Input Manual',
+        mode: 'clean',
+        text: ''
+      });
+      renderBundleItems();
+    }
+
+    function setBundleItemMode(id, mode) {
+      const it = bundleDocs.find(x => x.id === id);
+      if (it) { it.mode = mode; renderBundleItems(); }
+    }
+    function updateBundleItemTitle(id, val) {
+      const it = bundleDocs.find(x => x.id === id);
+      if (it) it.title = val;
+    }
+    function updateBundleItemText(id, val) {
+      const it = bundleDocs.find(x => x.id === id);
+      if (it) it.text = val;
+    }
+    function moveBundleItem(idx, dir) {
+      const n = idx + dir;
+      if (n < 0 || n >= bundleDocs.length) return;
+      [bundleDocs[idx], bundleDocs[n]] = [bundleDocs[n], bundleDocs[idx]];
+      renderBundleItems();
+    }
+    function removeBundleItem(id) {
+      bundleDocs = bundleDocs.filter(x => x.id !== id);
+      renderBundleItems();
+    }
+
+    function renderBundleItems() {
+      const wrap = document.getElementById('bundleItemsList');
+      const badge = document.getElementById('bundleCountBadge');
+      if (badge) badge.textContent = `${bundleDocs.length} dok`;
+      if (!wrap) return;
+      if (!bundleDocs.length) {
+        wrap.innerHTML = '<p class="text-xs italic text-slate-400 text-center py-4">Belum ada dokumen. Unggah file di atas untuk memulai.</p>';
+        return;
+      }
+      wrap.innerHTML = bundleDocs.map((it, idx) => {
+        const wc = (it.text || '').trim() ? it.text.trim().split(/\s+/).length : 0;
+        const isKeep = it.mode === 'keep';
+        return `
+          <div class="rounded-xl border border-[#d6d3c4] bg-[#f8f7f2] p-3 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex-1 min-w-0 space-y-1">
+                <input type="text" value="${escapeHtml(it.title)}" oninput="updateBundleItemTitle('${it.id}', this.value)" class="w-full rounded-lg border border-[#d6d3c4] bg-white px-2 py-1 text-xs font-bold text-[#1c2419]">
+                <p class="text-[10px] text-slate-500 truncate">${escapeHtml(it.fileName)} · ${wc} kata</p>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="moveBundleItem(${idx}, -1)" class="px-1.5 py-1 rounded bg-white border border-[#d6d3c4] text-[10px] font-bold hover:bg-[#ecebe2]" title="Naik">▲</button>
+                <button type="button" onclick="moveBundleItem(${idx}, 1)" class="px-1.5 py-1 rounded bg-white border border-[#d6d3c4] text-[10px] font-bold hover:bg-[#ecebe2]" title="Turun">▼</button>
+                <button type="button" onclick="removeBundleItem('${it.id}')" class="px-1.5 py-1 rounded bg-rose-50 border border-rose-200 text-rose-700 text-[10px] font-bold hover:bg-rose-100" title="Hapus">✕</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" onclick="setBundleItemMode('${it.id}', 'keep')" class="py-1.5 rounded-lg text-[10.5px] font-bold border transition ${isKeep ? 'bg-[#27351e] text-[#f6e27a] border-[#27351e]' : 'bg-white text-slate-600 border-[#d6d3c4]'}">Pertahankan Asli</button>
+              <button type="button" onclick="setBundleItemMode('${it.id}', 'clean')" class="py-1.5 rounded-lg text-[10.5px] font-bold border transition ${!isKeep ? 'bg-[#27351e] text-[#f6e27a] border-[#27351e]' : 'bg-white text-slate-600 border-[#d6d3c4]'}">Rapihkan Dokumen</button>
+            </div>
+            <textarea rows="2" oninput="updateBundleItemText('${it.id}', this.value)" placeholder="Isi teks dokumen..." class="w-full rounded-lg border border-[#d6d3c4] bg-white px-2 py-1.5 text-[11px] leading-relaxed text-slate-700 custom-scroll">${escapeHtml(it.text || '')}</textarea>
+          </div>`;
+      }).join('');
+    }
+
+    function cleanBundleTextOffline(raw) {
+      let txt = String(raw || '').trim();
+      if (!txt) return '<p><em>(Kosong)</em></p>';
+      Object.keys(KBBI_TYPOS).forEach(bad => {
+        const re = new RegExp(`\\b${bad}\\b`, 'gi');
+        txt = txt.replace(re, KBBI_TYPOS[bad]);
+      });
+      const lines = txt.split(/\r?\n/).map(l => l.trim()).filter(l => l && !/^\d{1,3}$/.test(l));
+      return lines.map(l => {
+        if (/^(BAGIAN|BAB|PASAL|TUJUAN|SASARAN|DASAR HUKUM|AGENDA|PENUTUP|PENDAHULUAN|SIMPULAN)/i.test(l) && l.length < 95) {
+          return `<h3>${escapeHtml(l)}</h3>`;
+        }
+        let s = escapeHtml(l);
+        FOREIGN_TERMS.forEach(term => {
+          const re = new RegExp(`(?<!<em>)\\b(${term})\\b(?!</em>)`, 'gi');
+          s = s.replace(re, '<em>$1</em>');
+        });
+        return `<p>${s}</p>`;
+      }).join('\n');
+    }
+
+    function rawBundleTextHtml(raw) {
+      return escapeHtml(String(raw || '').trim()).split(/\r?\n/).map(l => l.trim() ? `<p style="margin:0 0 4px;">${l}</p>` : '<p style="margin:0 0 6px;">&nbsp;</p>').join('\n');
+    }
+
+    async function mergeBundleToPreview() {
+      if (!bundleDocs.length) { showToast('Tambahkan minimal 1 dokumen terlebih dahulu.', 'warn'); return; }
+      const note = document.getElementById('bundleActionNote');
+      if (note) { note.classList.remove('hidden'); note.textContent = '⏳ Menyusun gabungan dokumen...'; }
+      const bundleName = (document.getElementById('bundleNameInput')?.value || '').trim() || 'DOKUMEN GABUNGAN';
+      const useKop = !!document.getElementById('bundleUseKop')?.checked;
+      const useToc = !!document.getElementById('bundleIncludeToc')?.checked;
+      const sections = [];
+      for (let i = 0; i < bundleDocs.length; i++) {
+        const it = bundleDocs[i];
+        let bodyHtml = '';
+        if (it.mode === 'keep') {
+          bodyHtml = rawBundleTextHtml(it.text);
+        } else if (getAiKey() && (it.text || '').trim().length > 10) {
+          if (note) note.textContent = `⚡ Merapikan (${i + 1}/${bundleDocs.length}): ${it.title}...`;
+          const bStd = document.getElementById('bundleWritingStandard')?.value || 'SLI-2023 (Badan Bahasa)';
+          const bLangSel = document.getElementById('bundleTargetLang');
+          const bLang = bLangSel ? bLangSel.selectedOptions[0].text : 'Bahasa Indonesia (KBBI)';
+          const bLangVal = bLangSel ? bLangSel.value : 'id';
+          const prompt = `Rapikan dokumen berikut dalam HTML bersih (<p>, <h3>, <ul>, <li>, <table>, <strong>, <em> tanpa backtick markdown). Gaya bahasa: ${bundleTone}. Standar: ${bStd}. Bahasa output: ${bLang}${bLangVal === 'id' ? ' (baku KBBI VI, miringkan istilah asing)' : ' (terjemahkan seluruh isi)'}. Jangan hilangkan fakta/angka asli:\n\n${it.text.slice(0, 12000)}`;
+          const r = await callGeminiWithDiscovery(prompt, note);
+          bodyHtml = r.ok ? r.html : cleanBundleTextOffline(it.text);
+        } else {
+          bodyHtml = cleanBundleTextOffline(it.text);
+        }
+        sections.push(`<section style="${i > 0 ? 'page-break-before:always;border-top:1.5px dashed #cbd5e1;padding-top:16px;margin-top:20px;' : ''}"><h2>${i + 1}. ${escapeHtml(it.title)}</h2><p style="font-size:0.8em;color:#64748b;margin-top:-4px;">Mode: <strong>${it.mode === 'keep' ? 'Pertahankan Asli' : 'Dirapikan'}</strong></p>${bodyHtml}</section>`);
+      }
+      const kopHtml = useKop ? (renderGenKopSuratHtml() || renderKopSuratHtml()) : '';
+      const tocHtml = useToc ? `<div style="background:#f8f7f2;border:1px solid #d6d3c4;border-radius:8px;padding:10px 14px;margin-bottom:16px;"><p style="margin:0 0 6px;"><strong>DAFTAR ISI</strong></p><ol style="margin:0;padding-left:20px;font-size:0.95em;">${bundleDocs.map((it, i) => `<li>${escapeHtml(it.title)} <span style="color:#64748b;">(${it.mode === 'keep' ? 'Asli' : 'Dirapikan'})</span></li>`).join('')}</ol></div>` : '';
+      const out = document.getElementById('bundlePrintArea');
+      if (out) {
+        out.innerHTML = `${kopHtml}<div style="text-align:center;border-bottom:2.5px double #182214;padding-bottom:10px;margin-bottom:14px;"><h1>${escapeHtml(bundleName.toUpperCase())}</h1><p style="text-align:center;font-size:0.85em;color:#475569;">Gabungan ${bundleDocs.length} Dokumen · ${new Date().toLocaleDateString('id-ID', { day:'numeric', month:'long', year:'numeric' })}</p></div>${tocHtml}${sections.join('\n')}`;
+      }
+      applyBundleTypography();
+      if (note) { note.textContent = `✓ Berhasil menggabungkan ${bundleDocs.length} dokumen!`; setTimeout(() => note.classList.add('hidden'), 3000); }
+      showToast(`${bundleDocs.length} dokumen berhasil digabungkan!`);
+    }
+
+    function getBundleArchives() {
+      try { return JSON.parse(localStorage.getItem(BUNDLE_ARCHIVE_KEY) || '[]'); } catch (_) { return []; }
+    }
+    function saveBundleToArchive() {
+      if (!bundleDocs.length) { showToast('Tambahkan minimal 1 dokumen untuk diarsipkan.', 'warn'); return; }
+      const name = (document.getElementById('bundleNameInput')?.value || '').trim() || `Arsip ${new Date().toLocaleDateString('id-ID')}`;
+      const list = getBundleArchives();
+      list.unshift({
+        id: 'arc_' + Date.now(),
+        name,
+        savedAt: new Date().toLocaleString('id-ID'),
+        items: JSON.parse(JSON.stringify(bundleDocs))
+      });
+      try {
+        localStorage.setItem(BUNDLE_ARCHIVE_KEY, JSON.stringify(list.slice(0, 20)));
+        renderBundleArchives();
+        showToast(`Arsip "${name}" tersimpan (${bundleDocs.length} dok)!`);
+      } catch (e) {
+        showToast('Penyimpanan penuh — hapus beberapa arsip lama.', 'error');
+      }
+    }
+    function loadBundleArchive(id) {
+      const arc = getBundleArchives().find(x => x.id === id);
+      if (!arc) return;
+      bundleDocs = JSON.parse(JSON.stringify(arc.items || []));
+      const inp = document.getElementById('bundleNameInput');
+      if (inp) inp.value = arc.name || '';
+      renderBundleItems();
+      showToast(`Arsip "${arc.name}" dimuat.`);
+    }
+    function deleteBundleArchive(id) {
+      const list = getBundleArchives().filter(x => x.id !== id);
+      try { localStorage.setItem(BUNDLE_ARCHIVE_KEY, JSON.stringify(list)); } catch (_) {}
+      renderBundleArchives();
+    }
+    function renderBundleArchives() {
+      const wrap = document.getElementById('bundleArchiveList');
+      const badge = document.getElementById('archiveCountBadge');
+      const list = getBundleArchives();
+      if (badge) badge.textContent = `${list.length} arsip`;
+      if (!wrap) return;
+      if (!list.length) {
+        wrap.innerHTML = '<p class="text-[11px] italic text-slate-400">Belum ada arsip tersimpan.</p>';
+        return;
+      }
+      wrap.innerHTML = list.map(a => `
+        <div class="rounded-xl border border-[#d6d3c4] bg-[#f8f7f2] px-3 py-2 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-[#1c2419] truncate">${escapeHtml(a.name)}</p>
+            <p class="text-[10px] text-slate-500">${(a.items || []).length} dok · ${escapeHtml(a.savedAt)}</p>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="loadBundleArchive('${a.id}')" class="px-2 py-1 rounded-lg bg-[#27351e] text-[#f6e27a] text-[10px] font-bold">Muat</button>
+            <button type="button" onclick="deleteBundleArchive('${a.id}')" class="px-1.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-[10px] font-bold">✕</button>
+          </div>
+        </div>`).join('');
+    }
+    function exportBundleWord() { buildRealDocxFromElement(document.getElementById('bundlePrintArea'), 'Gabungan_Dokumen_doelPro'); }
+    function exportBundlePdf() { exportElementAsPdf(document.getElementById('bundlePrintArea'), 'Gabungan_Dokumen_doelPro'); }
+
     /* ==================== PPT DECK MODAL ==================== */
     function openPptModal(source = 'legal') {
       if (source === 'proposal') {
@@ -5515,7 +6225,7 @@ ${raw.slice(0, 14000)}`;
       a.download = 'PPT_doelPro_v5.html'; a.click();
     }
   </script>
-  <script src="firebase-config.js?v=23"></script>
-  <script src="doelpro-auth-gate.js?v=23"></script>
+  <script src="firebase-config.js?v=26"></script>
+  <script src="doelpro-auth-gate.js?v=26"></script>
 </body>
 </html>
