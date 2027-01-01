@@ -727,10 +727,91 @@
         </div>
 
         <div class="bg-white rounded-2xl border border-[#d6d3c4] p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-[#1c2419] flex items-center gap-2">
+              <i data-lucide="folder-open" class="w-4 h-4 text-[#2f3e24]"></i>
+              1. Pilih Kategori, Jenis &amp; Kop Dokumen
+            </h2>
+            <span id="genCodeBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#ecebe2] text-[#27351e] border border-[#c5cdb5]">Kode: BA-01</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="genCat" class="block text-[11px] font-semibold text-slate-600 mb-1">Kategori Dokumen Umum</label>
+              <select id="genCat" onchange="onGenCatChange()" class="w-full rounded-xl border border-[#d6d3c4] bg-[#f8f7f2] px-2.5 py-2 text-xs font-medium"></select>
+            </div>
+            <div>
+              <label for="genTpl" class="block text-[11px] font-semibold text-slate-600 mb-1">Jenis Dokumen Umum</label>
+              <select id="genTpl" onchange="onGenTplChange()" class="w-full rounded-xl border border-[#d6d3c4] bg-[#f8f7f2] px-2.5 py-2 text-xs font-medium"></select>
+            </div>
+          </div>
+
+          <div id="genTplInfo" class="rounded-xl bg-[#f4f6ef] border border-[#c5cdb5] px-3 py-2 text-[11px] text-[#27351e] leading-relaxed"></div>
+
+          <!-- Kop Surat & Mode Blangko Kosong (Dokumen Umum) -->
+          <div class="rounded-xl bg-[#f4f6ef] border border-[#c5cdb5] p-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="flex items-center gap-2 cursor-pointer text-[11px] font-extrabold text-[#1c2419]">
+                <input id="genUseKopSurat" type="checkbox" onchange="toggleGenKopSurat()" class="w-4 h-4 accent-[#27351e]">
+                Gunakan Kop Surat / Instansi
+              </label>
+              <label class="flex items-center gap-1.5 cursor-pointer text-[10px] font-bold text-amber-900 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-lg">
+                <input id="genUseBlangkoMode" type="checkbox" onchange="syncBlangkoFromGeneral()" class="accent-[#27351e]">
+                Mode Blangko Kosong
+              </label>
+            </div>
+            <div id="genKopSuratFields" class="hidden space-y-1.5 pt-1">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                <input id="genKopName" type="text" oninput="syncKopFromGeneral()" placeholder="Nama Instansi / Perusahaan / Organisasi" class="w-full rounded-lg border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-[11px] font-semibold">
+                <input id="genKopTagline" type="text" oninput="syncKopFromGeneral()" placeholder="Sub-judul / Unit Kerja / Bidang" class="w-full rounded-lg border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-[11px]">
+              </div>
+              <input id="genKopAddr" type="text" oninput="syncKopFromGeneral()" placeholder="Alamat lengkap instansi / kantor..." class="w-full rounded-lg border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-[11px]">
+              <div class="grid grid-cols-2 gap-1.5 items-center">
+                <input id="genKopContact" type="text" oninput="syncKopFromGeneral()" placeholder="Telp / Email / Website" class="w-full rounded-lg border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-[11px]">
+                <label class="cursor-pointer text-center px-2 py-1.5 rounded-lg bg-white border border-dashed border-[#435733] text-[10px] font-bold text-[#27351e] hover:bg-[#ecebe2]">
+                  <span id="genKopLogoLabel">Upload Logo Kop</span>
+                  <input type="file" accept="image/*" class="hidden" onchange="handleKopLogo(this)">
+                </label>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <span class="text-[10px] font-bold text-[#27351e]">Perataan Teks Header Kop:</span>
+                <div class="flex items-center gap-1">
+                  <button type="button" data-kop-align="left" onclick="setKopAlign('left')" class="kop-align-btn px-2.5 py-1 rounded-lg text-[10px] font-bold bg-[#27351e] text-[#f6e27a] border border-[#27351e]">Rata Kiri</button>
+                  <button type="button" data-kop-align="center" onclick="setKopAlign('center')" class="kop-align-btn px-2.5 py-1 rounded-lg text-[10px] font-bold bg-white text-[#1c2419] border border-[#c5cdb5]">Tengah</button>
+                  <button type="button" data-kop-align="right" onclick="setKopAlign('right')" class="kop-align-btn px-2.5 py-1 rounded-lg text-[10px] font-bold bg-white text-[#1c2419] border border-[#c5cdb5]">Rata Kanan</button>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 mt-1 border-t border-[#d6d3c4]">
+                <label class="flex items-center gap-2 cursor-pointer text-[10.5px] font-extrabold text-[#1c2419]">
+                  <input id="genKopStandby" type="checkbox" onchange="toggleGenKopStandby()" class="w-4 h-4 accent-[#27351e]">
+                  <span>Standby (Selalu Terisi &amp; Tersimpan)</span>
+                </label>
+                <span id="genKopStandbyBadge" class="hidden px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">● Standby Aktif</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div>
+              <label for="genDocNumber" class="block text-[11px] font-semibold text-slate-600 mb-1">Nomor Dokumen / Surat</label>
+              <input id="genDocNumber" type="text" placeholder="mis. 012/BA/I/2027" class="w-full rounded-xl border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-xs">
+            </div>
+            <div>
+              <label for="genCity" class="block text-[11px] font-semibold text-slate-600 mb-1">Kota Pembuatan</label>
+              <input id="genCity" type="text" placeholder="mis. Tangerang" class="w-full rounded-xl border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-xs">
+            </div>
+            <div>
+              <label for="genDate" class="block text-[11px] font-semibold text-slate-600 mb-1">Tanggal Dokumen</label>
+              <input id="genDate" type="date" class="w-full rounded-xl border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-xs">
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-[#d6d3c4] p-4 shadow-sm space-y-3">
           <div class="flex items-center justify-between">
             <h2 class="text-sm font-bold text-[#1c2419] flex items-center gap-2">
               <i data-lucide="upload-cloud" class="w-4 h-4 text-[#2f3e24]"></i>
-              1. Lampirkan Dokumen
+              2. Lampirkan Dokumen
             </h2>
             <button type="button" onclick="loadSample('general')" class="text-[11px] font-bold px-2 py-1 rounded-md bg-[#ecebe2] text-[#27351e] hover:bg-[#dfddd0]">Contoh Umum</button>
           </div>
@@ -764,7 +845,7 @@
         <div class="bg-white rounded-2xl border border-[#d6d3c4] p-4 shadow-sm space-y-3.5">
           <h2 class="text-sm font-bold text-[#1c2419] flex items-center gap-2">
             <i data-lucide="sliders-horizontal" class="w-4 h-4 text-[#2f3e24]"></i>
-            2. Standar, Gaya Bahasa &amp; Tipografi
+            3. Standar, Gaya Bahasa &amp; Tipografi
           </h2>
 
           <div>
@@ -1301,6 +1382,7 @@
       setupDrop();
       updateAiLabel();
       initLegalStudio();
+      initGeneralStudio();
       initDefaultRab();
       generateProposal(true);
     });
@@ -2006,7 +2088,7 @@
         if (d.kopLogoDataUrl) {
           kopLogoDataUrl = d.kopLogoDataUrl;
           const lbl = document.getElementById('kopLogoLabel');
-          if (lbl) lbl.textContent = '✓ Logo Terpasang';
+          if (lbl) lbl.textContent = '✓ Logo Terpasang'; const _gl = document.getElementById('genKopLogoLabel'); if (_gl) _gl.textContent = '✓ Logo Terpasang';
         }
         if (d.kopAlignMode) {
           kopAlignMode = d.kopAlignMode;
@@ -2031,7 +2113,7 @@
       const reader = new FileReader();
       reader.onload = () => {
         kopLogoDataUrl = reader.result;
-        document.getElementById('kopLogoLabel').textContent = '✓ Logo Terpasang';
+        document.getElementById('kopLogoLabel').textContent = '✓ Logo Terpasang'; const _gl = document.getElementById('genKopLogoLabel'); if (_gl) _gl.textContent = '✓ Logo Terpasang';
         saveKopStandbyIfOn();
         generateLegalDoc(true);
       };
@@ -4886,6 +4968,186 @@ Instruksi tambahan: Integrasikan klausul, tanggal, nominal, nomor akta/perjanjia
       const t = document.getElementById('sourceText').value.trim();
       document.getElementById('sourceWords').textContent = (t ? t.split(/\s+/).length : 0) + ' kata';
     }
+
+    const GENERAL_LIBRARY = {
+      berita_acara: {
+        name: 'Berita Acara',
+        code: 'BA',
+        templates: [
+          { id: 'ba_rapat', code: 'BA-01', name: '1. Berita Acara Rapat / Musyawarah', structure: 'Kop Surat → Judul & Nomor → Hari/Tanggal/Tempat/Pimpinan → Daftar Hadir → Pokok Pembahasan → Kesimpulan/Keputusan → Tanda Tangan' },
+          { id: 'ba_serah_terima', code: 'BA-02', name: '2. Berita Acara Serah Terima (BAST)', structure: 'Kop Surat → Judul & Nomor → Identitas Pihak I & II → Rincian Barang/Pekerjaan & Kondisi → Pernyataan Serah Terima → Tanda Tangan & Saksi' },
+          { id: 'ba_pemeriksaan', code: 'BA-03', name: '3. Berita Acara Pemeriksaan / Verifikasi', structure: 'Kop Surat → Judul & Nomor → Dasar Pemeriksaan → Tim Pemeriksa → Temuan & Catatan → Rekomendasi → Tanda Tangan' },
+          { id: 'ba_kejadian', code: 'BA-04', name: '4. Berita Acara Kejadian / Klarifikasi', structure: 'Kop Surat → Judul & Nomor → Waktu & Lokasi → Kronologi Kejadian → Pihak Terlibat & Saksi → Tindak Lanjut → Tanda Tangan' },
+          { id: 'ba_kehilangan', code: 'BA-05', name: '5. Berita Acara Kehilangan / Kerusakan', structure: 'Kop Surat → Judul & Nomor → Identitas Pelapor → Rincian Barang/Dokumen → Kronologi → Pernyataan → Tanda Tangan' }
+        ]
+      },
+      surat_resmi: {
+        name: 'Surat Resmi & Korespondensi',
+        code: 'SR',
+        templates: [
+          { id: 'sr_undangan', code: 'SR-01', name: '1. Surat Undangan Resmi', structure: 'Kop Surat → Nomor/Lampiran/Perihal → Tujuan → Pembuka → Hari/Tanggal/Waktu/Tempat/Agenda → Penutup → Tanda Tangan' },
+          { id: 'sr_pemberitahuan', code: 'SR-02', name: '2. Surat Pemberitahuan / Edaran', structure: 'Kop Surat → Nomor/Hal → Tujuan → Latar Belakang → Isi Pemberitahuan & Ketentuan → Penutup → Tanda Tangan' },
+          { id: 'sr_permohonan', code: 'SR-03', name: '3. Surat Permohonan / Pengajuan', structure: 'Kop Surat → Nomor/Lampiran/Hal → Tujuan → Alasan & Rincian Permohonan → Lampiran → Penutup → Tanda Tangan' },
+          { id: 'sr_pengantar', code: 'SR-04', name: '4. Surat Pengantar Dokumen', structure: 'Kop Surat → Nomor → Tujuan → Tabel Rincian Berkas/Jumlah/Keterangan → Penutup → Tanda Tangan' },
+          { id: 'sr_tugas', code: 'SR-05', name: '5. Surat Tugas / Perjalanan Dinas', structure: 'Kop Surat → Judul & Nomor → Dasar → Identitas Penerima Tugas → Tugas/Lokasi/Periode → Penutup → Tanda Tangan' }
+        ]
+      },
+      pernyataan_kuasa: {
+        name: 'Surat Pernyataan & Kuasa Umum',
+        code: 'SP',
+        templates: [
+          { id: 'sp_umum', code: 'SP-01', name: '1. Surat Pernyataan Umum', structure: 'Kop Surat (opsional) → Judul → Identitas Yang Menyatakan → Butir Pernyataan → Sanksi/Pertanggungjawaban → Kota/Tanggal & Materai' },
+          { id: 'sp_kesanggupan', code: 'SP-02', name: '2. Surat Pernyataan Kesanggupan', structure: 'Judul → Identitas → Uraian Kewajiban & Tenggat → Pernyataan Sanksi → Kota/Tanggal & Materai' },
+          { id: 'sp_bebas_sengketa', code: 'SP-03', name: '3. Pernyataan Bebas Sengketa / Tanggungan', structure: 'Judul → Identitas → Objek → Pernyataan Bebas Sengketa/Beban → Kota/Tanggal, Materai & Saksi' },
+          { id: 'sp_kuasa_umum', code: 'SP-04', name: '4. Surat Kuasa Umum', structure: 'Judul → Identitas Pemberi Kuasa → Identitas Penerima Kuasa → Batas Kewenangan → Hak Substitusi → Tanda Tangan & Materai' },
+          { id: 'sp_izin', code: 'SP-05', name: '5. Surat Izin / Persetujuan', structure: 'Judul → Identitas Pemberi Izin → Identitas Penerima Izin → Tujuan/Waktu/Lokasi → Penutup → Tanda Tangan' }
+        ]
+      },
+      keterangan: {
+        name: 'Surat Keterangan & Rekomendasi',
+        code: 'SK',
+        templates: [
+          { id: 'sk_kerja', code: 'SK-01', name: '1. Surat Keterangan Kerja / Aktif', structure: 'Kop Surat → Judul & Nomor → Identitas Pimpinan → Identitas Pegawai (Jabatan/Masa Kerja) → Tujuan Surat → Tanda Tangan' },
+          { id: 'sk_domisili', code: 'SK-02', name: '2. Surat Keterangan Domisili / Usaha', structure: 'Kop Surat → Judul & Nomor → Identitas Pejabat → Data Pemohon & Alamat/Usaha → Keterangan → Tanda Tangan' },
+          { id: 'sk_rekomendasi', code: 'SK-03', name: '3. Surat Rekomendasi / Referensi', structure: 'Kop Surat → Judul & Nomor → Identitas Pemberi Rekomendasi → Penilaian Kompetensi/Integritas → Penutup → Tanda Tangan' },
+          { id: 'sk_paklaring', code: 'SK-04', name: '4. Surat Pengalaman Kerja (Paklaring)', structure: 'Kop Surat → Judul & Nomor → Identitas Eks-Karyawan → Masa Kerja & Posisi → Apresiasi & Penutup → Tanda Tangan' }
+        ]
+      },
+      sdm_org: {
+        name: 'Administrasi SDM & Organisasi',
+        code: 'SDM',
+        templates: [
+          { id: 'sdm_sk', code: 'SDM-01', name: '1. SK Pengangkatan / Penetapan', structure: 'Kop Surat → Judul & Nomor → Menimbang → Mengingat → Memutuskan/Menetapkan (Diktum KESATU s.d. KETIGA) → Tanda Tangan' },
+          { id: 'sdm_sp', code: 'SDM-02', name: '2. Surat Peringatan (SP) Kerja', structure: 'Kop Surat → Judul & Nomor → Identitas Karyawan → Rincian Pelanggaran → Peringatan & Masa Berlaku → Tanda Tangan' },
+          { id: 'sdm_mou', code: 'SDM-03', name: '3. Perjanjian Kerja Sama (MoU Sederhana)', structure: 'Kop Surat → Judul & Nomor → Para Pihak → Maksud & Tujuan → Ruang Lingkup, Hak & Kewajiban → Jangka Waktu → Tanda Tangan' },
+          { id: 'sdm_notula', code: 'SDM-04', name: '4. Notula Rapat Resmi', structure: 'Kop Surat → Judul → Tanggal/Tempat/Pimpinan/Peserta → Agenda → Ringkasan Diskusi → Action Items & PIC → Tanda Tangan' },
+          { id: 'sdm_resign', code: 'SDM-05', name: '5. Surat Pengunduran Diri (Resign)', structure: 'Kota/Tanggal → Tujuan → Identitas → Pernyataan & Tanggal Efektif → Ucapan Terima Kasih → Tanda Tangan' }
+        ]
+      },
+      publikasi: {
+        name: 'Makalah, Laporan & Publikasi',
+        code: 'ML',
+        templates: [
+          { id: 'ml_makalah', code: 'ML-01', name: '1. Makalah / Karya Tulis (SLI-2023)', structure: 'Judul & Penulis → Abstrak → Pendahuluan → Pembahasan → Simpulan & Saran → Daftar Pustaka' },
+          { id: 'ml_laporan', code: 'ML-02', name: '2. Laporan Kegiatan / Pelaksanaan', structure: 'Kop Surat → Judul → Latar Belakang → Tujuan → Pelaksanaan & Hasil → Evaluasi/Kendala → Penutup & Tanda Tangan' },
+          { id: 'ml_artikel', code: 'ML-03', name: '3. Artikel / Opini / Press Release', structure: 'Headline → Dateline → Lead → Isi & Kutipan Narasumber → Latar Belakang → Kontak Media' },
+          { id: 'ml_ringkasan', code: 'ML-04', name: '4. Ringkasan Eksekutif / Terjemahan Umum', structure: 'Judul → Ringkasan Utama → Poin-poin Kunci → Rekomendasi / Tindak Lanjut' }
+        ]
+      }
+    };
+
+    function getSelectedGenMeta() {
+      const catEl = document.getElementById('genCat');
+      const tplEl = document.getElementById('genTpl');
+      const catKey = (catEl && catEl.value) || 'berita_acara';
+      const cat = GENERAL_LIBRARY[catKey] || GENERAL_LIBRARY.berita_acara;
+      const tpl = cat.templates.find(t => tplEl && t.id === tplEl.value) || cat.templates[0];
+      return { catKey, cat, tpl };
+    }
+
+    function initGeneralStudio() {
+      const catSel = document.getElementById('genCat');
+      if (!catSel) return;
+      catSel.innerHTML = Object.entries(GENERAL_LIBRARY).map(([k, v]) => `<option value="${k}">${escapeHtml(v.name)} (${v.code})</option>`).join('');
+      const dateEl = document.getElementById('genDate');
+      if (dateEl && !dateEl.value) dateEl.value = new Date().toISOString().slice(0, 10);
+      onGenCatChange();
+      syncKopToGeneral();
+    }
+
+    function onGenCatChange() {
+      const { cat } = getSelectedGenMeta();
+      const tplSel = document.getElementById('genTpl');
+      if (tplSel) tplSel.innerHTML = cat.templates.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('');
+      onGenTplChange();
+    }
+
+    function onGenTplChange() {
+      const { cat, tpl } = getSelectedGenMeta();
+      const badge = document.getElementById('genCodeBadge');
+      const info = document.getElementById('genTplInfo');
+      if (badge) badge.textContent = `Kode: ${tpl.code}`;
+      if (info) info.innerHTML = `<strong>${escapeHtml(cat.name)} · ${escapeHtml(tpl.name.replace(/^\d+\.\s*/, ''))}</strong><br><span class="text-slate-600">Struktur: ${escapeHtml(tpl.structure)}</span>`;
+    }
+
+    function syncKopToGeneral() {
+      const map = [
+        ['useKopSurat', 'genUseKopSurat', 'checked'],
+        ['useBlangkoMode', 'genUseBlangkoMode', 'checked'],
+        ['kopStandby', 'genKopStandby', 'checked'],
+        ['kopName', 'genKopName', 'value'],
+        ['kopTagline', 'genKopTagline', 'value'],
+        ['kopAddr', 'genKopAddr', 'value'],
+        ['kopContact', 'genKopContact', 'value']
+      ];
+      map.forEach(([srcId, dstId, prop]) => {
+        const s = document.getElementById(srcId), d = document.getElementById(dstId);
+        if (s && d) d[prop] = s[prop];
+      });
+      const on = document.getElementById('genUseKopSurat')?.checked;
+      document.getElementById('genKopSuratFields')?.classList.toggle('hidden', !on);
+      const st = document.getElementById('genKopStandby')?.checked;
+      document.getElementById('genKopStandbyBadge')?.classList.toggle('hidden', !st);
+      if (kopLogoDataUrl) {
+        const gl = document.getElementById('genKopLogoLabel');
+        if (gl) gl.textContent = '✓ Logo Terpasang';
+      }
+    }
+
+    function toggleGenKopSurat() {
+      const on = document.getElementById('genUseKopSurat').checked;
+      document.getElementById('genKopSuratFields').classList.toggle('hidden', !on);
+      const legChk = document.getElementById('useKopSurat');
+      if (legChk) { legChk.checked = on; document.getElementById('kopSuratFields')?.classList.toggle('hidden', !on); }
+      saveKopStandbyIfOn();
+    }
+
+    function syncBlangkoFromGeneral() {
+      const on = document.getElementById('genUseBlangkoMode').checked;
+      const legChk = document.getElementById('useBlangkoMode');
+      if (legChk) legChk.checked = on;
+    }
+
+    function syncKopFromGeneral() {
+      [['genKopName','kopName'],['genKopTagline','kopTagline'],['genKopAddr','kopAddr'],['genKopContact','kopContact']].forEach(([s, d]) => {
+        const se = document.getElementById(s), de = document.getElementById(d);
+        if (se && de) de.value = se.value;
+      });
+      saveKopStandbyIfOn();
+    }
+
+    function toggleGenKopStandby() {
+      const on = document.getElementById('genKopStandby').checked;
+      const leg = document.getElementById('kopStandby');
+      if (leg) leg.checked = on;
+      document.getElementById('genKopStandbyBadge')?.classList.toggle('hidden', !on);
+      toggleKopStandby();
+    }
+
+    function renderGenKopSuratHtml() {
+      if (!document.getElementById('genUseKopSurat')?.checked) return '';
+      const isBlank = document.getElementById('genUseBlangkoMode')?.checked;
+      const name = (document.getElementById('genKopName')?.value || '').trim() || (isBlank ? '............................................................' : 'NAMA INSTANSI / PERUSAHAAN / ORGANISASI');
+      const tag = (document.getElementById('genKopTagline')?.value || '').trim() || (isBlank ? 'Sub-judul / Unit Kerja / Bidang' : '');
+      const addr = (document.getElementById('genKopAddr')?.value || '').trim() || (isBlank ? 'Alamat: ................................................................' : '');
+      const contact = (document.getElementById('genKopContact')?.value || '').trim() || (isBlank ? 'Telp: ....................  |  Email: ....................' : '');
+      const logoImg = kopLogoDataUrl ? `<td style="width:92px;padding:0 14px 0 0;text-align:left;vertical-align:middle;"><div style="width:78px;height:78px;display:flex;align-items:center;justify-content:center;border-radius:9999px;overflow:hidden;background:#ffffff;border:1px solid #d6d3c4;"><img src="${kopLogoDataUrl}" style="width:76px;height:76px;object-fit:contain;display:block;"></div></td>` : '';
+      return `
+        <div class="kop-header-wrap" style="border-bottom:3px double #182214;padding-bottom:10px;margin-bottom:12px;">
+          <table class="no-border kop-table" style="margin:0;width:100%;border-collapse:collapse;">
+            <tr>
+              ${logoImg}
+              <td style="text-align:${kopAlignMode};vertical-align:middle;line-height:1.35;">
+                <div style="font-size:1.18em;font-weight:800;letter-spacing:0.05em;color:#182214;text-align:${kopAlignMode};">${escapeHtml(name.toUpperCase())}</div>
+                ${tag ? `<div style="font-size:0.86em;font-weight:600;color:#435733;">${escapeHtml(tag)}</div>` : ''}
+                ${addr ? `<div style="font-size:0.78em;color:#334155;">${escapeHtml(addr)}</div>` : ''}
+                ${contact ? `<div style="font-size:0.76em;color:#475569;">${escapeHtml(contact)}</div>` : ''}
+              </td>
+            </tr>
+          </table>
+        </div>`;
+    }
+
     async function processDocument() {
       const raw = document.getElementById('sourceText').value.trim();
       if (!raw) { showToast('Mohon unggah file atau isi teks terlebih dahulu.', 'warn'); return; }
@@ -4896,7 +5158,18 @@ Instruksi tambahan: Integrasikan klausul, tanggal, nominal, nomor akta/perjanjia
         const std = document.getElementById('writingStandard').value;
         const lang = document.getElementById('targetLang').selectedOptions[0].text;
         const langVal = document.getElementById('targetLang').value;
-        const prompt = `Anda adalah editor profesional dan penerjemah resmi. Susun ulang dokumen berikut agar SANGAT RAPI dengan HTML bersih (tag <h1>, <h2>, <h3>, <p>, <ul>, <ol>, <li>, <table>, <thead>, <tbody>, <tr>, <th>, <td>, <strong>, <em> tanpa backtick markdown).
+        const { cat, tpl } = getSelectedGenMeta();
+        const genNum = (document.getElementById('genDocNumber')?.value || '').trim();
+        const genCity = (document.getElementById('genCity')?.value || '').trim();
+        const genDateText = formatDateId(document.getElementById('genDate')?.value || '');
+        const isGenBlank = !!document.getElementById('genUseBlangkoMode')?.checked;
+        const prompt = `Anda adalah editor profesional dan penerjemah resmi. Susun ulang dokumen berikut agar SANGAT RAPI dengan HTML bersih (tag <h1>, <h2>, <h3>, <p>, <ul>, <ol>, <li>, <table>, <thead>, <tbody>, <tr>, <th>, <td>, <strong>, <em> tanpa backtick markdown). JANGAN membuat ulang Kop Surat karena Kop Surat ditempelkan terpisah oleh sistem.
+- Kategori Dokumen: ${cat.name} (Kode: ${tpl.code})
+- Jenis Dokumen: ${tpl.name.replace(/^\d+\.\s*/, '')}
+- Struktur acuan: ${tpl.structure}
+- Nomor Dokumen: ${genNum || (isGenBlank ? '....................' : '(tidak diisi)')}
+- Kota & Tanggal: ${genCity || (isGenBlank ? '................' : '[Kota]')}, ${genDateText}
+- Mode Blangko Kosong: ${isGenBlank ? 'AKTIF (isi garis titik-titik .................... untuk data yang belum tersedia)' : 'Tidak aktif'}
 - Gaya bahasa: ${currentTone}
 - Standar penulisan: ${std}
 - Bahasa OUTPUT WAJIB: ${lang} (${langVal === 'id' ? 'Bahasa Indonesia baku sesuai KBBI VI & miringkan istilah asing dengan <em>' : 'TERJEMAHKAN SELURUH ISI DOKUMEN SECARA LENGKAP ke ' + lang})
@@ -4906,7 +5179,7 @@ Teks dokumen:
 ${raw.slice(0, 14000)}`;
         const r = await callGeminiWithDiscovery(prompt, note);
         if (r.ok) {
-          document.getElementById('printArea').innerHTML = r.html;
+          document.getElementById('printArea').innerHTML = renderGenKopSuratHtml() + r.html;
           applyTypography();
           document.getElementById('statWords').textContent = document.getElementById('printArea').innerText.trim().split(/\s+/).length;
           document.getElementById('auditBadge').textContent = `AI ✓ (${r.model})`;
@@ -4946,8 +5219,16 @@ ${raw.slice(0, 14000)}`;
         });
         return out;
       };
-      const title = cleaned.find(Boolean) || 'DOKUMEN RESMI';
-      let parts = [`<div style="text-align:center;border-bottom:2.5px double #182214;padding-bottom:10px;margin-bottom:14px;"><h1>${escapeHtml(title.toUpperCase())}</h1><p style="text-align:center;font-size:0.85em;color:#475569;">Standar: <strong>${escapeHtml(document.getElementById('writingStandard').value)}</strong> · Gaya: <strong>${currentTone}</strong></p></div>`];
+      const { cat, tpl } = getSelectedGenMeta();
+      const genNum = (document.getElementById('genDocNumber')?.value || '').trim();
+      const genCity = (document.getElementById('genCity')?.value || '').trim();
+      const genDateText = formatDateId(document.getElementById('genDate')?.value || '');
+      const isGenBlank = !!document.getElementById('genUseBlangkoMode')?.checked;
+      const title = cleaned.find(Boolean) || tpl.name.replace(/^\d+\.\s*/, '').toUpperCase();
+      const genKop = renderGenKopSuratHtml();
+      let parts = [];
+      if (genKop) parts.push(genKop);
+      parts.push(`<div style="text-align:center;border-bottom:${genKop ? '1px solid #cbd5e1' : '2.5px double #182214'};padding-bottom:8px;margin-bottom:14px;"><h1>${escapeHtml(title.toUpperCase())}</h1><p style="text-align:center;font-size:0.85em;color:#475569;">Kategori: <strong>${escapeHtml(cat.name)}</strong> · Kode: <strong>${escapeHtml(tpl.code)}</strong>${genNum ? ` · Nomor: <strong>${escapeHtml(genNum)}</strong>` : (isGenBlank ? ' · Nomor: <strong>....................</strong>' : '')}<br>Standar: <strong>${escapeHtml(document.getElementById('writingStandard').value)}</strong> · Gaya: <strong>${currentTone}</strong>${(genCity || isGenBlank) ? ` · ${escapeHtml(genCity || '................')}, ${escapeHtml(genDateText)}` : ''}</p></div>`);
       let para = '', list = [];
       const flushP = () => { if (para) { parts.push(`<p>${italicize(escapeHtml(para))}</p>`); para = ''; } };
       const flushL = () => { if (list.length) { parts.push('<ul>' + list.map(x => `<li>${x}</li>`).join('') + '</ul>'); list = []; } };
@@ -5234,7 +5515,7 @@ ${raw.slice(0, 14000)}`;
       a.download = 'PPT_doelPro_v5.html'; a.click();
     }
   </script>
-  <script src="firebase-config.js?v=22"></script>
-  <script src="doelpro-auth-gate.js?v=22"></script>
+  <script src="firebase-config.js?v=23"></script>
+  <script src="doelpro-auth-gate.js?v=23"></script>
 </body>
 </html>
