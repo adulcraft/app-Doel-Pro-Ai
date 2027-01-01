@@ -55,8 +55,8 @@
     .paper-sheet h1 {
       font-weight: 800;
       text-align: center;
-      margin-bottom: 0.4rem;
-      line-height: 1.3;
+      margin-bottom: 0.12rem;
+      line-height: 1.25;
       font-size: 1.25em;
     }
     .paper-sheet h2 {
@@ -3214,50 +3214,69 @@ ${currentText.slice(0, 12000)}`;
           const tblCls = typeof tbl.className === 'string' ? tbl.className : '';
           // Special Kop Surat Table (logo on left + ALL text left-aligned beside logo!)
           if (tblCls.includes('kop-table')) {
-            const imgEl = tbl.querySelector('img');
-            let textX = mLeft;
+            const imgs = Array.from(tbl.querySelectorAll('img'));
+            const tds = Array.from(tbl.querySelectorAll('td'));
+            const hasLeft = !!kopLogoDataUrl && imgs.length >= 1;
+            const hasRight = !!kopLogoRightDataUrl && imgs.length >= (hasLeft ? 2 : 1);
+            const leftSrc = hasLeft ? (imgs[0].getAttribute('src') || kopLogoDataUrl) : '';
+            const rightSrc = hasRight ? (imgs[imgs.length - 1].getAttribute('src') || kopLogoRightDataUrl) : '';
             const logoSz = 20;
             const startY = y;
-            if (imgEl) {
-              const src = imgEl.getAttribute('src') || '';
-              if (src.startsWith('data:image/')) {
-                try {
-                  const fmt = src.includes('jpeg') || src.includes('jpg') ? 'JPEG' : 'PNG';
-                  doc.addImage(src, fmt, mLeft, startY, logoSz, logoSz);
-                } catch (e) {}
-              }
-              textX = mLeft + logoSz + 5;
+            if (leftSrc && leftSrc.startsWith('data:image/')) {
+              try {
+                const fmtL = leftSrc.includes('jpeg') || leftSrc.includes('jpg') ? 'JPEG' : 'PNG';
+                doc.addImage(leftSrc, fmtL, mLeft, startY, logoSz, logoSz);
+              } catch (e) {}
             }
-            const textW = pageW - mRight - textX;
-            const tdEl = imgEl ? tbl.querySelectorAll('td')[1] : tbl.querySelector('td');
-            let ty = startY + 4.2;
+            if (rightSrc && rightSrc.startsWith('data:image/')) {
+              try {
+                const fmtR = rightSrc.includes('jpeg') || rightSrc.includes('jpg') ? 'JPEG' : 'PNG';
+                doc.addImage(rightSrc, fmtR, pageW - mRight - logoSz, startY, logoSz, logoSz);
+              } catch (e) {}
+            }
+            const textX = mLeft + (leftSrc ? logoSz + 4 : 0);
+            const textRight = pageW - mRight - (rightSrc ? logoSz + 4 : 0);
+            const textW = Math.max(40, textRight - textX);
+            const tdEl = tds.find(td => td.querySelectorAll('div').length > 0) || tds[0];
+            let ty = startY + 4.4;
+            const st = (typeof kopFieldStyles !== 'undefined' && kopFieldStyles) ? kopFieldStyles : {};
+            const styleOrder = ['name', 'tag', 'addr', 'contact'];
             if (tdEl) {
               const divs = Array.from(tdEl.querySelectorAll('div'));
               divs.forEach((dv, idx) => {
                 const txt = normalizePdfText(dv.innerText || dv.textContent || '').trim();
                 if (!txt) return;
-                doc.setFont('times', idx === 0 ? 'bold' : (idx === 1 ? 'bolditalic' : 'normal'));
-                doc.setFontSize(idx === 0 ? 12.2 : (idx === 1 ? 9.5 : 8.6));
-                doc.setTextColor(idx === 0 ? 24 : 50, idx === 0 ? 34 : 58, idx === 0 ? 20 : 48);
-                const lines = doc.splitTextToSize(txt, Math.max(40, textW));
+                const sk = styleOrder[idx] || 'contact';
+                const fCfg = st[sk] || {};
+                const ptSize = parseFloat(fCfg.size) || (idx === 0 ? 13 : (idx === 1 ? 10.5 : 9));
+                const sp = parseFloat(fCfg.spacing) || 1.2;
+                doc.setFont('times', idx === 0 ? 'bold' : (idx === 1 ? 'bold' : 'normal'));
+                doc.setFontSize(Math.min(18, Math.max(7.5, ptSize * 0.9)));
+                doc.setTextColor(idx === 0 ? 24 : 45, idx === 0 ? 34 : 52, idx === 0 ? 20 : 45);
+                const lines = doc.splitTextToSize(txt, textW);
                 const kAl = kopAlignMode || 'left';
-                const drawX = kAl === 'center' ? (textX + textW / 2) : (kAl === 'right' ? (pageW - mRight) : textX);
+                const drawX = kAl === 'center' ? (textX + textW / 2) : (kAl === 'right' ? textRight : textX);
                 doc.text(lines, drawX, ty, { align: kAl });
-                ty += lines.length * (idx === 0 ? 4.8 : 3.9);
+                ty += lines.length * (ptSize * 0.3527 * sp + 0.5);
               });
             }
-            y = Math.max(startY + (imgEl ? logoSz : 0) + 2, ty + 1.5);
-            // Crisp double line below Kop Surat
+            y = Math.max(startY + ((leftSrc || rightSrc) ? logoSz : 0) + 1.5, ty + 1.0);
             doc.setDrawColor(24, 34, 20);
             doc.setLineWidth(0.7);
             doc.line(mLeft, y, pageW - mRight, y);
             doc.setLineWidth(0.25);
             doc.line(mLeft, y + 1.1, pageW - mRight, y + 1.1);
-            y += 5.5;
+            y += 6.0;
             return;
           }
 
-          const isExplicitNoBorder = tblCls.includes('no-border') || tblCls.includes('sig-table') || tblCls.includes('sig-grid');
+          const rawTblTxt = (tbl.innerText || tbl.textContent || '').toLowerCase();
+          const looksLikeSigTable = !tblCls.includes('kop-table') && rows.length <= 5 && maxCols <= 3 && /pimpinan rapat|notulis|saksi|mengetahui|hormat kami|pihak pertama|pihak kedua|yang menyatakan|bakal calon|\(\.{4,}\)/i.test(rawTblTxt) && !/\bdaftar hadir\b/i.test(rawTblTxt);
+          const isExplicitNoBorder = tblCls.includes('no-border') || tblCls.includes('sig-table') || tblCls.includes('sig-grid') || looksLikeSigTable;
+          if (isExplicitNoBorder && (tblCls.includes('sig-table') || tblCls.includes('sig-grid') || looksLikeSigTable)) {
+            const estH = rows.length * 14 + 22;
+            ensureSpace(Math.min(70, estH));
+          }
           const hasTh = tbl.querySelector('th') !== null;
           const maxCols = Math.max(...rows.map(r => r.querySelectorAll('th, td').length), 1);
 
@@ -5686,6 +5705,8 @@ Instruksi tambahan: Integrasikan klausul, tanggal, nominal, nomor akta/perjanjia
 - Jenis Dokumen: ${tpl.name.replace(/^\d+\.\s*/, '')}
 - Struktur acuan: ${tpl.structure}
 - Nomor Dokumen: ${genNum || (isGenBlank ? '....................' : '(tidak diisi)')}
+- TATA LETAK JUDUL & NOMOR WAJIB: Letakkan judul (<h1>) rata tengah dengan margin bawah rapat (style="text-align:center;margin:0 0 2px 0;"), lalu tepat di bawahnya baris Nomor WAJIB rata tengah dan rapat (style="text-align:center;margin:0 0 12px 0;font-size:0.95em;"). JANGAN pernah menaruh Nomor rata kiri!
+- TABEL TANDA TANGAN WAJIB: Untuk bagian tanda tangan (Pimpinan Rapat, Notulis, Saksi, dll.), gunakan <table class="sig-table" style="width:100%;border:none;margin-top:20px;"> tanpa background abu-abu dan tanpa garis kotak.
 - Kota & Tanggal: ${genCity || (isGenBlank ? '................' : '[Kota]')}, ${genDateText}
 - Mode Blangko Kosong: ${isGenBlank ? 'AKTIF (isi garis titik-titik .................... untuk data yang belum tersedia)' : 'Tidak aktif'}
 - Gaya bahasa: ${currentTone}
@@ -5697,7 +5718,8 @@ Teks dokumen:
 ${raw.slice(0, 14000)}`;
         const r = await callGeminiWithDiscovery(prompt, note);
         if (r.ok) {
-          document.getElementById('printArea').innerHTML = renderGenKopSuratHtml() + r.html;
+          const _cleanGenHtml = r.html.replace(/<p[^>]*>(\s*(?:<strong>)?\s*Nomor\s*:)/gi, '<p style="text-align:center;margin:0 0 12px 0;font-size:0.95em;">$1').replace(/<h1([^>]*)>/gi, '<h1 style="text-align:center;margin:0 0 2px 0;">');
+          document.getElementById('printArea').innerHTML = renderGenKopSuratHtml() + _cleanGenHtml;
           applyTypography();
           document.getElementById('statWords').textContent = document.getElementById('printArea').innerText.trim().split(/\s+/).length;
           document.getElementById('auditBadge').textContent = `AI ✓ (${r.model})`;
@@ -6333,7 +6355,7 @@ ${raw.slice(0, 14000)}`;
       a.download = 'PPT_doelPro_v5.html'; a.click();
     }
   </script>
-  <script src="firebase-config.js?v=27"></script>
-  <script src="doelpro-auth-gate.js?v=27"></script>
+  <script src="firebase-config.js?v=28"></script>
+  <script src="doelpro-auth-gate.js?v=28"></script>
 </body>
 </html>
