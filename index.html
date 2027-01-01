@@ -2704,7 +2704,7 @@ ${currentText.slice(0, 12000)}`;
                     doc.setTextColor(71, 85, 105);
                     doc.text('Meterai Rp 10.000', centerX, cy + 8.5, { align: 'center' });
                   }
-                  cy += 19; // Identical slot height on BOTH columns so names NEVER zig-zag!
+                  cy += 24; // Identical slot height on BOTH columns so names NEVER zig-zag!
 
                   doc.setFont('times', 'bold');
                   doc.setFontSize(10.5);
@@ -3270,7 +3270,7 @@ ${currentText.slice(0, 12000)}`;
           ${renderLinesAsOl(d.petitum, 'Menerima dan mengabulkan gugatan Penggugat seluruhnya;')}
           <h3>SUBSIDAIR</h3>
           <p>Seandainya Pengadilan berpendapat lain, mohon putusan yang seadil-adilnya (<em>ex aequo et bono</em>).</p>
-          <p style="text-align:right;margin-top:20px;">Hormat Kami,<br>${e(d.useCounsel ? 'Kuasa Hukum Penggugat' : 'Penggugat')},<br><br><br><strong><u>${e(d.useCounsel ? d.counsel.name : d.p1.name)}</u></strong></p>`;
+          <p style="text-align:right;margin-top:24px;">Hormat Kami,<br>${e(d.useCounsel ? 'Kuasa Hukum Penggugat' : 'Penggugat')},<br><br><br><br><br><br><strong><u>${e(d.useCounsel ? d.counsel.name : d.p1.name)}</u></strong></p>`;
       }
 
       // 2. PN PERDATA — GUGATAN WANPRESTASI (Master: 2. Gugatan Inkar Janji.docx)
@@ -3296,7 +3296,7 @@ ${currentText.slice(0, 12000)}`;
           ${renderLinesAsOl(d.petitum, 'Menerima dan mengabulkan gugatan Penggugat seluruhnya;')}
           <h3>SUBSIDAIR :</h3>
           <p>Seandainya Pengadilan berpendapat lain, mohon putusan yang seadil-adilnya (<em>ex aequo et bono</em>).</p>
-          <p style="text-align:right;margin-top:20px;">Hormat Kami,<br>${e(d.useCounsel ? 'Kuasa Hukum Penggugat' : 'Penggugat')},<br><br><br><strong><u>${e(d.useCounsel ? d.counsel.name : d.p1.name)}</u></strong></p>`;
+          <p style="text-align:right;margin-top:24px;">Hormat Kami,<br>${e(d.useCounsel ? 'Kuasa Hukum Penggugat' : 'Penggugat')},<br><br><br><br><br><br><strong><u>${e(d.useCounsel ? d.counsel.name : d.p1.name)}</u></strong></p>`;
       }
 
       // 3. PN PERDATA — INVENTARIS ALAT BUKTI (Master: 7. Inventaris Alat Bukti.docx)
@@ -3311,7 +3311,7 @@ ${currentText.slice(0, 12000)}`;
           ${evTbl || '<p><em>Tambahkan daftar alat bukti pada panel kiri.</em></p>'}
           ${d.facts.length ? `<h3>Keterangan Tambahan:</h3>${renderLinesAsOl(d.facts, '')}` : ''}
           <p>Adapun seluruh dokumen-dokumen tertulis yang kami ajukan tersebut di atas telah lunas bea meterai dengan cara pemeteraian di kantor pos sebagaimana ditentukan ketentuan Bea Meterai yang berlaku (UU No. 10 Tahun 2020 tentang Bea Meterai).</p>
-          <p style="text-align:right;margin-top:20px;">Hormat Kami,<br>${e(d.useCounsel ? 'Kuasa Hukum Penggugat' : 'Penggugat')},<br><br><br><strong><u>${e(d.useCounsel ? d.counsel.name : d.p1.name)}</u></strong></p>`;
+          <p style="text-align:right;margin-top:24px;">Hormat Kami,<br>${e(d.useCounsel ? 'Kuasa Hukum Penggugat' : 'Penggugat')},<br><br><br><br><br><br><strong><u>${e(d.useCounsel ? d.counsel.name : d.p1.name)}</u></strong></p>`;
       }
 
       // 4. MASTER SURAT KUASA KHUSUS (Format Autentik Advokat / MK RI — Multi Pemberi & Multi Penerima Kuasa)
@@ -3479,7 +3479,7 @@ ${currentText.slice(0, 12000)}`;
           <p>Bahwa berdasarkan seluruh rangkaian uraian tersebut maka Penggugat mohon kepada Ketua ${e(d.court)} Cq. Majelis Hakim Pemeriksa Perkara <em>a quo</em> untuk memberikan putusan dengan amar sebagai berikut:</p>
           ${renderLinesAsOl(d.petitum, 'Mengabulkan gugatan Penggugat untuk seluruhnya; Menyatakan batal atau tidak sah KTUN objek sengketa; Mewajibkan Tergugat mencabut KTUN; Menghukum Tergugat membayar biaya perkara.')}
           ${d.extra ? `<p><strong>Permohonan Tambahan:</strong> ${e(d.extra)}</p>` : ''}
-          <p style="text-align:right;margin-top:20px;">Hormat Kami,<br>${e(d.useCounsel ? 'Kuasa Hukum Penggugat' : 'Penggugat')},<br><br><br><strong><u>${e(d.useCounsel ? d.counsel.name : d.p1.name)}</u></strong></p>`;
+          <p style="text-align:right;margin-top:24px;">Hormat Kami,<br>${e(d.useCounsel ? 'Kuasa Hukum Penggugat' : 'Penggugat')},<br><br><br><br><br><br><strong><u>${e(d.useCounsel ? d.counsel.name : d.p1.name)}</u></strong></p>`;
       }
 
       // 8. AGRARIA/BPN — SURAT KEBERATAN SERTIFIKAT (Master: SURAT KEBERATAN ATAS PENERBITAN SERTIFIKAT HAK ATAS TANAH.docx)
@@ -4343,7 +4343,7 @@ ${raw.slice(0, 14000)}`;
       a.download = 'PPT_doelPro_v5.html'; a.click();
     }
   </script>
-  <script src="firebase-config.js?v=13"></script>
-  <script src="doelpro-auth-gate.js?v=13"></script>
+  <script src="firebase-config.js?v=14"></script>
+  <script src="doelpro-auth-gate.js?v=14"></script>
 </body>
 </html>
