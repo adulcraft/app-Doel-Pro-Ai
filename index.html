@@ -738,28 +738,15 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
               <label for="genCat" class="block text-[11px] font-semibold text-slate-600 mb-1">Kategori Dokumen Umum</label>
-              <select id="genCat" onchange="onGenCatChange()" class="w-full rounded-xl border border-[#d6d3c4] bg-[#f8f7f2] px-2.5 py-2 text-xs font-medium">
-                <option value="berita_acara">Berita Acara (BA)</option>
-                <option value="surat_resmi">Surat Resmi &amp; Korespondensi (SR)</option>
-                <option value="pernyataan_kuasa">Surat Pernyataan &amp; Kuasa Umum (SP)</option>
-                <option value="keterangan">Surat Keterangan &amp; Rekomendasi (SK)</option>
-                <option value="sdm_org">Administrasi SDM &amp; Organisasi (SDM)</option>
-                <option value="publikasi">Makalah, Laporan &amp; Publikasi (ML)</option>
-              </select>
+              <select id="genCat" onchange="onGenCatChange()" class="w-full rounded-xl border border-[#d6d3c4] bg-[#f8f7f2] px-2.5 py-2 text-xs font-medium"></select>
             </div>
             <div>
               <label for="genTpl" class="block text-[11px] font-semibold text-slate-600 mb-1">Jenis Dokumen Umum</label>
-              <select id="genTpl" onchange="onGenTplChange()" class="w-full rounded-xl border border-[#d6d3c4] bg-[#f8f7f2] px-2.5 py-2 text-xs font-medium">
-                <option value="ba_rapat">1. Berita Acara Rapat / Musyawarah</option>
-                <option value="ba_serah_terima">2. Berita Acara Serah Terima (BAST)</option>
-                <option value="ba_pemeriksaan">3. Berita Acara Pemeriksaan / Verifikasi</option>
-                <option value="ba_kejadian">4. Berita Acara Kejadian / Klarifikasi</option>
-                <option value="ba_kehilangan">5. Berita Acara Kehilangan / Kerusakan</option>
-              </select>
+              <select id="genTpl" onchange="onGenTplChange()" class="w-full rounded-xl border border-[#d6d3c4] bg-[#f8f7f2] px-2.5 py-2 text-xs font-medium"></select>
             </div>
           </div>
 
-          <div id="genTplInfo" class="rounded-xl bg-[#f4f6ef] border border-[#c5cdb5] px-3 py-2 text-[11px] text-[#27351e] leading-relaxed"><strong>Berita Acara · Berita Acara Rapat / Musyawarah</strong><br><span class="text-slate-600">Struktur: Kop Surat → Judul &amp; Nomor → Hari/Tanggal/Tempat/Pimpinan → Daftar Hadir → Pokok Pembahasan → Kesimpulan/Keputusan → Tanda Tangan</span></div>
+          <div id="genTplInfo" class="rounded-xl bg-[#f4f6ef] border border-[#c5cdb5] px-3 py-2 text-[11px] text-[#27351e] leading-relaxed"></div>
 
           <!-- Kop Surat & Mode Blangko Kosong (Dokumen Umum) -->
           <div class="rounded-xl bg-[#f4f6ef] border border-[#c5cdb5] p-3 space-y-2">
@@ -1391,13 +1378,13 @@
     let legalRefDocs = [];
 
     window.addEventListener('DOMContentLoaded', () => {
-      try { lucide.createIcons(); } catch (e) { console.error('lucide init:', e); }
-      try { setupDrop(); } catch (e) { console.error('setupDrop:', e); }
-      try { updateAiLabel(); } catch (e) { console.error('updateAiLabel:', e); }
-      try { initLegalStudio(); } catch (e) { console.error('initLegalStudio:', e); }
-      try { initGeneralStudio(); } catch (e) { console.error('initGeneralStudio:', e); }
-      try { initDefaultRab(); } catch (e) { console.error('initDefaultRab:', e); }
-      try { generateProposal(true); } catch (e) { console.error('generateProposal:', e); }
+      lucide.createIcons();
+      setupDrop();
+      updateAiLabel();
+      initLegalStudio();
+      initGeneralStudio();
+      initDefaultRab();
+      generateProposal(true);
     });
 
     function showToast(msg, type = 'success') {
@@ -5061,20 +5048,10 @@ Instruksi tambahan: Integrasikan klausul, tanggal, nominal, nomor akta/perjanjia
     function initGeneralStudio() {
       const catSel = document.getElementById('genCat');
       if (!catSel) return;
-      const prevCat = catSel.value;
-      const prevTpl = (document.getElementById('genTpl') && document.getElementById('genTpl').value) || '';
-      if (catSel.options.length !== Object.keys(GENERAL_LIBRARY).length || !catSel.value) {
-        catSel.innerHTML = Object.entries(GENERAL_LIBRARY).map(([k, v]) => `<option value="${k}">${escapeHtml(v.name)} (${v.code})</option>`).join('');
-        if (prevCat && GENERAL_LIBRARY[prevCat]) catSel.value = prevCat;
-      }
+      catSel.innerHTML = Object.entries(GENERAL_LIBRARY).map(([k, v]) => `<option value="${k}">${escapeHtml(v.name)} (${v.code})</option>`).join('');
       const dateEl = document.getElementById('genDate');
       if (dateEl && !dateEl.value) dateEl.value = new Date().toISOString().slice(0, 10);
-      const tplSel = document.getElementById('genTpl');
-      if (!tplSel || tplSel.options.length === 0 || !prevTpl) {
-        onGenCatChange();
-      } else {
-        onGenTplChange();
-      }
+      onGenCatChange();
       syncKopToGeneral();
     }
 
@@ -5538,7 +5515,7 @@ ${raw.slice(0, 14000)}`;
       a.download = 'PPT_doelPro_v5.html'; a.click();
     }
   </script>
-  <script src="firebase-config.js?v=24"></script>
-  <script src="doelpro-auth-gate.js?v=24"></script>
+  <script src="firebase-config.js?v=23"></script>
+  <script src="doelpro-auth-gate.js?v=23"></script>
 </body>
 </html>
