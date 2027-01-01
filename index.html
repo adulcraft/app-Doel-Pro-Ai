@@ -239,23 +239,37 @@
             <p id="tplAnatomyDesc" class="text-slate-600 leading-relaxed"></p>
           </div>
 
-          <!-- Proses Pencarian & Analisis Sumber Data (Tepat di bawah Dasar & Anatomi) -->
-          <div id="docSourceAnalyzerPanel" class="rounded-xl bg-[#eef3e6] border-2 border-[#435733]/50 p-3 space-y-2">
+          <!-- Proses Pencarian Dokumen & Checklist Kebutuhan (Tepat di bawah Dasar & Anatomi) -->
+          <div id="docSourceAnalyzerPanel" class="rounded-xl bg-[#eef3e6] border-2 border-[#435733]/50 p-3 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span id="srcAnalyzerTitle" class="text-[11px] font-extrabold text-[#1c2419] flex items-center gap-1.5">
-                🔍 Proses Pencarian Sumber Data
+                🔍 Proses Pencarian Dokumen Master
               </span>
               <div class="flex items-center gap-1.5">
-                <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-white hover:bg-[#f8f7f2] border border-[#435733] text-[#1c2419] text-[10px] font-bold shrink-0">
-                  + Unggah Dokumen
+                <label class="cursor-pointer px-2 py-1 rounded-lg bg-white hover:bg-[#f8f7f2] border border-[#435733]/60 text-[#1c2419] text-[9.5px] font-bold shrink-0" title="Opsional: unggah berkas sumber untuk diisi AI">
+                  + Unggah Berkas
                   <input id="srcAnalyzerFileInput" type="file" multiple accept=".pdf,.docx,.doc,.jpg,.jpeg,.png,.txt,.md" class="hidden" onchange="onSrcAnalyzerFileSelected(this.files); this.value='';">
                 </label>
-                <button type="button" onclick="analyzeSourceDataForCurrentDoc()" class="px-2.5 py-1 rounded-lg bg-[#27351e] hover:bg-[#384b2c] text-[#f6e27a] text-[10px] font-extrabold shrink-0">
-                  Proses &amp; Sesuaikan
+                <button type="button" onclick="analyzeSourceDataForCurrentDoc()" class="px-2 py-1 rounded-lg bg-[#27351e] hover:bg-[#384b2c] text-[#f6e27a] text-[9.5px] font-extrabold shrink-0">
+                  Analisis AI
                 </button>
               </div>
             </div>
-            <p id="srcAnalyzerHint" class="text-[10px] text-[#27351e] leading-snug"></p>
+
+            <!-- Progress bar bergaya download (berjalan otomatis saat pilih Kategori / Jenis Dokumen) -->
+            <div id="docScanProgressWrap" class="space-y-1">
+              <div class="flex items-center justify-between text-[10px] font-bold text-[#27351e]">
+                <span id="docScanStatusText">Siap memindai dokumen master...</span>
+                <span id="docScanPercent">100%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-white border border-[#c5cdb5] overflow-hidden">
+                <div id="docScanBar" class="h-full rounded-full bg-gradient-to-r from-[#27351e] via-[#435733] to-[#d4af37] transition-all duration-150" style="width:100%"></div>
+              </div>
+            </div>
+
+            <!-- Hasil checklist kolom & dokumen yang wajib diisi -->
+            <div id="docScanChecklist" class="hidden rounded-lg bg-white border border-[#c5cdb5] p-2.5 space-y-1.5 text-[10.5px] text-[#1c2419]"></div>
+
             <div id="srcAnalyzerFileStatus" class="hidden text-[10px] text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5 font-semibold"></div>
             <div id="srcAnalyzerResult" class="hidden text-[10.5px] text-[#1c2419] bg-white border border-[#c5cdb5] rounded-lg p-2.5 space-y-1.5"></div>
           </div>
@@ -452,8 +466,9 @@
 
           <!-- Pihak I -->
           <div class="rounded-xl bg-[#f8f7f2] border border-[#d6d3c4] p-3 space-y-2">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <span id="p1Title" class="text-[11px] font-extrabold uppercase tracking-wider text-[#27351e]">Pihak I (Penggugat / Pemohon)</span>
+              <button type="button" onclick="addExtraP1()" class="px-2 py-0.5 rounded-lg bg-[#27351e] hover:bg-[#384b2c] text-[#f6e27a] text-[10px] font-bold shrink-0">+ Tambah Pihak I</button>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <input id="p1Name" type="text" placeholder="Nama Lengkap / PT / CV" class="w-full rounded-lg border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-xs">
@@ -469,17 +484,22 @@
             </div>
             <textarea id="p1Address" rows="2" placeholder="Alamat lengkap sesuai KTP / domisili hukum..." class="w-full rounded-lg border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-xs"></textarea>
             <input id="p1Contact" type="text" placeholder="Telepon / Email (opsional)" class="w-full rounded-lg border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-xs">
+            <div id="extraP1List" class="space-y-2 pt-1"></div>
           </div>
 
           <!-- Pihak II -->
           <div id="p2IdentityBox" class="rounded-xl bg-[#f8f7f2] border border-[#d6d3c4] p-3 space-y-2">
-            <span id="p2Title" class="block text-[11px] font-extrabold uppercase tracking-wider text-[#27351e]">Pihak II (Tergugat / Termohon)</span>
+            <div class="flex items-center justify-between gap-2">
+              <span id="p2Title" class="text-[11px] font-extrabold uppercase tracking-wider text-[#27351e]">Pihak II (Tergugat / Termohon)</span>
+              <button type="button" onclick="addExtraP2()" class="px-2 py-0.5 rounded-lg bg-[#27351e] hover:bg-[#384b2c] text-[#f6e27a] text-[10px] font-bold shrink-0">+ Tambah Pihak II</button>
+            </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <input id="p2Name" type="text" placeholder="Nama Lengkap / Badan Hukum" class="w-full rounded-lg border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-xs">
               <input id="p2Id" type="text" placeholder="NIK / Jabatan / Identitas" class="w-full rounded-lg border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-xs">
             </div>
             <input id="p2Job" type="text" placeholder="Pekerjaan / Instansi / Kedudukan" class="w-full rounded-lg border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-xs">
             <textarea id="p2Address" rows="2" placeholder="Alamat lengkap / domisili hukum Pihak II..." class="w-full rounded-lg border border-[#d6d3c4] bg-white px-2.5 py-1.5 text-xs"></textarea>
+            <div id="extraP2List" class="space-y-2 pt-1"></div>
           </div>
 
           <!-- Kuasa Hukum Optional -->
@@ -498,6 +518,11 @@
                 <input id="cPoaDate" type="date" title="Tanggal Surat Kuasa Khusus" class="w-full rounded-lg border border-amber-200 bg-white px-2.5 py-1.5 text-xs">
               </div>
               <input id="cAddress" type="text" placeholder="Alamat Kantor Hukum" class="w-full rounded-lg border border-amber-200 bg-white px-2.5 py-1.5 text-xs">
+              <div class="flex items-center justify-between pt-1">
+                <span class="text-[10px] font-bold text-amber-900">Advokat / Kuasa Hukum Tambahan (jika lebih dari 1):</span>
+                <button type="button" onclick="addExtraCounsel()" class="px-2 py-0.5 rounded-lg bg-[#27351e] hover:bg-[#384b2c] text-[#f6e27a] text-[10px] font-bold shrink-0">+ Tambah Advokat</button>
+              </div>
+              <div id="extraCounselList" class="space-y-1.5"></div>
             </div>
           </div>
         </div>
@@ -2304,19 +2329,19 @@
     function initSkkMultiDefaults() {
       if (!skkGrantors.length) {
         skkGrantors = [{
-          name: (document.getElementById('p1Name') && document.getElementById('p1Name').value.trim()) || 'Hendra Wijaya',
-          ttl: (document.getElementById('p1Birth') && document.getElementById('p1Birth').value.trim()) || 'Jakarta, 12 Mei 1982',
-          gender: 'Laki-laki',
-          religion: (document.getElementById('p1Religion') && document.getElementById('p1Religion').value.trim()) || 'Islam',
-          job: (document.getElementById('p1Job') && document.getElementById('p1Job').value.trim()) || 'Wiraswasta',
+          name: (document.getElementById('p1Name') && document.getElementById('p1Name').value.trim()) || '',
+          ttl: (document.getElementById('p1Birth') && document.getElementById('p1Birth').value.trim()) || '',
+          gender: '',
+          religion: (document.getElementById('p1Religion') && document.getElementById('p1Religion').value.trim()) || '',
+          job: (document.getElementById('p1Job') && document.getElementById('p1Job').value.trim()) || '',
           nat: 'Indonesia',
-          addr: (document.getElementById('p1Address') && document.getElementById('p1Address').value.trim()) || 'Jl. Fatmawati Raya No. 28, Cilandak, Jakarta Selatan'
+          addr: (document.getElementById('p1Address') && document.getElementById('p1Address').value.trim()) || ''
         }];
       }
       if (!skkAdvocates.length) {
         skkAdvocates = [{
-          name: (document.getElementById('cName') && document.getElementById('cName').value.trim()) || 'R. Arif Pratama, S.H., M.H.',
-          kta: (document.getElementById('cKta') && document.getElementById('cKta').value.trim()) || '18.04291/PERADI'
+          name: (document.getElementById('cName') && document.getElementById('cName').value.trim()) || '',
+          kta: (document.getElementById('cKta') && document.getElementById('cKta').value.trim()) || ''
         }];
       }
       const fn = document.getElementById('skkFirmName');
@@ -3174,7 +3199,7 @@ ${currentText.slice(0, 12000)}`;
       const catSel = document.getElementById('legalCat');
       catSel.innerHTML = Object.entries(LEGAL_LIBRARY).map(([k, v]) => `<option value="${k}">${escapeHtml(v.name)}</option>`).join('');
       onLegalCategoryChange(true);
-      fillLegalSample(true);
+      renderLegalEvidence();
       generateLegalDoc(true);
     }
 
@@ -3188,7 +3213,7 @@ ${currentText.slice(0, 12000)}`;
       document.getElementById('legCourt').value = '';
       onLegalTemplateChange();
       renderDynamicKeyPoints();
-      const cfgAuto = CATEGORY_KEY_FIELDS[catKey]; if (cfgAuto && !silent) document.getElementById('legExtra').value = 'Dasar Hukum Otomatis: ' + cfgAuto.pasal;
+      const cfgAuto = CATEGORY_KEY_FIELDS[catKey]; if (cfgAuto && !silent) document.getElementById('legExtra').placeholder = 'Dasar hukum: ' + cfgAuto.pasal;
       if (!silent) { if (isSkkFocusMode) setSkkFocusMode(false); showToast(`Kategori beralih ke ${cat.name}`, 'info'); }
     }
 
@@ -3286,48 +3311,93 @@ ${currentText.slice(0, 12000)}`;
       }
     }
 
+    let _docScanTimer = null;
+    function getRequiredChecklistForDoc(catKey, tpl) {
+      const cfg = getTemplateFieldConfig(catKey, tpl);
+      const id = ((tpl && tpl.id) || '').toLowerCase();
+      const mode = (tpl && tpl.mode) || '';
+      const fieldItems = (cfg && cfg.fields ? cfg.fields : []).map(f => f.label);
+      const common = [];
+      if (mode === 'contract') {
+        common.push('Identitas Pihak Pertama & Pihak Kedua (KTP/Akta)');
+        common.push('Nomor Perjanjian, Tanggal, & Nilai Kontrak');
+      } else if (id === 'alat_bukti') {
+        common.push('Nomor Perkara & Pengadilan Tujuan');
+        common.push('Daftar Bukti Surat (P-1 s.d. P-n) + status meterai');
+      } else if (mode === 'poa') {
+        common.push('Identitas Pemberi Kuasa & Penerima Kuasa (Advokat/KTA)');
+        common.push('Perkara / Tahapan Kuasa khusus yang diberikan');
+      } else {
+        common.push('Identitas Para Pihak (Pihak I & Pihak II)');
+        common.push('Kota, Tanggal, Nomor Surat/Perkara & Instansi Tujuan');
+      }
+      let docAttach = 'Dokumen pendukung / bukti surat relevan (jika ada)';
+      if (id === 'jawaban_rek' || id === 'jawaban_biasa' || id === 'tun_jawaban' || id === 'phi_jawaban') docAttach = 'Surat Gugatan yang dijawab/dieksepsi';
+      else if (id === 'replik_pn' || id === 'replik_pid') docAttach = 'Surat Jawaban / Eksepsi (atau Pledoi)';
+      else if (id === 'duplik_pn') docAttach = 'Surat Replik Penggugat';
+      else if (id === 'eksepsi_pid' || id === 'pledoi') docAttach = 'Surat Dakwaan / Tuntutan JPU';
+      else if (id === 'banding') docAttach = 'Salinan Putusan Pengadilan';
+      else if (id === 'phi_bipartit' || id === 'phi_tripartit') docAttach = 'Perjanjian Kerja, Slip Gaji / Bukti PHK, Risalah Bipartit';
+      else if (id === 'somasi') docAttach = 'Perjanjian / Invoice / Bukti Tagihan';
+      else if (mode === 'contract') docAttach = 'Draf awal / MoU / Penawaran (opsional)';
+      return {
+        title: `Kebutuhan Data: ${(tpl && tpl.name ? tpl.name.replace(/^\d+\.\s*/, '') : 'Dokumen')}`,
+        items: [...common, ...fieldItems],
+        attach: docAttach
+      };
+    }
+
     function updateSourceAnalyzerPrompt(catKey, tpl) {
       const titleEl = document.getElementById('srcAnalyzerTitle');
-      const hintEl = document.getElementById('srcAnalyzerHint');
-      const resEl = document.getElementById('srcAnalyzerResult');
-      if (!tpl || !hintEl) return;
-      const id = (tpl.id || '').toLowerCase();
-      const mode = tpl.mode || '';
-      let title = '🔍 Proses Pencarian Sumber Data';
-      let hint = 'Lampirkan dokumen sumber (PDF/Word/Foto/TXT) lalu tekan Proses & Sesuaikan agar kolom di bawah terisi relevan otomatis.';
+      const statusEl = document.getElementById('docScanStatusText');
+      const pctEl = document.getElementById('docScanPercent');
+      const barEl = document.getElementById('docScanBar');
+      const chkEl = document.getElementById('docScanChecklist');
+      if (!tpl || !barEl) return;
 
-      if (id === 'jawaban_rek' || id === 'jawaban_biasa' || id === 'tun_jawaban' || id === 'phi_jawaban') {
-        title = '🔍 Lampirkan & Analisis Surat Gugatan';
-        hint = 'Unggah <strong>Surat Gugatan</strong> yang akan dijawab/dieksepsi. Sistem akan membaca dan memunculkan <strong>hal-hal yang perlu dijawab &amp; poin eksepsi</strong> untuk kolom di bawah.';
-      } else if (id === 'replik_pn' || id === 'replik_pid') {
-        title = '🔍 Lampirkan & Analisis Jawaban / Eksepsi';
-        hint = 'Unggah <strong>Surat Jawaban / Eksepsi</strong> (atau Pledoi) yang akan ditanggapi agar muncul poin tanggapan yang relevan.';
-      } else if (id === 'duplik_pn') {
-        title = '🔍 Lampirkan & Analisis Replik';
-        hint = 'Unggah <strong>Surat Replik</strong> Penggugat untuk memetakan poin bantahan lanjutan pada Duplik.';
-      } else if (id === 'kesimpulan_pn') {
-        title = '🔍 Lampirkan & Analisis Berkas / Bukti Sidang';
-        hint = 'Unggah <strong>Gugatan, Jawaban, atau Daftar Bukti</strong> untuk merangkum fakta terbukti pada Kesimpulan.';
-      } else if (id === 'eksepsi_pid' || id === 'pledoi') {
-        title = '🔍 Lampirkan & Analisis Dakwaan / Tuntutan JPU';
-        hint = 'Unggah <strong>Surat Dakwaan / Tuntutan JPU</strong> agar pasal, kelemahan dakwaan, dan poin pembelaan langsung terpetakan.';
-      } else if (id === 'banding') {
-        title = '🔍 Lampirkan & Analisis Putusan Pengadilan';
-        hint = 'Unggah <strong>Putusan Pengadilan</strong> untuk mengekstrak nomor/tanggal putusan, pertimbangan hakim, dan alasan keberatan.';
-      } else if (id === 'somasi' || mode === 'notice') {
-        title = '🔍 Lampirkan & Analisis Perjanjian / Tagihan';
-        hint = 'Unggah <strong>Perjanjian, Invoice, atau Bukti Kewajiban</strong> agar dasar somasi/permohonan dan nominal langsung terisi.';
-      } else if (mode === 'contract') {
-        title = '🔍 Lampirkan & Analisis Draf / Penawaran Awal';
-        hint = 'Unggah <strong>Draf Sebelumnya, MoU, atau Penawaran</strong> untuk melengkapi pasal hak &amp; kewajiban secara akurat.';
-      } else if (mode === 'opinion') {
-        title = '🔍 Lampirkan & Analisis Dokumen Kasus';
-        hint = 'Unggah <strong>Kontrak, Somasi, atau Kronologi Kasus</strong> untuk merumuskan isu hukum, risiko, dan rekomendasi.';
-      }
+      if (_docScanTimer) { clearInterval(_docScanTimer); _docScanTimer = null; }
+      const shortName = (tpl.name || '').replace(/^\d+\.\s*/, '');
+      if (titleEl) titleEl.textContent = `🔍 Pencarian Dokumen: ${shortName}`;
+      if (chkEl) chkEl.classList.add('hidden');
 
-      if (titleEl) titleEl.textContent = title;
-      hintEl.innerHTML = hint;
-      if (resEl && !legalRefDocs.length) resEl.classList.add('hidden');
+      let pct = 0;
+      barEl.style.width = '0%';
+      if (pctEl) pctEl.textContent = '0%';
+      if (statusEl) statusEl.textContent = `Mencari master "${tpl.ref}"...`;
+
+      _docScanTimer = setInterval(() => {
+        pct = Math.min(100, pct + 18);
+        barEl.style.width = pct + '%';
+        if (pctEl) pctEl.textContent = pct + '%';
+        if (statusEl) {
+          if (pct < 45) statusEl.textContent = `Mencari master "${tpl.ref}"...`;
+          else if (pct < 85) statusEl.textContent = 'Menyusun daftar kolom & kebutuhan data...';
+          else if (pct < 100) statusEl.textContent = 'Menyesuaikan formulir di bawah...';
+          else statusEl.textContent = `✓ Selesai — ${shortName} siap dilengkapi`;
+        }
+        if (pct >= 100) {
+          clearInterval(_docScanTimer);
+          _docScanTimer = null;
+          if (chkEl) {
+            const info = getRequiredChecklistForDoc(catKey, tpl);
+            chkEl.innerHTML = `
+              <div class="font-extrabold text-emerald-800 flex items-center justify-between gap-2">
+                <span>✓ ${escapeHtml(info.title)}</span>
+                <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">${info.items.length} poin</span>
+              </div>
+              <div class="text-[9.5px] font-bold text-slate-600">Kolom yang perlu diisi di bawah:</div>
+              <ul class="list-disc pl-4 space-y-0.5 text-slate-700">
+                ${info.items.map(it => `<li>${escapeHtml(it)}</li>`).join('')}
+              </ul>
+              <div class="pt-1 border-t border-[#ecebe2] text-[10px] text-[#27351e]">
+                <strong>Lampiran disarankan:</strong> ${escapeHtml(info.attach)}
+              </div>
+            `;
+            chkEl.classList.remove('hidden');
+          }
+        }
+      }, 65);
+
       syncSrcAnalyzerFileStatus();
     }
 
@@ -3696,6 +3766,101 @@ ${combined}`;
       el.style.lineHeight = document.getElementById('legSpacing').value;
     }
 
+    let extraP1Items = [];
+    let extraP2Items = [];
+    let extraCounselItems = [];
+
+    function addExtraP1() {
+      extraP1Items.push({ name: '', id: '', job: '', addr: '' });
+      renderExtraP1();
+    }
+    function removeExtraP1(idx) {
+      extraP1Items.splice(idx, 1);
+      renderExtraP1();
+      generateLegalDoc(true);
+    }
+    function updateExtraP1(idx, key, val) {
+      if (extraP1Items[idx]) extraP1Items[idx][key] = val;
+      generateLegalDoc(true);
+    }
+    function renderExtraP1() {
+      const box = document.getElementById('extraP1List');
+      if (!box) return;
+      box.innerHTML = extraP1Items.map((it, i) => `
+        <div class="rounded-lg bg-white border border-[#c5cdb5] p-2 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-extrabold text-[#27351e]">Pihak I Tambahan #${i + 2}</span>
+            <button type="button" onclick="removeExtraP1(${i})" class="text-[10px] font-bold text-rose-600 px-1">✕ Hapus</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            <input type="text" value="${escapeHtml(it.name)}" oninput="updateExtraP1(${i},'name',this.value)" placeholder="Nama Lengkap / PT / CV" class="w-full rounded border border-[#d6d3c4] px-2 py-1 text-[11px]">
+            <input type="text" value="${escapeHtml(it.id)}" oninput="updateExtraP1(${i},'id',this.value)" placeholder="NIK / No. KTP / NIB" class="w-full rounded border border-[#d6d3c4] px-2 py-1 text-[11px]">
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            <input type="text" value="${escapeHtml(it.job)}" oninput="updateExtraP1(${i},'job',this.value)" placeholder="Pekerjaan / Jabatan" class="w-full rounded border border-[#d6d3c4] px-2 py-1 text-[11px]">
+            <input type="text" value="${escapeHtml(it.addr)}" oninput="updateExtraP1(${i},'addr',this.value)" placeholder="Alamat lengkap" class="w-full rounded border border-[#d6d3c4] px-2 py-1 text-[11px]">
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addExtraP2() {
+      extraP2Items.push({ name: '', id: '', addr: '' });
+      renderExtraP2();
+    }
+    function removeExtraP2(idx) {
+      extraP2Items.splice(idx, 1);
+      renderExtraP2();
+      generateLegalDoc(true);
+    }
+    function updateExtraP2(idx, key, val) {
+      if (extraP2Items[idx]) extraP2Items[idx][key] = val;
+      generateLegalDoc(true);
+    }
+    function renderExtraP2() {
+      const box = document.getElementById('extraP2List');
+      if (!box) return;
+      box.innerHTML = extraP2Items.map((it, i) => `
+        <div class="rounded-lg bg-white border border-[#c5cdb5] p-2 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-extrabold text-[#27351e]">Pihak II Tambahan #${i + 2}</span>
+            <button type="button" onclick="removeExtraP2(${i})" class="text-[10px] font-bold text-rose-600 px-1">✕ Hapus</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            <input type="text" value="${escapeHtml(it.name)}" oninput="updateExtraP2(${i},'name',this.value)" placeholder="Nama Lengkap / Badan Hukum" class="w-full rounded border border-[#d6d3c4] px-2 py-1 text-[11px]">
+            <input type="text" value="${escapeHtml(it.id)}" oninput="updateExtraP2(${i},'id',this.value)" placeholder="NIK / Jabatan / Identitas" class="w-full rounded border border-[#d6d3c4] px-2 py-1 text-[11px]">
+          </div>
+          <input type="text" value="${escapeHtml(it.addr)}" oninput="updateExtraP2(${i},'addr',this.value)" placeholder="Alamat lengkap Pihak II" class="w-full rounded border border-[#d6d3c4] px-2 py-1 text-[11px]">
+        </div>
+      `).join('');
+    }
+
+    function addExtraCounsel() {
+      extraCounselItems.push({ name: '', kta: '' });
+      renderExtraCounsel();
+    }
+    function removeExtraCounsel(idx) {
+      extraCounselItems.splice(idx, 1);
+      renderExtraCounsel();
+      generateLegalDoc(true);
+    }
+    function updateExtraCounsel(idx, key, val) {
+      if (extraCounselItems[idx]) extraCounselItems[idx][key] = val;
+      generateLegalDoc(true);
+    }
+    function renderExtraCounsel() {
+      const box = document.getElementById('extraCounselList');
+      if (!box) return;
+      box.innerHTML = extraCounselItems.map((it, i) => `
+        <div class="flex items-center gap-1.5">
+          <span class="text-[10px] font-bold text-amber-950 w-4 shrink-0">${i + 2}.</span>
+          <input type="text" value="${escapeHtml(it.name)}" oninput="updateExtraCounsel(${i},'name',this.value)" placeholder="Nama Advokat &amp; Gelar (S.H., M.H.)" class="flex-1 rounded border border-amber-200 bg-white px-2 py-1 text-[11px]">
+          <input type="text" value="${escapeHtml(it.kta)}" oninput="updateExtraCounsel(${i},'kta',this.value)" placeholder="KTA / NIA" class="w-28 rounded border border-amber-200 bg-white px-2 py-1 text-[11px]">
+          <button type="button" onclick="removeExtraCounsel(${i})" class="px-1.5 py-1 text-rose-600 text-[10px] font-bold">✕</button>
+        </div>
+      `).join('');
+    }
+
     function gatherLegalData() {
       const cat = LEGAL_LIBRARY[document.getElementById('legalCat').value];
       const tpl = cat.templates.find(t => t.id === document.getElementById('legalTpl').value) || cat.templates[0];
@@ -3710,7 +3875,7 @@ ${combined}`;
         subject: document.getElementById('legSubject').value.trim() || tpl.name.replace(/^\d+\.\s*/, ''),
         value: Number(document.getElementById('legValue').value) || 0,
         p1: {
-          name: document.getElementById('p1Name').value.trim() || (document.getElementById('useBlangkoMode').checked ? '........................................' : `[Nama ${cat.p1Role}]`),
+          name: [document.getElementById('p1Name').value.trim(), ...extraP1Items.map(x => x.name.trim())].filter(Boolean).join('; ') || (document.getElementById('useBlangkoMode').checked ? '........................................' : `[Nama ${cat.p1Role}]`),
           id: document.getElementById('p1Id').value.trim(),
           birth: document.getElementById('p1Birth').value.trim(),
           religion: document.getElementById('p1Religion').value.trim(),
@@ -3720,7 +3885,7 @@ ${combined}`;
           contact: document.getElementById('p1Contact').value.trim()
         },
         p2: {
-          name: document.getElementById('p2Name').value.trim() || (document.getElementById('useBlangkoMode').checked ? '........................................' : `[Nama ${cat.p2Role}]`),
+          name: [document.getElementById('p2Name').value.trim(), ...extraP2Items.map(x => x.name.trim())].filter(Boolean).join('; ') || (document.getElementById('useBlangkoMode').checked ? '........................................' : `[Nama ${cat.p2Role}]`),
           id: document.getElementById('p2Id').value.trim(),
           job: document.getElementById('p2Job').value.trim(),
           address: document.getElementById('p2Address').value.trim() || '[Alamat Lengkap]'
@@ -3728,7 +3893,7 @@ ${combined}`;
         useCounsel: document.getElementById('useCounsel').checked && !!document.getElementById('cName').value.trim(),
         counsel: {
           name: document.getElementById('cName').value.trim(),
-          kta: document.getElementById('cKta').value.trim(),
+          kta: [document.getElementById('cKta').value.trim(), ...extraCounselItems.map(x => x.kta.trim())].filter(Boolean).join('; '),
           firm: document.getElementById('cFirm').value.trim(),
           poaDate: formatDateId(document.getElementById('cPoaDate').value),
           address: document.getElementById('cAddress').value.trim()
@@ -4872,7 +5037,7 @@ ${raw.slice(0, 14000)}`;
       a.download = 'PPT_doelPro_v5.html'; a.click();
     }
   </script>
-  <script src="firebase-config.js?v=17"></script>
-  <script src="doelpro-auth-gate.js?v=17"></script>
+  <script src="firebase-config.js?v=20"></script>
+  <script src="doelpro-auth-gate.js?v=20"></script>
 </body>
 </html>
