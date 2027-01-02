@@ -596,6 +596,7 @@
       try { sessionStorage.setItem(DEMO_MODE_KEY, "1"); } catch (_) {}
       removeOverlay();
       showAccountPill("Mode Demo");
+      applyDemoRestrictions();
     });
 
     wrap.querySelector("#dpForgotBtn").addEventListener("click", async () => {
@@ -725,10 +726,175 @@
     });
   }
 
+
+  /* ==================== PEMBATASAN MODE DEMO ==================== */
+  let dpDemoGuardInstalled = false;
+
+  function showDemoLockModal(featureName) {
+    if (document.getElementById("dpDemoLockModal")) return;
+    const modal = document.createElement("div");
+    modal.id = "dpDemoLockModal";
+    modal.style.cssText = "position:fixed;inset:0;z-index:2147483645;background:rgba(15,23,14,0.72);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;font-family:'Plus Jakarta Sans',system-ui,sans-serif;";
+    modal.innerHTML = `
+      <div style="background:#fffdf6;border:2px solid #d4af37;border-radius:18px;max-width:400px;width:100%;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,0.45);text-align:center;">
+        <div style="width:48px;height:48px;margin:0 auto 10px;border-radius:999px;background:#fef3c7;border:1.5px solid #d4af37;display:flex;align-items:center;justify-content:center;font-size:22px;">🔒</div>
+        <h3 style="margin:0 0 6px;font-size:16px;font-weight:800;color:#1c2419;">Fitur Terkunci di Mode Demo</h3>
+        <p style="margin:0 0 14px;font-size:12.5px;line-height:1.55;color:#475569;">
+          <strong>${featureName || "Fitur ini"}</strong> tidak dapat digunakan pada <strong>Mode Demo</strong>.<br>
+          Ekspor Word/PDF/PPT, Cetak, Salin dokumen, Foto/Scan KTP, Arsip, dan AI Gemini hanya tersedia untuk akun yang sudah diaktivasi.
+        </p>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <a href="https://wa.me/6281298352951?text=Halo%20Admin%20%40doelPro%20Studio%2C%20saya%20ingin%20aktivasi%20akun." target="_blank" rel="noopener" style="display:block;padding:10px 14px;border-radius:11px;background:#27351e;color:#f6e27a;font-size:12.5px;font-weight:800;text-decoration:none;">Hubungi Aktivasi (WA 081298352951)</a>
+          <button type="button" id="dpDemoGoLogin" style="padding:10px 14px;border-radius:11px;background:#f4f3ec;border:1px solid #d6d3c4;color:#1c2419;font-size:12px;font-weight:700;cursor:pointer;">Masuk / Daftar Akun Teraktivasi</button>
+          <button type="button" id="dpDemoCloseLock" style="padding:7px 14px;border-radius:10px;background:transparent;border:none;color:#64748b;font-size:11.5px;font-weight:600;cursor:pointer;">Tutup &amp; Lanjut Lihat Fitur</button>
+        </div>
+      </div>`;
+    document.body.appendChild(modal);
+    modal.addEventListener("click", (e) => { if (e.target === modal) modal.remove(); });
+    modal.querySelector("#dpDemoCloseLock").addEventListener("click", () => modal.remove());
+    modal.querySelector("#dpDemoGoLogin").addEventListener("click", () => {
+      modal.remove();
+      try { sessionStorage.removeItem(DEMO_MODE_KEY); } catch (_) {}
+      location.reload();
+    });
+  }
+
+  function applyDemoRestrictions() {
+    if (!isDemoMode() || dpDemoGuardInstalled) return;
+    dpDemoGuardInstalled = true;
+
+    const st = document.createElement("style");
+    st.id = "dpDemoStyle";
+    st.textContent = `
+      #legalPrintArea, #printArea, #bundlePrintArea, #proposalPreviewSheet {
+        position: relative !important;
+        user-select: none !important;
+        -webkit-user-select: none !important;
+      }
+      #legalPrintArea::after, #printArea::after, #bundlePrintArea::after, #proposalPreviewSheet::after {
+        content: "MODE DEMO • @doelPro Studio\\A Aktivasi: 0812-9835-2951";
+        white-space: pre;
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        font-family: 'Plus Jakarta Sans', Arial, sans-serif;
+        font-size: 28px;
+        font-weight: 900;
+        letter-spacing: 0.08em;
+        color: rgba(153, 27, 27, 0.16);
+        transform: rotate(-28deg);
+        pointer-events: none !important;
+        z-index: 20;
+      }
+      #dpDemoBanner {
+        position: sticky;
+        top: 0;
+        z-index: 9000;
+        background: #7f1d1d;
+        color: #fef2f2;
+        font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 7px 12px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border-bottom: 1.5px solid #d4af37;
+      }
+      #dpDemoBanner a {
+        background: #d4af37;
+        color: #161f12;
+        padding: 3px 10px;
+        border-radius: 999px;
+        text-decoration: none;
+        font-weight: 800;
+        font-size: 10.5px;
+      }
+      @media print {
+        body * { display: none !important; }
+        body::after {
+          display: block !important;
+          content: "Cetak tidak tersedia di Mode Demo @doelPro Studio. Aktivasi: WA 081298352951";
+          font-size: 20px; font-weight: bold; padding: 40px; text-align: center;
+        }
+      }
+    `;
+    document.head.appendChild(st);
+
+    if (!document.getElementById("dpDemoBanner")) {
+      const bn = document.createElement("div");
+      bn.id = "dpDemoBanner";
+      bn.innerHTML = `<span>🔒 Mode Demo (Lihat Fitur) — Ekspor Word/PDF/PPT, Cetak, Salin, Scan KTP, Arsip &amp; AI dikunci.</span><a href="https://wa.me/6281298352951?text=Halo%20Admin%20%40doelPro%20Studio%2C%20saya%20ingin%20aktivasi%20akun." target="_blank" rel="noopener">Aktivasi Sekarang</a>`;
+      document.body.insertBefore(bn, document.body.firstChild);
+    }
+
+    ["printArea", "legalPrintArea", "bundlePrintArea", "proposalPreviewSheet"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.setAttribute("contenteditable", "false");
+    });
+
+    ["copy", "cut", "contextmenu"].forEach(evt => {
+      document.addEventListener(evt, (e) => {
+        if (!isDemoMode()) return;
+        const inSheet = e.target && e.target.closest && e.target.closest("#legalPrintArea, #printArea, #bundlePrintArea, #proposalPreviewSheet");
+        if (inSheet) {
+          e.preventDefault();
+          e.stopPropagation();
+          showDemoLockModal("Salin teks dokumen");
+        }
+      }, true);
+    });
+
+    const _origPrint = window.print;
+    window.print = function () {
+      if (isDemoMode()) {
+        showDemoLockModal("Cetak dokumen");
+        return;
+      }
+      return _origPrint.apply(window, arguments);
+    };
+
+    const blockedRe = /\b(word|pdf|ppt|cetak|print|salin|copy|arsipkan|gabungkan|sempurnakan ai|proses dengan ai|analisis ai|foto\s*\/\s*scan ktp|scan ktp|ai engine|ai aktif)\b/i;
+    const blockedOnclickRe = /export|buildRealDocx|print\b|copy|openPptModal|saveBundleToArchive|mergeBundleToPreview|enhanceLegalWithAI|openAiModal|scanKtpToParty|analyzeLegalRefDocs/i;
+
+    document.addEventListener("click", (e) => {
+      if (!isDemoMode()) return;
+      if (e.target && e.target.closest && (e.target.closest("#dpDemoLockModal") || e.target.closest("#dpDemoBanner") || e.target.closest("#dpAccountPill"))) return;
+      const el = e.target && e.target.closest ? e.target.closest("button, a, label") : null;
+      if (!el) return;
+      const txt = (el.textContent || "").trim();
+      const oc = el.getAttribute("onclick") || "";
+      const hasKtpInput = el.querySelector && el.querySelector('input[onchange*="scanKtpToParty"]');
+      if (hasKtpInput || blockedRe.test(txt) || blockedOnclickRe.test(oc)) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        showDemoLockModal(hasKtpInput ? "Foto / Scan KTP" : (txt.slice(0, 40) || "Fitur ini"));
+      }
+    }, true);
+
+    document.addEventListener("change", (e) => {
+      if (!isDemoMode()) return;
+      const oc = (e.target && e.target.getAttribute && e.target.getAttribute("onchange")) || "";
+      if (/scanKtpToParty|handleBundleFiles|handleLegalRefFiles/i.test(oc)) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.target.value = "";
+        showDemoLockModal("Upload / Scan Dokumen");
+      }
+    }, true);
+  }
+
   async function boot() {
     if (isDemoMode()) {
       injectStyles();
       showAccountPill("Mode Demo");
+      applyDemoRestrictions();
       return;
     }
 
