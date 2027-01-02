@@ -793,27 +793,42 @@
         position: sticky;
         top: 0;
         z-index: 9000;
-        background: #7f1d1d;
-        color: #fef2f2;
+        background: linear-gradient(135deg, #6b151a 0%, #831c23 100%);
+        color: #fff8eb;
         font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-        font-size: 11px;
-        font-weight: 700;
-        padding: 7px 12px;
+        font-size: 12.5px;
+        line-height: 1.45;
+        letter-spacing: 0.015em;
+        font-weight: 600;
+        text-align: center;
+        padding: 10px 16px;
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: center;
-        gap: 8px;
-        border-bottom: 1.5px solid #d4af37;
+        gap: 8px 12px;
+        border-bottom: 2px solid #d4af37;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.22);
+      }
+      #dpDemoBanner span {
+        text-align: center;
+        max-width: 680px;
+      }
+      #dpDemoBanner strong {
+        color: #f6e27a;
+        font-weight: 800;
       }
       #dpDemoBanner a {
-        background: #d4af37;
+        background: linear-gradient(135deg, #f6e27a 0%, #d4af37 100%);
         color: #161f12;
-        padding: 3px 10px;
+        padding: 6px 16px;
         border-radius: 999px;
         text-decoration: none;
         font-weight: 800;
-        font-size: 10.5px;
+        font-size: 12px;
+        letter-spacing: 0.02em;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+        white-space: nowrap;
       }
       @media print {
         body * { display: none !important; }
@@ -829,7 +844,7 @@
     if (!document.getElementById("dpDemoBanner")) {
       const bn = document.createElement("div");
       bn.id = "dpDemoBanner";
-      bn.innerHTML = `<span>🔒 Mode Demo (Lihat Fitur) — Ekspor Word/PDF/PPT, Cetak, Salin, Scan KTP, Arsip &amp; AI dikunci.</span><a href="https://wa.me/6281298352951?text=Halo%20Admin%20%40doelPro%20Studio%2C%20saya%20ingin%20aktivasi%20akun." target="_blank" rel="noopener">Aktivasi Sekarang</a>`;
+      bn.innerHTML = `<span>🔒 <strong>Mode Demo (Lihat Fitur)</strong> — Ekspor Word/PDF/PPT, Cetak, Salin, Scan KTP, Arsip &amp; AI dikunci.</span><a href="https://wa.me/6281298352951?text=Halo%20Admin%20%40doelPro%20Studio%2C%20saya%20ingin%20aktivasi%20akun." target="_blank" rel="noopener">Aktivasi Sekarang</a>`;
       document.body.insertBefore(bn, document.body.firstChild);
     }
 
