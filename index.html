@@ -110,6 +110,90 @@
     }
     .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
     .custom-scroll::-webkit-scrollbar-thumb { background: #b8bca9; border-radius: 999px; }
+
+    /* === Responsive Mobile / Galaxy Z Fold Document Preview (No Clipping) === */
+    .paper-sheet {
+      box-sizing: border-box;
+      max-width: 100%;
+    }
+    @media screen and (max-width: 640px) {
+      .paper-sheet,
+      #legalPrintArea, #printArea, #bundlePrintArea, #proposalPreviewSheet {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+        padding: 16px 12px !important;
+        font-size: 9.5pt !important;
+        line-height: 1.48 !important;
+        overflow-wrap: anywhere !important;
+        word-break: break-word !important;
+      }
+      .paper-sheet *,
+      #legalPrintArea *, #printArea *, #bundlePrintArea *, #proposalPreviewSheet * {
+        box-sizing: border-box !important;
+        max-width: 100% !important;
+        overflow-wrap: anywhere !important;
+        word-break: break-word !important;
+      }
+      .paper-sheet p, .paper-sheet li {
+        text-align: left !important;
+      }
+      .paper-sheet h1 {
+        font-size: 1.18em !important;
+      }
+      .paper-sheet ul, .paper-sheet ol {
+        margin-left: 1.2rem !important;
+      }
+      .paper-sheet table {
+        width: 100% !important;
+        max-width: 100% !important;
+        table-layout: fixed !important;
+        font-size: 0.88em !important;
+      }
+      .paper-sheet th, .paper-sheet td {
+        padding: 3px 4px !important;
+        width: auto !important;
+        word-break: break-word !important;
+      }
+      .paper-sheet table.no-border td,
+      .paper-sheet table.no-border th {
+        padding: 2px 3px !important;
+      }
+      .paper-sheet table.sig-table {
+        width: 100% !important;
+        table-layout: fixed !important;
+      }
+      .paper-sheet table.sig-table td {
+        width: 50% !important;
+        padding: 6px 4px !important;
+        font-size: 0.9em !important;
+        vertical-align: top !important;
+      }
+      .paper-sheet img {
+        max-width: 64px !important;
+        height: auto !important;
+      }
+    }
+    @media screen and (max-width: 400px) {
+      .paper-sheet,
+      #legalPrintArea, #printArea, #bundlePrintArea, #proposalPreviewSheet {
+        padding: 12px 9px !important;
+        font-size: 8.4pt !important;
+        line-height: 1.42 !important;
+      }
+      .paper-sheet ul, .paper-sheet ol {
+        margin-left: 1rem !important;
+      }
+      .paper-sheet table.sig-table td {
+        padding: 4px 2px !important;
+        font-size: 0.86em !important;
+      }
+      .paper-sheet img {
+        max-width: 50px !important;
+      }
+    }
+
     @media print {
       body * { visibility: hidden !important; }
       #printAreaActive, #printAreaActive * { visibility: visible !important; }
@@ -719,7 +803,7 @@
           </div>
         </div>
 
-        <div class="bg-[#e3e2d8] rounded-2xl p-3 sm:p-5 overflow-x-auto border border-[#cbc8b8]">
+        <div class="bg-[#e3e2d8] rounded-2xl p-1.5 sm:p-5 overflow-x-hidden sm:overflow-x-auto border border-[#cbc8b8]">
           <div id="legalPrintArea" class="paper-sheet rounded-sm p-7 sm:p-11" contenteditable="true" spellcheck="false" style="font-family:'Times New Roman',Times,serif;font-size:12pt;line-height:1.5;"></div>
         </div>
 
@@ -967,7 +1051,7 @@
           </div>
         </div>
 
-        <div class="bg-[#e3e2d8] rounded-2xl p-3 sm:p-5 overflow-x-auto border border-[#cbc8b8]">
+        <div class="bg-[#e3e2d8] rounded-2xl p-1.5 sm:p-5 overflow-x-hidden sm:overflow-x-auto border border-[#cbc8b8]">
           <div id="printArea" class="paper-sheet rounded-sm p-8 sm:p-12" contenteditable="true" spellcheck="false" style="font-family:'Times New Roman',Times,serif;font-size:12pt;line-height:1.5;">
             <div style="text-align:center;border-bottom:2.5px double #182214;padding-bottom:12px;margin-bottom:16px;">
               <p style="text-align:center;font-size:0.78em;letter-spacing:0.16em;text-transform:uppercase;color:#435733;margin-bottom:4px;">@DOELPRO STUDIO v5.1 · MASTER DRIVE EDITION</p>
@@ -1157,7 +1241,7 @@
           </div>
         </div>
 
-        <div class="bg-[#e8e6db] rounded-2xl p-3 sm:p-5 border border-[#d6d3c4] overflow-x-auto">
+        <div class="bg-[#e8e6db] rounded-2xl p-1.5 sm:p-5 border border-[#d6d3c4] overflow-x-hidden sm:overflow-x-auto">
           <div id="bundlePrintArea" class="paper-sheet mx-auto shadow-lg" style="font-family:'Times New Roman', Times, serif;font-size:12pt;line-height:1.5;">
             <div style="text-align:center;border-bottom:2.5px double #182214;padding-bottom:10px;margin-bottom:14px;">
               <h1>GABUNGAN &amp; ARSIP DOKUMEN</h1>
@@ -1244,7 +1328,7 @@
           </div>
         </div>
 
-        <div class="bg-[#e3e2d8] rounded-2xl p-3 sm:p-5 overflow-x-auto border border-[#cbc8b8]">
+        <div class="bg-[#e3e2d8] rounded-2xl p-1.5 sm:p-5 overflow-x-hidden sm:overflow-x-auto border border-[#cbc8b8]">
           <div id="proposalPreviewSheet" class="paper-sheet rounded-sm p-8 sm:p-12" style="font-family:'Times New Roman',Times,serif;font-size:11.5pt;line-height:1.5;"></div>
         </div>
       </div>
@@ -6413,6 +6497,6 @@ ${raw.slice(0, 14000)}`;
     }
   </script>
   <script src="firebase-config.js?v=32"></script>
-  <script src="doelpro-auth-gate.js?v=33"></script>
+  <script src="doelpro-auth-gate.js?v=34"></script>
 </body>
 </html>
