@@ -785,7 +785,7 @@
         max-width: 460px;
         text-align: center;
         font-family: 'Plus Jakarta Sans', Arial, sans-serif;
-        font-size: clamp(14px, 4.2vw, 24px);
+        font-size: 26px;
         line-height: 1.45;
         font-weight: 900;
         letter-spacing: 0.06em;
