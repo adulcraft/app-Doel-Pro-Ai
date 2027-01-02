@@ -5705,7 +5705,16 @@ Instruksi tambahan: Integrasikan klausul, tanggal, nominal, nomor akta/perjanjia
 - Jenis Dokumen: ${tpl.name.replace(/^\d+\.\s*/, '')}
 - Struktur acuan: ${tpl.structure}
 - Nomor Dokumen: ${genNum || (isGenBlank ? '....................' : '(tidak diisi)')}
-- TATA LETAK JUDUL & NOMOR WAJIB: Letakkan judul (<h1>) rata tengah dengan margin bawah rapat (style="text-align:center;margin:0 0 2px 0;"), lalu tepat di bawahnya baris Nomor WAJIB rata tengah dan rapat (style="text-align:center;margin:0 0 12px 0;font-size:0.95em;"). JANGAN pernah menaruh Nomor rata kiri!
+- PENGEMBANGAN ISI OTOMATIS (WAJIB): Meskipun input pengguna sangat singkat atau ada kolom yang kosong, Kembangkan & OLah menjadi DOKUMEN RESMI LENGKAP siap pakai dengan kalimat pembuka, isi, rincian, harapan/tindak lanjut, dan penutup yang sopan & profesional (JANGAN pernah menulis "(belum diisi)" atau hanya mengulang daftar "Label: nilai" mentah!).
+- KHUSUS SURAT UNDANGAN / SURAT RESMI (SR-01 s.d. SR-05):
+  1. Baris Kota & Tanggal di kanan atas: <p style="text-align:right;margin:0 0 10px 0;">[Kota], [Tanggal]</p>
+  2. Tabel <table class="no-border" style="width:100%;margin:0 0 12px 0;"> berisi 3 kolom (Label | : | Nilai) untuk Nomor, Lampiran, dan Perihal.
+  3. Blok Kepada Yth. / Nama / Di Tempat.
+  4. Salam pembuka (<em>Assalamu'alaikum Warahmatullahi Wabarakatuh.</em> lalu Dengan hormat,), paragraf pengantar resmi.
+  5. Tabel <table class="no-border" style="width:100%;margin:8px 0;"> berisi 3 kolom (Label | : | Nilai) untuk Hari/Tanggal, Waktu, Tempat, Agenda.
+  6. Daftar bernomor (<ol>) susunan/poin agenda acara (mis. Pembukaan, Penyampaian materi/laporan, Diskusi/tanya jawab, Penutup).
+  7. Paragraf harapan kehadiran, penutup resmi, salam penutup.
+- TATA LETAK JUDUL & NOMOR (UNTUK NON-SURAT seperti Berita Acara/SK/Pernyataan): Letakkan judul (<h1>) rata tengah dengan margin bawah rapat (style="text-align:center;margin:0 0 2px 0;"), lalu tepat di bawahnya baris Nomor WAJIB rata tengah dan rapat (style="text-align:center;margin:0 0 12px 0;font-size:0.95em;"). JANGAN pernah menaruh Nomor rata kiri!
 - TABEL TANDA TANGAN WAJIB: Untuk bagian tanda tangan (Pimpinan Rapat, Notulis, Saksi, dll.), gunakan <table class="sig-table" style="width:100%;border:none;margin-top:20px;"> tanpa background abu-abu dan tanpa garis kotak.
 - Kota & Tanggal: ${genCity || (isGenBlank ? '................' : '[Kota]')}, ${genDateText}
 - Mode Blangko Kosong: ${isGenBlank ? 'AKTIF (isi garis titik-titik .................... untuk data yang belum tersedia)' : 'Tidak aktif'}
@@ -5787,10 +5796,58 @@ ${raw.slice(0, 14000)}`;
       }
       flushP(); flushL();
       if (_dynEntries && _dynEntries.length) {
-        const dynHtml = _dynEntries.map(e => `<div style="margin-bottom:8px;"><p style="margin:0;"><strong>${escapeHtml(e.label)}:</strong> ${escapeHtml(e.value || (isGenBlank ? '............................................................' : '(belum diisi)')).replace(/\n/g, '<br>')}</p></div>`).join('');
-        parts = [parts[0], dynHtml];
-        if (genCity || isGenBlank) {
-          parts.push(`<div style="margin-top:26px;text-align:right;"><p style="margin:0;">${escapeHtml(genCity || '................')}, ${escapeHtml(genDateText)}</p><p style="margin:48px 0 0;">( ........................................ )</p></div>`);
+        const _dynMap = {};
+        _dynEntries.forEach(e => { _dynMap[e.label] = e.value; });
+        if (tpl.id === 'sr_undangan') {
+          const vTujuan = _dynMap['Kepada / Tujuan Undangan'] || (isGenBlank ? '........................................' : 'Bapak/Ibu/Saudara/i');
+          const vLamp = _dynMap['Lampiran / Perihal'] || '';
+          const partsLP = vLamp.split('/').map(s => s.trim());
+          const lampTxt = partsLP.length > 1 ? partsLP[0] : (isGenBlank ? '-' : '-');
+          const perihalTxt = partsLP.length > 1 ? partsLP.slice(1).join(' / ') : (vLamp || 'Undangan Rapat');
+          const vWaktuRaw = _dynMap['Hari / Tanggal / Waktu Acara'] || '';
+          const vWaktuSplit = vWaktuRaw.split(/[·,](?=\s*\d{1,2}[:.]\d{2})/).map(s => s.trim());
+          const vHariTgl = vWaktuSplit[0] || vWaktuRaw || (isGenBlank ? '........................................' : '................');
+          const vJam = vWaktuSplit[1] || '09.00 WIB s.d. Selesai';
+          const vTempat = _dynMap['Tempat / Link Acara'] || (isGenBlank ? '........................................' : '................');
+          const vAgendaRaw = _dynMap['Agenda / Isi Undangan'] || '';
+          const agendaLines = vAgendaRaw
+            ? vAgendaRaw.split(/\r?\n/).map(s => s.replace(/^\d+[.)]\s*/, '').trim()).filter(Boolean)
+            : ['Pembukaan', 'Penyampaian maksud dan tujuan rapat', 'Pembahasan agenda utama dan diskusi', 'Kesimpulan dan kesepakatan bersama', 'Penutup'];
+          const vTtd = _dynMap['Penandatangan (Nama & Jabatan)'] || (isGenBlank ? '........................................' : 'Panitia / Pimpinan');
+          const kopOut = genKop ? genKop : '';
+          parts = [
+            kopOut,
+            `<p style="text-align:right;margin:0 0 10px 0;">${escapeHtml(genCity || (isGenBlank ? '................' : 'Tangerang'))}, ${escapeHtml(genDateText)}</p>`,
+            `<table class="no-border" style="width:100%;margin:0 0 12px 0;border-collapse:collapse;">
+              <tr><td style="width:92px;">Nomor</td><td style="width:12px;">:</td><td>${escapeHtml(genNum || (isGenBlank ? '....../UND/....../2027' : '....../UND/....../2027'))}</td></tr>
+              <tr><td>Lampiran</td><td>:</td><td>${escapeHtml(lampTxt)}</td></tr>
+              <tr><td>Perihal</td><td>:</td><td><strong>${escapeHtml(perihalTxt)}</strong></td></tr>
+            </table>`,
+            `<p style="margin:0 0 10px 0;">Kepada Yth.<br><strong>${escapeHtml(vTujuan)}</strong><br>Di Tempat</p>`,
+            `<p style="margin:0 0 6px 0;"><em>Assalamu'alaikum Warahmatullahi Wabarakatuh.</em></p>`,
+            `<p style="margin:0 0 8px 0;">Dengan hormat,</p>`,
+            `<p style="margin:0 0 8px 0;text-align:justify;">Sehubungan dengan agenda kegiatan yang telah direncanakan, bersama ini kami bermaksud menyelenggarakan pertemuan dalam rangka membahas <strong>${escapeHtml(perihalTxt)}</strong>. Oleh karena itu, kami mengundang Bapak/Ibu/Saudara/i untuk berkenan hadir pada:</p>`,
+            `<table class="no-border" style="width:100%;margin:8px 0 10px 0;border-collapse:collapse;">
+              <tr><td style="width:110px;">Hari/Tanggal</td><td style="width:12px;">:</td><td>${escapeHtml(vHariTgl)}</td></tr>
+              <tr><td>Waktu</td><td>:</td><td>${escapeHtml(vJam)}</td></tr>
+              <tr><td>Tempat</td><td>:</td><td>${escapeHtml(vTempat)}</td></tr>
+              <tr><td>Agenda</td><td>:</td><td><strong>${escapeHtml(perihalTxt)}</strong></td></tr>
+            </table>`,
+            `<p style="margin:0 0 4px 0;">Adapun susunan agenda kegiatan meliputi:</p>`,
+            `<ol style="margin:0 0 10px 22px;padding:0;">${agendaLines.map(ln => `<li>${escapeHtml(ln)}</li>`).join('')}</ol>`,
+            `<p style="margin:0 0 8px 0;text-align:justify;">Kami sangat mengharapkan kehadiran dan partisipasi Bapak/Ibu/Saudara/i tepat pada waktunya demi kelancaran acara tersebut.</p>`,
+            `<p style="margin:0 0 8px 0;text-align:justify;">Demikian surat undangan ini kami sampaikan. Atas perhatian dan kehadirannya, kami ucapkan terima kasih.</p>`,
+            `<p style="margin:0 0 14px 0;"><em>Wassalamu'alaikum Warahmatullahi Wabarakatuh.</em></p>`,
+            `<table class="sig-table" style="width:100%;border:none;margin-top:16px;border-collapse:collapse;">
+              <tr><td style="width:55%;"></td><td style="text-align:center;">Hormat Kami,<br><br><br><br><strong>${escapeHtml(vTtd)}</strong></td></tr>
+            </table>`
+          ];
+        } else {
+          const dynHtml = _dynEntries.map(e => `<div style="margin-bottom:8px;"><p style="margin:0;"><strong>${escapeHtml(e.label)}:</strong> ${escapeHtml(e.value || (isGenBlank ? '............................................................' : '-')).replace(/\n/g, '<br>')}</p></div>`).join('');
+          parts = [parts[0], dynHtml];
+          if (genCity || isGenBlank) {
+            parts.push(`<div style="margin-top:26px;text-align:right;"><p style="margin:0;">${escapeHtml(genCity || '................')}, ${escapeHtml(genDateText)}</p><p style="margin:48px 0 0;">( ........................................ )</p></div>`);
+          }
         }
       }
       document.getElementById('printArea').innerHTML = parts.join('\n');
@@ -6355,7 +6412,7 @@ ${raw.slice(0, 14000)}`;
       a.download = 'PPT_doelPro_v5.html'; a.click();
     }
   </script>
-  <script src="firebase-config.js?v=29"></script>
-  <script src="doelpro-auth-gate.js?v=29"></script>
+  <script src="firebase-config.js?v=31"></script>
+  <script src="doelpro-auth-gate.js?v=31"></script>
 </body>
 </html>
