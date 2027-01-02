@@ -126,8 +126,8 @@
 
   <!-- HEADER TNI EDITION v5.0 -->
   <header class="sticky top-0 z-30 tni-camo-bar text-white shadow-lg border-b-2 border-[#d4af37]/70">
-    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2 min-w-0">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 py-2 sm:py-0 sm:h-16 flex flex-wrap sm:flex-nowrap items-center justify-between gap-y-2 gap-x-2">
+      <div class="order-1 flex items-center gap-2 min-w-0">
         <img id="headerLogo" src="icon.png" alt="@doelPro" class="w-9 h-9 rounded-full object-cover border-2 border-[#d4af37]/90 shadow-md shrink-0 bg-[#141414]">
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
@@ -139,23 +139,23 @@
       </div>
 
       <!-- Navigation Tabs -->
-      <nav class="flex items-center gap-1 bg-black/25 p-1 rounded-xl border border-[#d4af37]/30 shrink-0">
-        <button id="tabBtnLegal" onclick="switchTab('legal')" class="tab-btn active px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 transition">
+      <nav class="order-3 sm:order-2 w-full sm:w-auto flex items-center justify-center gap-1 bg-black/25 p-1 rounded-xl border border-[#d4af37]/30 shrink-0 overflow-x-auto">
+        <button id="tabBtnLegal" onclick="switchTab('legal')" class="tab-btn active px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold flex items-center gap-1 transition whitespace-nowrap">
           <i data-lucide="scale" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">Dokumen Hukum</span>
           <span class="sm:hidden">Hukum</span>
         </button>
-        <button id="tabBtnGeneral" onclick="switchTab('general')" class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-[#e6e9da] hover:text-white flex items-center gap-1 transition">
+        <button id="tabBtnGeneral" onclick="switchTab('general')" class="tab-btn px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold text-[#e6e9da] hover:text-white flex items-center gap-1 transition whitespace-nowrap">
           <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">Dokumen Umum</span>
           <span class="sm:hidden">Umum</span>
         </button>
-        <button id="tabBtnBundle" onclick="switchTab('bundle')" class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-[#e6e9da] hover:text-white flex items-center gap-1 transition">
+        <button id="tabBtnBundle" onclick="switchTab('bundle')" class="tab-btn px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold text-[#e6e9da] hover:text-white flex items-center gap-1 transition whitespace-nowrap">
           <i data-lucide="layers" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">Gabung &amp; Arsip</span>
           <span class="sm:hidden">Arsip</span>
         </button>
-        <button id="tabBtnProposal" onclick="switchTab('proposal')" class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-[#e6e9da] hover:text-white flex items-center gap-1 transition">
+        <button id="tabBtnProposal" onclick="switchTab('proposal')" class="tab-btn px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold text-[#e6e9da] hover:text-white flex items-center gap-1 transition whitespace-nowrap">
           <i data-lucide="briefcase" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">Proposal &amp; RAB</span>
           <span class="sm:hidden">Proposal</span>
@@ -163,10 +163,10 @@
       </nav>
 
       <!-- AI Key Button -->
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="openAiModal()" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-[#d4af37]/50 text-[#f5e396] text-xs font-bold flex items-center gap-1.5 transition" title="Atur Kunci AI Gemini">
+      <div class="order-2 sm:order-3 flex items-center gap-1.5 shrink-0">
+        <button onclick="openAiModal()" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-[#d4af37]/50 text-[#f5e396] text-[11px] sm:text-xs font-bold flex items-center gap-1.5 transition" title="Atur Kunci AI Gemini">
           <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
-          <span id="aiStatusLabel" class="hidden sm:inline">AI Engine</span>
+          <span id="aiStatusLabel">AI Engine</span>
         </button>
       </div>
     </div>
@@ -6413,6 +6413,6 @@ ${raw.slice(0, 14000)}`;
     }
   </script>
   <script src="firebase-config.js?v=32"></script>
-  <script src="doelpro-auth-gate.js?v=32"></script>
+  <script src="doelpro-auth-gate.js?v=33"></script>
 </body>
 </html>
